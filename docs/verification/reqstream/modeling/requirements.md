@@ -94,9 +94,10 @@ orphan IDs are returned in declaration order. This scenario is tested by
 `Requirements_FindOrphans_UnreachableSubtree_AllMembersOrphaned`, and
 `Requirements_FindOrphans_ResultOrder_MatchesDeclarationOrder`.
 
-**Report Output Folder**: Tests verify that `Export` writes the report into a folder that does not
-exist yet, creating it. This scenario is tested by
-`Requirements_Export_MissingFolder_CreatesFolderAndFile`.
+**Report Output Folder**: Tests verify that `Export` and `ExportJustifications` each write their report
+into a folder that does not exist yet, creating it. This scenario is tested by
+`Requirements_Export_MissingFolder_CreatesFolderAndFile` and
+`Requirements_ExportJustifications_MissingFolder_CreatesFolderAndFile`.
 
 #### Requirements Coverage
 
@@ -153,3 +154,5 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
   `Requirements_FindOrphans_EmptyRootTags_ReturnsNoOrphans`
 - `ReqStream-Report-OutputFolder` (Report Output Folder Scenario):
   `Requirements_Export_MissingFolder_CreatesFolderAndFile`
+- `ReqStream-Report-OutputFolder` (Report Output Folder Scenario):
+  `Requirements_ExportJustifications_MissingFolder_CreatesFolderAndFile`

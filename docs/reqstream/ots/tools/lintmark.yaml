@@ -23,8 +23,9 @@ sections:
           - id: ReqStream-OTS-LintMark-Fix
             title: LintMark shall rewrite fixable Markdown formatting problems in place.
             justification: |
-              fix.ps1 runs LintMark in fix mode so formatting problems are repaired automatically
-              and only problems that need a human decision reach the lint gate.
+              fix.ps1, run locally by developers before submitting a change (CI does not run it),
+              runs LintMark in fix mode so formatting problems are repaired and only problems that
+              need a human decision reach the lint gate.
             tags: [ots]
             tests:
               - LintMark_FixRewritesToCanonicalForm

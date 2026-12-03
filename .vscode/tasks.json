@@ -46,14 +46,27 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "restore tools",
+      "detail": "Restores the local dotnet tools from .config/dotnet-tools.json",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "tool",
+        "restore"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "restore",
+      "detail": "Restores the local dotnet tools and the NuGet packages",
       "command": "dotnet",
       "type": "process",
       "args": [
         "restore",
         "${workspaceFolder}/DemaConsulting.ReqStream.slnx"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": "$msCompile",
+      "dependsOn": "restore tools"
     },
     {
       "label": "format",
@@ -67,6 +80,7 @@
     },
     {
       "label": "lint markdown",
+      "dependsOn": "restore",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -76,6 +90,7 @@
     },
     {
       "label": "spell check",
+      "dependsOn": "restore",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -85,6 +100,7 @@
     },
     {
       "label": "lint yaml",
+      "dependsOn": "restore",
       "command": "dotnet",
       "type": "shell",
       "args": [

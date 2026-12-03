@@ -711,4 +711,34 @@ sections:
         Assert.True(File.Exists(mdPath));
         Assert.Contains("FOLDER-001", File.ReadAllText(mdPath));
     }
+
+    /// <summary>
+    /// Test that ExportJustifications writes the report into a folder that does not exist yet, creating it.
+    /// </summary>
+    [Fact]
+    public void Requirements_ExportJustifications_MissingFolder_CreatesFolderAndFile()
+    {
+        // Arrange: load a single requirement with a justification
+        var reqPath = _testDirectory.GetFilePath("requirements.yaml");
+        File.WriteAllText(reqPath, """
+            sections:
+              - title: Folder Section
+                requirements:
+                  - id: FOLDER-002
+                    title: The system shall do something.
+                    justification: Folder creation rationale.
+            """);
+        var requirements = Requirements.Load(reqPath).Requirements;
+        Assert.NotNull(requirements);
+
+        // Act: export the justifications into a missing nested folder
+        var mdPath = Path.Combine(_testDirectory.DirectoryPath, "out", "nested", "justifications.md");
+        requirements.ExportJustifications(mdPath);
+
+        // Assert: the folder and the report exist
+        Assert.True(File.Exists(mdPath));
+        var content = File.ReadAllText(mdPath);
+        Assert.Contains("FOLDER-002", content);
+        Assert.Contains("Folder creation rationale.", content);
+    }
 }

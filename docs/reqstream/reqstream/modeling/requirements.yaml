@@ -102,6 +102,7 @@ sections:
                 tags: [reporting]
                 tests:
                   - Requirements_Export_MissingFolder_CreatesFolderAndFile
+                  - Requirements_ExportJustifications_MissingFolder_CreatesFolderAndFile
 
               - id: ReqStream-Report-HeaderDepth
                 title: The tool shall support configurable markdown header depth for requirements reports.

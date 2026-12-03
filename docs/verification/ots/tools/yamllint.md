@@ -6,7 +6,9 @@ This document provides the verification evidence for the `YamlLint` OTS software
 
 DemaConsulting.YamlLint.Tool reports YAML files that violate the rules configured in `.yamllint.yaml`
 and repairs fixable formatting problems in place. `lint.ps1` runs it in the CI quality-checks job, so a
-successful pipeline run is evidence that every YAML file of the repository passed YamlLint.
+successful pipeline run is evidence that every YAML file of the repository passed YamlLint. The fix mode is
+used only by `fix.ps1`, a local developer step that CI does not run; its capability is evidenced by the
+self-validation test `YamlLintTool_FixRepairsProblems`.
 
 ### Verification Approach
 

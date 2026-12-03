@@ -7,7 +7,9 @@ This document provides the verification evidence for the `LintMark` OTS software
 LintMark is verified by its self-validation. The CI quality-checks job runs
 `dotnet lintmark --validate --results artifacts/lintmark-self-validation.trx`, which exercises the built-in test
 suite and records the results for ReqStream. The same job then runs `lint.ps1 -All`, which lints every Markdown
-file of the repository and fails the build on any finding.
+file of the repository and fails the build on any finding. The fix mode is used only by `fix.ps1`, a local
+developer step that CI does not run; its capability is evidenced by the self-validation test
+`LintMark_FixRewritesToCanonicalForm`.
 
 ### Test Environment
 
