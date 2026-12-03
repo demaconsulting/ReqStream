@@ -72,6 +72,7 @@ sections:
             children:
               - ReqStream-Command-Silent
               - ReqStream-Command-LogFileOutput
+              - ReqStream-Command-LogFileFolder
 
           - id: ReqStream-Cli-StderrRouting
             title: The Cli subsystem shall route error messages to stderr.
@@ -107,6 +108,7 @@ sections:
               - ReqStream-Command-MissingLogValue
               - ReqStream-Command-MissingResultsValue
               - ReqStream-Command-MissingFilterValue
+              - ReqStream-Command-OptionNotValue
 
           - id: ReqStream-Cli-InvalidDepthValue
             title: The Cli subsystem shall reject a non-integer depth value with a descriptive error.

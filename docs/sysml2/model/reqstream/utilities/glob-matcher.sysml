@@ -12,4 +12,7 @@ package ReqStream_GlobMatcher {
             requirementFiles = ("docs/reqstream/reqstream/utilities/glob-matcher.yaml");
         }
     }
+
+    // Matches file glob patterns
+    dependency GlobMatcher to OtsDependencies::FileSystemGlobbing;
 }

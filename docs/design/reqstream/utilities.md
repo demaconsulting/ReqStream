@@ -14,7 +14,7 @@ The `Utilities` subsystem contains the following software units:
 - **GlobMatcher** (`Utilities/GlobMatcher.cs`) — Glob-pattern file matching supporting absolute
   and relative paths.
 - **PathHelpers** (`Utilities/PathHelpers.cs`) — Safe path combination that guards against
-  path-traversal attacks.
+  path-traversal attacks, and creation of the missing folder of an output file.
 - **TemporaryDirectory** (`Utilities/TemporaryDirectory.cs`) — Disposable temporary directory providing isolated
   file-system workspaces.
 
@@ -41,6 +41,16 @@ base directory.
   `ArgumentException` if the combined path escapes the base (path traversal attempt). Throws
   `ArgumentNullException` if `basePath` or `relativePath` is null.
 - *Constraints*: Never permits traversal outside `basePath`.
+
+**PathHelpers.CreateParentDirectory**: Creates the missing folder of an output file path.
+
+- *Type*: In-process .NET internal API (static method).
+- *Role*: Provider (Cli, Modeling, Tracing, and SelfTest subsystems consume this).
+- *Contract*: Accepts the path of an output file; creates every missing folder on it and leaves
+  an existing folder unchanged. Throws `ArgumentNullException` for `null`, `ArgumentException`
+  for an empty or blank path, and `IOException` or `UnauthorizedAccessException` when the folder
+  cannot be created.
+- *Constraints*: Does not create or touch the file itself.
 
 **TemporaryDirectory**: Disposable wrapper that creates a uniquely named directory under
 `Environment.CurrentDirectory` and deletes it on disposal.
@@ -69,8 +79,11 @@ directory paths with relative include paths before recursing into included files
 directory path in the constructor and child paths in `GetFilePath`. `TemporaryDirectory` is
 used by `Validation` (replacing its former private nested class) and by every test class that
 requires an isolated file-system workspace.
+`PathHelpers.CreateParentDirectory` is called by `Context`, `Validation`, `Requirements`, and
+`TraceMatrix` before every output file is written, so a missing folder is created the same way
+for every output.
 `PathHelpers` itself does not call `GlobMatcher` or `TemporaryDirectory`.
 
 The subsystem uses only .NET base class library types and
-`Microsoft.Extensions.FileSystemGlobbing`. The `Cli`, `Modeling`, and `SelfTest` subsystems are
-consumers.
+`Microsoft.Extensions.FileSystemGlobbing`. The `Cli`, `Modeling`, `Tracing`, and `SelfTest`
+subsystems are consumers.

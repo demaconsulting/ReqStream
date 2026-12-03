@@ -54,8 +54,8 @@ examples:
     description: Write the report without console output. The exit code still reports failures.
     content: '{{tool}} --silent --requirements requirements.yaml --report requirements-report.md'
 ---
-Three reports can be written in one run, each to a file you name. Files are overwritten, and the folder must already
-exist: a missing folder stops the run with an unexpected-error message.
+Three reports can be written in one run, each to a file you name. Files are overwritten, and a missing folder is
+created.
 
 | Option | Writes |
 | --- | --- |

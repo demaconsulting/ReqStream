@@ -81,3 +81,9 @@ scenario is tested by `TemporaryDirectory_Constructor_Default_CreatesDirectory`,
 `TemporaryDirectory_GetFilePath_TraversalAttempt_ThrowsArgumentException`,
 `TemporaryDirectory_Dispose_PopulatedDirectory_DeletesDirectory`, and
 `TemporaryDirectory_Dispose_AlreadyDeleted_DoesNotThrow`.
+
+**Output Folder**: Tests verify that `PathHelpers.CreateParentDirectory` creates the missing folder
+of an output file path and reports a folder that cannot be created
+(`ReqStream-Utilities-OutputFolder`). This scenario is tested by
+`PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder` and
+`PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException`.

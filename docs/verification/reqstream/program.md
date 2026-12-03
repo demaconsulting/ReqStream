@@ -98,6 +98,13 @@ regression). This scenario is tested by
 `Program_Run_WithFilterAndRootTagsOrphans_OrphanCheckIgnoresFilter`, and
 `Program_Run_WithMatrixNoMatchAndEnforceRootTagsOrphan_ReportsBothMatrixAndOrphanErrors`.
 
+**Expected Error Classification**: Tests verify which exceptions `Program.IsExpectedError`
+reports as a plain `Error:` line with exit code 1 (argument, operation, file-system, bad-data,
+YAML, and XML exceptions) and that any other exception stays an unexpected error. The report and
+exit code are verified end to end by the system tests. This scenario is tested by
+`Program_IsExpectedError_ExpectedFailure_ReturnsTrue` and
+`Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.
+
 ### Requirements Coverage
 
 Each entry gives the requirement and the test methods that verify it.
@@ -131,3 +138,5 @@ Each entry gives the requirement and the test methods that verify it.
   `Program_Run_WithEnforcementNoTestsNoRootTags_ReportsNothingToEnforceError`,
   `Program_Run_WithFilterAndRootTagsOrphans_OrphanCheckIgnoresFilter`,
   `Program_Run_WithMatrixNoMatchAndEnforceRootTagsOrphan_ReportsBothMatrixAndOrphanErrors`
+- `ReqStream-Program-ExpectedErrors` (Expected Error Classification Scenario):
+  `Program_IsExpectedError_ExpectedFailure_ReturnsTrue`, `Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`

@@ -73,6 +73,10 @@ table row is not split across multiple lines; and
 literal backslash-then-pipe sequence in a requirement title is escaped with the backslash
 doubled before the pipe is escaped, so the original sequence round-trips correctly.
 
+**Matrix Output Folder**: Tests verify that `Export` writes the trace matrix into a folder that
+does not exist yet, creating it. This scenario is tested by
+`TraceMatrix_Export_MissingFolder_CreatesFolderAndFile`.
+
 #### Requirements Coverage
 
 Each entry gives the requirement, its scenario in parentheses, and the test methods that verify it.
@@ -114,3 +118,5 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
   `TraceMatrix_GetUnsatisfiedRequirements_WithFilterTags_ReturnsOnlyMatchingRequirements`
 - `ReqStream-Report-TraceMatrixTitles` (Export Scenario): `TraceMatrix_Export_WithIncludeTitlesTrue_AddsTitleColumn`
 - `ReqStream-Report-TraceMatrixTitles` (Export Scenario): `TraceMatrix_Export_WithIncludeTitlesFalse_OmitsTitleColumn`
+- `ReqStream-Report-TraceMatrixOutputFolder` (Matrix Output Folder Scenario):
+  `TraceMatrix_Export_MissingFolder_CreatesFolderAndFile`

@@ -83,8 +83,15 @@ to produce output.
   `--lint`, `--enforce`, `--requirements`, `--tests`, `--report`, `--matrix`, `--justifications`,
   `--filter`, `--root-tags`, `--depth`, `--report-depth`, `--matrix-depth`, `--matrix-titles`,
   `--justifications-depth`, `--results`/`--result`, `--log`); unknown flags cause
-  `ArgumentException`.
+  `ArgumentException`. One of the tool's own option names is never taken as the value of an
+  option (`--log --silent` is a missing value); other values that start with `-` are accepted.
 - *Constraints*: No interactive prompts; all information must be on the command line.
+  *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be
+  opened, are found while the `Context` is being created, before `--silent` and `--log` take
+  effect, so they are always printed to stderr and never logged. Every error found after that
+  is reported through `Context.WriteError`: `--silent` hides it from the console, `--log`
+  records it, and the exit code is 1 either way. An expected failure that escapes to
+  `Program.Main` is printed to stderr like an argument error.
 
 **Help command**: `reqstream help [topic] [--search <words>] [--json]`, answered by `HelpCommand`
 before option parsing.
@@ -110,7 +117,8 @@ before option parsing.
 - *Type*: Console stream.
 - *Role*: Provider.
 - *Contract*: Error messages; written by `Context.WriteError`, which also sets the process exit
-  code to `1`; suppressed when `--silent` is active.
+  code to `1`; suppressed when `--silent` is active. Argument errors and expected failures that
+  escape to `Program.Main` are always written (see *Error reporting* under Command-line arguments).
 - *Constraints*: None.
 
 **YAML requirements files**: Input files conforming to the ReqStream requirements schema.
@@ -133,22 +141,28 @@ before option parsing.
 
 - *Type*: File (Markdown).
 - *Role*: Provider.
-- *Contract*: Paths from `--report`, `--justifications`, and `--matrix` respectively.
-- *Constraints*: Directory must exist and be writable.
+- *Contract*: Paths from `--report`, `--justifications`, and `--matrix` respectively. The folder
+  of each file is created when it does not exist.
+- *Constraints*: The folder must be creatable and writable; a failure is reported as
+  `Error: {message}` with exit code 1.
 
 **Log file**: Optional plain text log mirroring stdout.
 
 - *Type*: File (plain text).
 - *Role*: Provider.
-- *Contract*: Path from `--log`; written by Context log writer.
-- *Constraints*: Directory must exist and be writable.
+- *Contract*: Path from `--log`; written by Context log writer. The folder of the file is created
+  when it does not exist.
+- *Constraints*: The folder must be creatable and writable; a failure is an argument error with
+  exit code 1.
 
 **Validation results file**: Structured test output in TRX or JUnit XML format.
 
 - *Type*: File (XML).
 - *Role*: Provider.
-- *Contract*: Path from `--results`/`--result`; written by `Validation.WriteResultsFile`.
-- *Constraints*: Extension must be `.trx` or `.xml`.
+- *Contract*: Path from `--results`/`--result`; written by `Validation.WriteResultsFile`. The
+  folder of the file is created when it does not exist.
+- *Constraints*: Extension must be `.trx` or `.xml`. A folder that cannot be created, or a file
+  that cannot be written, is reported through `Context.WriteError` and causes exit code 1.
 
 **Process exit code**: Integer signal to the calling process.
 
@@ -174,9 +188,13 @@ N/A — not a safety-classified software item. ReqStream is a development toolin
 direct safety implications. The following defensive measures are implemented as engineering best
 practices rather than safety controls:
 
-- **Error isolation at process boundary** — `Program.Main` catches `ArgumentException` and
-  `InvalidOperationException`, preventing unhandled exceptions from reaching the operating system
-  in normal error conditions.
+- **Error isolation at process boundary** — `Program.Main` reports every expected failure
+  (`Program.IsExpectedError`: argument, operation, file-system, bad-data, YAML, and XML
+  exceptions) as `Error: {message}` with exit code 1, preventing unhandled exceptions from
+  reaching the operating system in normal error conditions.
+- **Output folders** — every output file path (log, results, reports) is passed to
+  `PathHelpers.CreateParentDirectory` before the file is written, so a missing folder is created
+  the same way for every output.
 - **No shared mutable state across subsystems** — each subsystem receives only the data it needs.
   `Context` is the sole shared state carrier.
 - **Output channel separation** — normal output uses `Context.WriteLine` (stdout); errors use

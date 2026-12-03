@@ -964,4 +964,45 @@ sections:
         Assert.Contains("Escape sequence \\\\\\| literal", content);
         Assert.DoesNotContain("Escape sequence \\\\| literal", content);
     }
+
+    /// <summary>
+    /// Test that Export writes the trace matrix into a folder that does not exist yet, creating it.
+    /// </summary>
+    [Fact]
+    public void TraceMatrix_Export_MissingFolder_CreatesFolderAndFile()
+    {
+        // Arrange: one requirement and a passing test result for it
+        var reqPath = _testDirectory.GetFilePath("requirements.yaml");
+        File.WriteAllText(reqPath, """
+            sections:
+              - title: Folder Section
+                requirements:
+                  - id: FOLDER-001
+                    title: The system shall do something.
+                    tests:
+                      - Folder_Test
+            """);
+        var requirements = Requirements.Load(reqPath).Requirements;
+        Assert.NotNull(requirements);
+        var testResults = new TestResults.TestResults { Name = "TestRun" };
+        testResults.Results.Add(new TestResult
+        {
+            Name = "Folder_Test",
+            ClassName = "FolderTests",
+            CodeBase = "Tests.dll",
+            Outcome = TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        var trxPath = _testDirectory.GetFilePath("results.trx");
+        File.WriteAllText(trxPath, TrxSerializer.Serialize(testResults));
+        var matrix = new TraceMatrix(requirements, trxPath);
+
+        // Act: export into a missing nested folder
+        var mdPath = Path.Combine(_testDirectory.DirectoryPath, "out", "nested", "tracematrix.md");
+        matrix.Export(mdPath);
+
+        // Assert: the folder and the matrix exist
+        Assert.True(File.Exists(mdPath));
+        Assert.Contains("FOLDER-001", File.ReadAllText(mdPath));
+    }
 }

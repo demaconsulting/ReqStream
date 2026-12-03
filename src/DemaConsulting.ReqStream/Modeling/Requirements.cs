@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DemaConsulting.ReqStream.Utilities;
+
 namespace DemaConsulting.ReqStream.Modeling;
 
 /// <summary>
@@ -80,7 +82,8 @@ public class Requirements : Section
     /// <exception cref="ArgumentException">Thrown when filePath is null, empty, or whitespace-only.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when depth is less than 1.</exception>
     /// <remarks>
-    ///     <b>File-write side effect:</b> Overwrites any existing file at <paramref name="filePath"/>.
+    ///     <b>File-write side effect:</b> Overwrites any existing file at <paramref name="filePath"/>,
+    ///     creating its folder first when the folder does not exist.
     ///     Any <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> from the
     ///     underlying file-write operations propagates to the caller (<c>Program</c>) without
     ///     wrapping; this method does not catch or suppress I/O exceptions.
@@ -108,7 +111,8 @@ public class Requirements : Section
             ExportSection(writer, section, depth, filterTags);
         }
 
-        // Write the content to the file
+        // Create the folder of the file when it does not exist, then write the content to the file
+        PathHelpers.CreateParentDirectory(filePath);
         File.WriteAllText(filePath, writer.ToString());
     }
 
@@ -172,7 +176,8 @@ public class Requirements : Section
     /// <exception cref="ArgumentException">Thrown when the file path is null, empty, or whitespace-only.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when depth is less than 1.</exception>
     /// <remarks>
-    ///     <b>File-write side effect:</b> Overwrites any existing file at <paramref name="filePath"/>.
+    ///     <b>File-write side effect:</b> Overwrites any existing file at <paramref name="filePath"/>,
+    ///     creating its folder first when the folder does not exist.
     ///     Any <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> from the
     ///     underlying file-write operations propagates to the caller (<c>Program</c>) without
     ///     wrapping; this method does not catch or suppress I/O exceptions.
@@ -200,7 +205,8 @@ public class Requirements : Section
             ExportJustificationsSection(writer, section, depth, filterTags);
         }
 
-        // Write the content to the file
+        // Create the folder of the file when it does not exist, then write the content to the file
+        PathHelpers.CreateParentDirectory(filePath);
         File.WriteAllText(filePath, writer.ToString());
     }
 

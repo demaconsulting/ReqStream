@@ -34,6 +34,18 @@ scenario is tested by `Validation_Run_WithNullContext_ThrowsArgumentNullExceptio
 `Validation_Run_WithUnwritableResultsFile_Continues`, and
 `Validation_Run_WithInvalidResultsExtension_ReportsError`.
 
+**Information Table**: Tests verify that the header, the separator, and every row of the
+self-validation information table have the same width, both in a real validation run and when a
+name or value is longer than its column minimum. This scenario is tested by
+`Validation_Run_InformationTable_AllLinesHaveSameWidth` and
+`Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth`.
+
+**Results Folder**: Tests verify that a results file in a folder that does not exist is written,
+creating the folder, and that a results file whose folder is blocked by an existing file is
+reported as an error with exit code 1. This scenario is tested by
+`Validation_Run_WithResultsFileInMissingFolder_WritesFile` and
+`Validation_Run_WithResultsFolderBlockedByFile_ReportsError`.
+
 #### Requirements Coverage
 
 Each entry gives the requirement, its scenario in parentheses, and the test methods that verify it.
@@ -50,3 +62,9 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
   `Validation_Run_WithUnwritableResultsFile_ReportsError`
 - `ReqStream-Validation-WriteFailure-Continues` (Error and Continuation Scenario):
   `Validation_Run_WithUnwritableResultsFile_Continues`
+- `ReqStream-Validation-InformationTable` (Information Table Scenario):
+  `Validation_Run_InformationTable_AllLinesHaveSameWidth`,
+  `Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth`
+- `ReqStream-Validation-ResultsFolder` (Results Folder Scenario):
+  `Validation_Run_WithResultsFileInMissingFolder_WritesFile`,
+  `Validation_Run_WithResultsFolderBlockedByFile_ReportsError`

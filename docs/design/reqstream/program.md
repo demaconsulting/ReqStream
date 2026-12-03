@@ -30,6 +30,19 @@ in Key Methods.
   process exit code `0` or `1`.
 - *Constraints*: Must never block waiting for interactive input.
 
+**Program.IsExpectedError**: Classifies an exception that reached `Main`.
+
+- *Type*: In-process .NET internal method.
+- *Role*: Provider (called by `Main`; visible to tests).
+- *Contract*: Accepts a non-null `Exception`; returns `true` for `ArgumentException`,
+  `InvalidOperationException`, `IOException` (and its subclasses, such as
+  `DirectoryNotFoundException`), `UnauthorizedAccessException`, `FormatException`,
+  `InvalidDataException`, `YamlException` (YamlDotNet parser), and `XmlException` (test result
+  files); `false` otherwise. These failures are caused by what the user supplied (arguments,
+  files, or data), so they are reported as a plain error rather than as a defect. ReqStream has
+  no network code, so no HTTP exception is listed.
+- *Constraints*: No side effects; stateless and thread-safe.
+
 **Program.Run**: Internal dispatch method.
 
 - *Type*: In-process .NET internal method.
@@ -97,19 +110,18 @@ never throws; all failure signaling goes through `context.WriteError`.
 
 `Main` is the sole error boundary for the process:
 
-- **`ArgumentException`**: Caught; the exception message is written to `Console.Error` prefixed
-  with `"Error: "` and exit code `1` is returned. This covers invalid or missing argument values
-  detected during `Context.Create`.
-- **`InvalidOperationException`**: Caught; handled identically to `ArgumentException`. This
-  covers operational failures raised by domain logic (e.g., malformed input files).
+- **Expected failures** (`IsExpectedError` returns `true`): Caught; the exception message is
+  written to `Console.Error` prefixed with `"Error: "` and exit code `1` is returned. This covers
+  invalid or missing argument values detected during `Context.Create`, operational failures
+  raised by domain logic, report files or folders that cannot be written, and malformed input
+  data.
 - **Unexpected exceptions**: Not caught; the exception message is first written to `Console.Error`
   (prefixed with `"Unexpected error: "`) so the error is visible even when the runtime's
   unhandled-exception handler suppresses the stack trace, then the exception is re-thrown to
   preserve the full stack trace and generate event logs.
 
-Errors that occur within `Run` and its callees (e.g., I/O failures, parse errors) that are not
-`ArgumentException` or `InvalidOperationException` propagate unhandled through `Run` and are
-caught by the `Main` unexpected-exception handler.
+Errors that occur within `Run` and its callees propagate unhandled through `Run` to `Main`,
+which reports them as expected failures or as unexpected errors according to `IsExpectedError`.
 
 ### Interactions
 
@@ -125,6 +137,7 @@ caught by the `Main` unexpected-exception handler.
   path.
 - `Tracing.TraceMatrix` — constructed directly in `ProcessRequirements` when test files are
   present.
+- **YamlDotNet** (OTS) — `IsExpectedError` classifies its `YamlException` as an expected error.
 
 **Callers** (who calls this unit):
 

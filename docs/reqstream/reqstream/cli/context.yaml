@@ -70,6 +70,7 @@ sections:
                 tags: [cli]
                 tests:
                   - Context_Create_UnsupportedArgument_ThrowsException
+                  - Context_Create_UnknownArgument_MessageHasNoParameterName
 
               - id: ReqStream-Command-MissingLogValue
                 title: The tool shall reject a --log flag that is not followed by a filename.
@@ -79,6 +80,7 @@ sections:
                 tags: [cli]
                 tests:
                   - Context_Create_MissingLogFilename_ThrowsException
+                  - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
 
               - id: ReqStream-Command-MissingResultsValue
                 title: The tool shall reject a --results flag that is not followed by a filename.
@@ -97,6 +99,20 @@ sections:
                 tags: [cli]
                 tests:
                   - Context_Create_FilterArgumentMissingValue_ThrowsException
+
+              - id: ReqStream-Command-OptionNotValue
+                title: >-
+                  The tool shall not accept one of its own option names as the value of an option that takes a
+                  value, and shall still accept other values that start with a dash.
+                justification: |
+                  A command line such as "--log --silent" is a missing value, not a log file named "--silent":
+                  taking the option as the value would silently drop the option and create an unexpected file.
+                  Values that merely start with a dash remain valid file names and tags.
+                tags: [cli]
+                tests:
+                  - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
 
               - id: ReqStream-Command-RequirementsGlobPatterns
                 title: The tool shall support glob patterns for requirements files.
@@ -271,6 +287,19 @@ sections:
                   - Context_Create_WithLogFile_WritesToLogFile
                   - Context_Create_WithLogFileAndSilent_WritesToLogOnly
                   - Context_Dispose_WithLogFile_ClosesLogFile
+                  - Context_Create_InvalidLogPath_ThrowsException
+
+              - id: ReqStream-Command-LogFileFolder
+                title: >-
+                  The tool shall create the missing folder of the log file before opening it, and reject a log
+                  file whose folder cannot be created.
+                justification: |
+                  CI pipelines commonly direct the log into a folder that a later step collects, such as
+                  artifacts/logs/, so a missing folder is created; a folder that cannot be created is reported
+                  as an argument error.
+                tags: [cli]
+                tests:
+                  - Context_Create_LogFlag_MissingFolder_CreatesLogFile
                   - Context_Create_InvalidLogPath_ThrowsException
 
               - id: ReqStream-Command-RootTags

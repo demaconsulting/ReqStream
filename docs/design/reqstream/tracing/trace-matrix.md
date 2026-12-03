@@ -141,8 +141,9 @@ least one test mapped and every test has `AllPassed == true`.
   exception.
 
 All query methods are read-only and do not throw for missing test names or empty trees. `Export`
-throws `ArgumentException` for null/empty path and propagates `IOException` from file-write
-operations.
+throws `ArgumentException` for null/empty path, creates the folder of the path with
+`PathHelpers.CreateParentDirectory` when it does not exist, and propagates `IOException` from
+folder creation and file-write operations.
 
 #### Interactions
 
@@ -153,6 +154,7 @@ operations.
   types used for deserialization.
 - **DemaConsulting.TestResults.IO.Serializer** — auto-detects and deserializes TRX and JUnit XML
   test result files.
+- **PathHelpers** — `CreateParentDirectory` creates the folder of the exported matrix.
 
 ##### Callers
 

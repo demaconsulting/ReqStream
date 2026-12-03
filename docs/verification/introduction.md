@@ -51,6 +51,11 @@ The following OTS items are also verified:
 - **YamlDotNet** — YAML parsing library
 - **Microsoft.Extensions.FileSystemGlobbing** — glob pattern matching library
 - **SysML2Tools** — architecture model validation and diagram rendering tool
+- **YamlLint** — YAML lint and auto-fix tool
+- **TextLint** — spell-checking tool
+- **LintMark** — Markdown lint and auto-fix tool
+- **CanvasNet** — diagram rendering tool used by the Pandoc filter
+- **SonarScanner** — SonarCloud static analysis submission tool
 
 The following topics are out of scope:
 
@@ -70,9 +75,12 @@ In-house software items have parallel artifacts organized as follows:
 
 OTS software items have integration/usage design documentation for items consumed as libraries. Their artifacts are:
 
-- **Requirements**: `docs/reqstream/ots/{ots-name}.yaml`
-- **Design**: `docs/design/ots/{ots-name}.md` (library OTS items only)
-- **Verification**: `docs/verification/ots/{ots-name}.md`
+- **Requirements**: `docs/reqstream/ots/{ots-name}.yaml` (runtime OTS) or `docs/reqstream/ots/tools/{tool-name}.yaml`
+  (OTS tools)
+- **Design**: `docs/design/ots/{ots-name}.md` (runtime OTS items only; `docs/design/ots/tools/` holds the optional
+  tool design documents)
+- **Verification**: `docs/verification/ots/{ots-name}.md` (runtime OTS) or
+  `docs/verification/ots/tools/{tool-name}.md` (OTS tools)
 
 Shared packages have parallel artifacts organized as follows:
 

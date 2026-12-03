@@ -8,7 +8,8 @@ evidence (successful execution as a named pipeline step), and integration test e
 (xUnit tests that depend on the item's correct operation). The evidence type for each item is
 selected based on the capabilities the tool exposes and the depth of qualification required.
 
-Per-item verification files are in `docs/verification/ots/`.
+Per-item verification files are in `docs/verification/ots/` for runtime OTS items and in
+`docs/verification/ots/tools/` for OTS tools.
 
 ## Qualification Evidence
 
@@ -23,26 +24,31 @@ Qualification evidence for each OTS item is one or more of the following artifac
   pipeline are the evidence artifacts.
 
 The specific evidence type for each OTS item is documented in its individual verification file under
-`docs/verification/ots/`.
+`docs/verification/ots/` (runtime OTS items) or `docs/verification/ots/tools/` (OTS tools).
 
 The following table lists all OTS items and their primary evidence type.
 
-| OTS Item | Primary Evidence Type |
-| --- | --- |
-| BuildMark | Self-validation report and CI integration evidence |
-| FileAssert | Self-validation and CI acceptance test |
-| xUnit | Integration test evidence |
-| Pandoc | CI pipeline step evidence combined with FileAssert document validation |
-| ReviewMark | Self-validation report |
-| SarifMark | CI pipeline step evidence |
-| SonarMark | CI pipeline step evidence |
-| VersionMark | Self-validation report and CI integration evidence |
-| WeasyPrint | CI pipeline step evidence combined with FileAssert document validation |
-| YamlDotNet | Integration test evidence |
-| Microsoft.Extensions.FileSystemGlobbing | Integration test evidence |
-| DemaConsulting.TestResults | Integration test evidence |
-| DemaConsulting.HelpCards | Integration test evidence |
-| SysML2Tools | Self-validation report and CI pipeline step evidence |
+| OTS Item | Category | Primary Evidence Type |
+| --- | --- | --- |
+| YamlDotNet | Runtime | Integration test evidence |
+| Microsoft.Extensions.FileSystemGlobbing | Runtime | Integration test evidence |
+| DemaConsulting.TestResults | Runtime | Integration test evidence |
+| DemaConsulting.HelpCards | Runtime | Integration test evidence |
+| BuildMark | Tool | Self-validation report and CI integration evidence |
+| CanvasNet | Tool | Self-validation report |
+| FileAssert | Tool | Self-validation and CI acceptance test |
+| LintMark | Tool | Self-validation report and CI lint gate |
+| Pandoc | Tool | CI pipeline step evidence combined with FileAssert document validation |
+| ReviewMark | Tool | Self-validation report |
+| SarifMark | Tool | CI pipeline step evidence |
+| SonarMark | Tool | CI pipeline step evidence |
+| SonarScanner | Tool | FileAssert check of the submitted analysis task |
+| SysML2Tools | Tool | Self-validation report and CI pipeline step evidence |
+| TextLint | Tool | Self-validation report and CI lint gate |
+| VersionMark | Tool | Self-validation report and CI integration evidence |
+| WeasyPrint | Tool | CI pipeline step evidence combined with FileAssert document validation |
+| xUnit | Tool | Integration test evidence |
+| YamlLint | Tool | Self-validation report and CI lint gate |
 
 ## Regression Approach
 

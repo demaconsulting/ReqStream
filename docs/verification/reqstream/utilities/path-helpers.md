@@ -35,3 +35,12 @@ absolute path overrides are rejected. This scenario is tested by
 `ArgumentNullException`. This scenario is tested by
 `PathHelpers_SafePathCombine_NullBasePath_ThrowsArgumentNullException` and
 `PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException`.
+
+**Output Folder**: Tests verify that `CreateParentDirectory` creates every missing folder of an
+output file path, leaves an existing folder and its contents unchanged, throws `IOException` when
+a file has the folder's name, and rejects `null`, empty, and blank paths. This scenario is tested
+by `PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder`,
+`PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents`,
+`PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException`,
+`PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException`, and
+`PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException`.

@@ -3,6 +3,7 @@ resource-path:
   - docs/design
   - docs/design/generated
   - docs/design/ots
+  - docs/design/ots/tools
   - docs/design/reqstream
   - docs/design/reqstream/cli
   - docs/design/reqstream/modeling
@@ -41,7 +42,7 @@ input-files:
   - docs/design/ots/microsoft-extensions-file-system-globbing.md
   - docs/design/ots/dema-consulting-test-results.md
   - docs/design/ots/dema-consulting-help-cards.md
-  - docs/design/ots/sysml2tools.md
+  - docs/design/ots/tools/sysml2tools.md
 template: template.html
 
 table-of-contents: true

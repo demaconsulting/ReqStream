@@ -12,4 +12,7 @@ package ReqStream_Program {
             requirementFiles = ("docs/reqstream/reqstream/program.yaml");
         }
     }
+
+    // Classifies YAML parser failures as expected errors
+    dependency Program to OtsDependencies::YamlDotNet;
 }

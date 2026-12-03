@@ -241,6 +241,43 @@ sections:
               - ReqStream-Cli-Output
               - ReqStream-Cli-LogFileOpenFailure
 
+          - id: ReqStream-System-ErrorReporting
+            title: >-
+              The system shall report an expected failure, such as an invalid argument or a file that cannot
+              be written, as an `Error:` message with exit code 1 instead of crashing.
+            justification: |
+              A one-line message that names the problem lets users correct their input, and exit code 1
+              lets CI/CD pipelines detect the failure. A stack trace or a runtime crash code hides the cause
+              and looks like a defect in the tool.
+            tags: [system]
+            tests:
+              - ReqStream_LogFlag_FollowedByOption_ReportsMissingValue
+              - ReqStream_LogFlag_FolderCannotBeCreated_ReportsError
+              - ReqStream_ReportFlag_FolderCannotBeCreated_ReportsError
+            children:
+              - ReqStream-Program-ExpectedErrors
+              - ReqStream-Command-OptionNotValue
+
+          - id: ReqStream-System-OutputFolder
+            title: >-
+              The system shall create the missing folder of every output file (log, results, reports)
+              before writing it, and report an error with exit code 1 when the folder cannot be created.
+            justification: |
+              Users and CI pipelines commonly direct output into a folder that a later step collects, such
+              as artifacts/ or docs/generated/. Creating the folder is the conventional behavior of
+              command-line tools; failing with an unhandled exception would lose the run's evidence.
+            tags: [system]
+            tests:
+              - ReqStream_OutputFiles_MissingFolder_CreatesFolders
+              - ReqStream_LogFlag_FolderCannotBeCreated_ReportsError
+              - ReqStream_ResultsFlag_FolderCannotBeCreated_ReportsError
+            children:
+              - ReqStream-Utilities-OutputFolder
+              - ReqStream-Command-LogFileFolder
+              - ReqStream-Validation-ResultsFolder
+              - ReqStream-Report-OutputFolder
+              - ReqStream-Report-TraceMatrixOutputFolder
+
           - id: ReqStream-System-SilentMode
             title: >-
               The system shall suppress console output when the silent flag is provided.

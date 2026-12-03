@@ -61,3 +61,29 @@ sections:
                 tags: [validation]
                 tests:
                   - Validation_Run_WithUnwritableResultsFile_Continues
+
+              - id: ReqStream-Validation-ResultsFolder
+                title: >-
+                  The tool shall create the missing folder of the self-validation results file, and report an
+                  error when that folder cannot be created.
+                justification: |
+                  The results file is usually written into an artifacts folder that a later CI step collects;
+                  creating it avoids a failed run for a folder nobody created yet, while a folder that cannot be
+                  created is still reported so the exit code reflects the missing evidence.
+                tags: [validation]
+                tests:
+                  - Validation_Run_WithResultsFileInMissingFolder_WritesFile
+                  - Validation_Run_WithResultsFolderBlockedByFile_ReportsError
+
+              - id: ReqStream-Validation-InformationTable
+                title: >-
+                  The tool shall print the self-validation information table with the header, separator, and
+                  every row at the same width.
+                justification: |
+                  The information table is Markdown evidence that is read in logs and compiled into documents;
+                  lines of one width keep it aligned and readable even when a value, such as a long operating
+                  system description, is wider than the usual column.
+                tags: [validation]
+                tests:
+                  - Validation_Run_InformationTable_AllLinesHaveSameWidth
+                  - Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth

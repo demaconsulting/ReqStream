@@ -39,6 +39,8 @@ Delegates to `RequirementsLoader.Load` internally.
 
 Walks the section tree recursively, emitting headings at the configured depth. When `filterTags`
 is non-null, only requirements whose `Tags` list contains at least one matching tag are included.
+Before writing, both export methods call `PathHelpers.CreateParentDirectory`, so the folder of
+`filePath` is created when it does not exist.
 
 **ExportJustifications(filePath, depth, filterTags)**: Exports justifications to Markdown.
 
@@ -55,8 +57,9 @@ is non-null, only requirements whose `Tags` list contains at least one matching 
 - `Export` and `ExportJustifications` throw `ArgumentException` when `filePath` is null, empty, or whitespace-only.
 - `Export` and `ExportJustifications` throw `ArgumentOutOfRangeException` when `depth` is less
   than 1; the CLI enforces `depth >= 1` before calling these methods.
-- Both export methods propagate `IOException` and `UnauthorizedAccessException` from file-write
-  operations without wrapping; callers are responsible for handling file-write failures.
+- Both export methods propagate `IOException` and `UnauthorizedAccessException` from folder
+  creation and file-write operations without wrapping; `Program.Main` reports them as expected
+  errors.
 
 #### Interactions
 
@@ -67,6 +70,7 @@ is non-null, only requirements whose `Tags` list contains at least one matching 
   validation.
 - **LoadResult** — returned by `Requirements.Load`; holds the populated tree and the lint issue
   list.
+- **PathHelpers** — `CreateParentDirectory` creates the folder of an exported report.
 
 ##### Callers
 
@@ -80,6 +84,5 @@ is non-null, only requirements whose `Tags` list contains at least one matching 
 ##### Test Dependencies
 
 The unit tests for `Requirements` use `PathHelpers.SafePathCombine` as a test-fixture path
-utility for constructing temporary file paths. This usage is a test-only convenience and is
-explicitly exempt from the production dependency boundary; `Requirements` itself has no
-dependency on `PathHelpers` in production code.
+utility for constructing temporary file paths. This usage is a test-only convenience; in
+production code `Requirements` uses only `PathHelpers.CreateParentDirectory`.

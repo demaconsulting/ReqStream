@@ -94,6 +94,16 @@ sections:
                   - Requirements_Export_MultipleSections_ExportsAll
                   - Requirements_Export_EmptyRequirements_CreatesEmptyFile
 
+              - id: ReqStream-Report-OutputFolder
+                title: The tool shall create the missing folder of a requirements or justifications report before writing it.
+                justification: |
+                  Reports are usually written into a documentation folder that a later step compiles; creating
+                  the folder lets a single run produce the report without a separate setup step.
+                tags: [reporting]
+                tests:
+                  - Requirements_Export_MissingFolder_CreatesFolderAndFile
+                  - Requirements_ExportJustifications_MissingFolder_CreatesFolderAndFile
+
               - id: ReqStream-Report-HeaderDepth
                 title: The tool shall support configurable markdown header depth for requirements reports.
                 justification: |

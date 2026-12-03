@@ -31,12 +31,14 @@ The following topics are out of scope:
 
 - Internal design of OTS items (YamlDotNet, Microsoft.Extensions.FileSystemGlobbing,
   DemaConsulting.TestResults, DemaConsulting.HelpCards)
-- Build pipeline configuration and the build/pipeline OTS tools that support it (for example
-  SysML2Tools, Pandoc, WeasyPrint, BuildMark, VersionMark, ReviewMark, SarifMark, SonarMark,
-  XUnit, and FileAssert). These pipeline tools are not modeled as SysML2 structural parts; each
-  still has its own requirements, design, and verification companion artifacts under
-  `docs/design/ots/`, `docs/reqstream/ots/`, and `docs/verification/ots/`, and is covered by its
-  own ReviewMark OTS review-set.
+- Build pipeline configuration and the integration design of the OTS tools that build, test, and
+  document ReqStream (for example Pandoc, WeasyPrint, BuildMark, VersionMark, ReviewMark,
+  SarifMark, SonarMark, SonarScanner, xUnit, FileAssert, YamlLint, TextLint, LintMark, and
+  CanvasNet). These tools never ship: they are parts of the `Toolchain` in
+  `docs/sysml2/model/tools.sysml` rather than of the system, are summarized in the *OTS Tools*
+  section with the `ToolchainView` diagram, and each has its own requirements and verification
+  companion artifacts under `docs/reqstream/ots/tools/` and `docs/verification/ots/tools/` and its
+  own ReviewMark OTS review-set. SysML2Tools also has a design document in `docs/design/ots/tools/`.
 - Deployment and packaging
 - Test projects, test classes, and test infrastructure
 
@@ -113,11 +115,17 @@ Each local software item has corresponding artifacts in parallel directory trees
 - Source: `src/DemaConsulting.ReqStream/.../{Item}.cs`
 - Tests: `test/DemaConsulting.ReqStream.Tests/.../{Item}Tests.cs`
 
-OTS items have integration/usage design documentation parallel to system folders:
+Runtime OTS items have integration/usage design documentation parallel to system folders:
 
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
+
+OTS tools have their artifacts under `ots/tools/`:
+
+- Requirements: `docs/reqstream/ots/tools/{tool-name}.yaml`
+- Design (optional): `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/tools/{tool-name}.md`
 
 Review-sets: defined in `.reviewmark.yaml`
 
