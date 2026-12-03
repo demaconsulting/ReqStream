@@ -83,7 +83,11 @@ public record TestMetrics(int Passes, int Fails)
 ///     </para>
 /// </remarks>
 /// <param name="FileBaseName">The base name of the test file (without extension).</param>
-/// <param name="Name">The test name.</param>
+/// <param name="Name">
+///     The qualified test name: the result's class name and test name joined with <c>'.'</c>
+///     (for example <c>MyNs.MyClass.MyMethod</c>). The test name is not repeated when it already
+///     starts with the class path (native C++ results report <c>MyNs::MyClass::MyMethod</c>).
+/// </param>
 /// <param name="Metrics">The test metrics (passes and fails).</param>
 public record TestExecution(string FileBaseName, string Name, TestMetrics Metrics);
 
@@ -111,9 +115,28 @@ public record TestExecution(string FileBaseName, string Name, TestMetrics Metric
 public class TraceMatrix
 {
     /// <summary>
-    ///     Dictionary mapping test names to their list of executions from different files.
+    ///     Separator used to join name segments into an aggregation key; a control character that
+    ///     cannot occur in a test or class name, so two different segment lists never share a key.
     /// </summary>
-    private readonly Dictionary<string, List<TestExecution>> _testExecutions = [];
+    private const char SegmentKeySeparator = '\u001F';
+
+    /// <summary>
+    ///     Dictionary mapping the last segment of each qualified test name to the executions that
+    ///     end with it, from all classes and files.
+    /// </summary>
+    /// <remarks>
+    ///     Indexing by the last segment keeps a lookup cheap: a link is split into segments, the
+    ///     candidates sharing its last segment are fetched, and only those are compared segment by
+    ///     segment against the link.
+    /// </remarks>
+    private readonly Dictionary<string, List<QualifiedExecution>> _testExecutions = [];
+
+    /// <summary>
+    ///     A test execution together with the name segments of its qualified name.
+    /// </summary>
+    /// <param name="Segments">The qualified name split into whole segments (see <c>SplitName</c>).</param>
+    /// <param name="Execution">The execution recorded for the qualified name in one file.</param>
+    private sealed record QualifiedExecution(string[] Segments, TestExecution Execution);
 
     /// <summary>
     ///     The requirements object used to build this trace matrix.
@@ -154,6 +177,15 @@ public class TraceMatrix
     ///         each <see cref="TestExecution.FileBaseName"/>. <c>Contains</c> is used rather than exact
     ///         equality so that a partial qualifier such as <c>ubuntu</c> matches a file named
     ///         <c>ubuntu-results</c> without requiring the caller to know the full file name.
+    ///     </para>
+    ///     <para>
+    ///         The test name may be given at any specificity: <c>Method</c>, <c>Class.Method</c>,
+    ///         <c>Class::Method</c>, <c>Namespace.Class.Method</c>, <c>Namespace::Class::Method</c> or
+    ///         any depth and mix of <c>'.'</c> and <c>"::"</c>. It matches a result when its segments
+    ///         equal the trailing whole segments of that result's qualified name (class name plus
+    ///         test name), compared case-sensitively. A link that matches results in several classes
+    ///         or files aggregates all of them, so a single failure makes the link fail; no warning
+    ///         is raised.
     ///     </para>
     ///     <para>
     ///         When the test name is not found, the method returns <c>TestMetrics(0, 0)</c>. This
@@ -231,6 +263,11 @@ public class TraceMatrix
     /// <summary>
     ///     Finds test executions for the given test name, optionally filtered by test source.
     /// </summary>
+    /// <remarks>
+    ///     The name is matched by whole trailing segments rather than by text so that
+    ///     <c>Class.Method</c> never matches <c>MyClass.Method</c>, and so that a link works
+    ///     whatever separator style (<c>'.'</c> or <c>"::"</c>) the test framework reports.
+    /// </remarks>
     /// <param name="testName">The test name (may include source filter as "source@testname").</param>
     /// <returns>A list of matching test executions.</returns>
     private List<TestExecution> FindTestExecutions(string testName)
@@ -238,22 +275,114 @@ public class TraceMatrix
         // Parse test name to extract optional source filter
         var (sourceFilter, actualTestName) = ParseTestName(testName);
 
-        // Look up test executions by actual test name
-        if (!_testExecutions.TryGetValue(actualTestName, out var executions))
+        // Split the link into segments and fetch the candidates sharing its last segment
+        var linkSegments = SplitName(actualTestName);
+        if (!_testExecutions.TryGetValue(linkSegments[^1], out var candidates))
         {
             return [];
         }
 
-        // If no source filter, return all executions
-        if (sourceFilter == null)
+        // Keep the candidates whose qualified name ends with every segment of the link
+        var matches = candidates
+            .Where(c => EndsWithSegments(c.Segments, linkSegments))
+            .Select(c => c.Execution);
+
+        // Filter executions by source when a source filter was given
+        if (sourceFilter != null)
         {
-            return executions;
+            matches = matches.Where(e => e.FileBaseName.Contains(sourceFilter, StringComparison.OrdinalIgnoreCase));
         }
 
-        // Filter executions by source
-        return executions
-            .Where(e => e.FileBaseName.Contains(sourceFilter, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        return matches.ToList();
+    }
+
+    /// <summary>
+    ///     Determines whether a qualified name ends with all segments of a link.
+    /// </summary>
+    /// <param name="qualifiedSegments">The segments of the result's qualified name.</param>
+    /// <param name="linkSegments">The segments of the requirement's test link.</param>
+    /// <returns>
+    ///     <c>true</c> when the link has no more segments than the name and its segments equal the last
+    ///     segments of the name, compared case-sensitively; otherwise <c>false</c>.
+    /// </returns>
+    private static bool EndsWithSegments(string[] qualifiedSegments, string[] linkSegments)
+    {
+        // A link cannot be more specific than the name it is matched against
+        var offset = qualifiedSegments.Length - linkSegments.Length;
+        if (offset < 0)
+        {
+            return false;
+        }
+
+        // Compare the trailing segments one for one (contiguous, whole segments)
+        for (var i = 0; i < linkSegments.Length; i++)
+        {
+            if (!string.Equals(qualifiedSegments[offset + i], linkSegments[i], StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    ///     Splits a class or test name into whole segments, treating <c>'.'</c> and <c>"::"</c> as
+    ///     the same separator.
+    /// </summary>
+    /// <remarks>
+    ///     Only the part before the first <c>'('</c> or <c>'['</c> is split. What follows is a
+    ///     parameter list or parameterized-test label (NUnit <c>Name(1,"a.b")</c>, pytest
+    ///     <c>name[a.b]</c>), which may legitimately contain dots, so it is appended unchanged to the
+    ///     final segment. Empty segments are kept: a name splits identically whether it is a link or a
+    ///     result name, so a link equal to a result's <c>Name</c> always matches that result and no link
+    ///     that matched before the segment-based matching was introduced stops matching.
+    /// </remarks>
+    /// <param name="name">The class or test name to split.</param>
+    /// <returns>The segments, never empty.</returns>
+    private static string[] SplitName(string name)
+    {
+        // Separate the path, which is split into segments, from the argument suffix, which is not
+        var argumentIndex = name.IndexOfAny(['(', '[']);
+        var path = argumentIndex < 0 ? name : name[..argumentIndex];
+        var suffix = argumentIndex < 0 ? string.Empty : name[argumentIndex..];
+
+        // Split the path on both separators and keep the suffix whole on the last segment
+        var segments = path.Split(["::", "."], StringSplitOptions.None);
+        segments[^1] += suffix;
+        return segments;
+    }
+
+    /// <summary>
+    ///     Builds the segments of the qualified name of a test result.
+    /// </summary>
+    /// <remarks>
+    ///     The class name and the test name are joined, unless the test name already starts with every
+    ///     class segment and is longer (native C++ results report <c>MyNs::MyClass::MyMethod</c> with
+    ///     class <c>MyNs.MyClass</c>, and some JUnit producers write a fully qualified <c>name</c>).
+    ///     An empty class name (a TRX without <c>className</c>, a JUnit <c>DefaultSuite</c>) yields just
+    ///     the test name. The result always ends with the segments of <paramref name="testName"/>.
+    /// </remarks>
+    /// <param name="className">The class name reported by the test framework (may be empty).</param>
+    /// <param name="testName">The test name reported by the test framework.</param>
+    /// <returns>The segments of the qualified name.</returns>
+    private static string[] BuildQualifiedSegments(string className, string testName)
+    {
+        var nameSegments = SplitName(testName);
+        if (string.IsNullOrEmpty(className))
+        {
+            return nameSegments;
+        }
+
+        // Use the test name as-is when it already carries the class path
+        var classSegments = SplitName(className);
+        if (nameSegments.Length > classSegments.Length &&
+            nameSegments.Take(classSegments.Length).SequenceEqual(classSegments, StringComparer.Ordinal))
+        {
+            return nameSegments;
+        }
+
+        return [.. classSegments, .. nameSegments];
     }
 
     /// <summary>
@@ -894,8 +1023,9 @@ public class TraceMatrix
             throw new InvalidOperationException($"Failed to parse test result file: {filePath}", ex);
         }
 
-        // Aggregate test results by test name (collapse duplicate results from different classes)
-        var testAggregates = new Dictionary<string, (int passes, int fails)>();
+        // Aggregate test results by qualified name (collapse repeated results of the same test, such as
+        // the rows of a theory, but keep same-named tests in different classes apart)
+        var testAggregates = new Dictionary<string, (string[] segments, int passes, int fails)>();
         foreach (var result in testResults.Results)
         {
             // Skip non-executed tests (e.g., filtered by OS/Runtime conditions)
@@ -904,10 +1034,12 @@ public class TraceMatrix
                 continue;
             }
 
-            // Aggregate by test name
-            if (!testAggregates.TryGetValue(result.Name, out var aggregate))
+            // Aggregate by qualified name
+            var segments = BuildQualifiedSegments(result.ClassName, result.Name);
+            var key = string.Join(SegmentKeySeparator, segments);
+            if (!testAggregates.TryGetValue(key, out var aggregate))
             {
-                aggregate = (0, 0);
+                aggregate = (segments, 0, 0);
             }
 
             if (result.Outcome.IsPassed())
@@ -919,21 +1051,22 @@ public class TraceMatrix
                 aggregate.fails++;
             }
 
-            testAggregates[result.Name] = aggregate;
+            testAggregates[key] = aggregate;
         }
 
-        // Create TestExecution records and add to the dictionary
-        foreach (var (testName, (passes, fails)) in testAggregates)
+        // Create TestExecution records and index them by the last segment of the qualified name
+        foreach (var (segments, passes, fails) in testAggregates.Values)
         {
-            var execution = new TestExecution(fileBaseName, testName, new TestMetrics(passes, fails));
+            var execution = new TestExecution(fileBaseName, string.Join('.', segments), new TestMetrics(passes, fails));
 
             // Add to the executions dictionary
-            if (!_testExecutions.TryGetValue(testName, out var executions))
+            var lastSegment = segments[^1];
+            if (!_testExecutions.TryGetValue(lastSegment, out var executions))
             {
                 executions = [];
-                _testExecutions[testName] = executions;
+                _testExecutions[lastSegment] = executions;
             }
-            executions.Add(execution);
+            executions.Add(new QualifiedExecution(segments, execution));
         }
     }
 

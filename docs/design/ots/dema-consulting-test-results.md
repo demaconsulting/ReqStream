@@ -17,8 +17,12 @@ evidence from diverse CI environments without format-specific parsing logic.
   format (TRX or JUnit) based on file content and returns a `TestResults` object.
 - **`DemaConsulting.TestResults.TestResults`** — container holding a list of `TestResult` objects
   representing individual test executions.
-- **`DemaConsulting.TestResults.TestResult`** — represents a single test execution with `Name`
-  and `Outcome` properties.
+- **`DemaConsulting.TestResults.TestResult`** — represents a single test execution with `Name`,
+  `ClassName` and `Outcome` properties. `TraceMatrix` combines `ClassName` and `Name` into the
+  qualified test name that requirement links are matched against. For TRX these are
+  `TestMethod@className` and `TestMethod@name` (native C++ writes the full `Ns::Class::Method` in
+  the name); for JUnit they are `testcase@classname` and `testcase@name`, where the placeholder
+  classname `DefaultSuite` is read as an empty class name.
 - **`DemaConsulting.TestResults.TestOutcome`** — enum indicating test pass/fail status.
 - **`DemaConsulting.TestResults.IO.TrxSerializer.Serialize(results)`** — serializes test results
   to TRX format for self-validation output.
@@ -32,7 +36,9 @@ evidence from diverse CI environments without format-specific parsing logic.
 1. `File.ReadAllText(filePath)` reads the test result file content.
 2. `Serializer.Deserialize(content, filePath)` auto-detects the format and returns a
    `TestResults` object.
-3. The `Results` list is iterated to populate `_testExecutions` with `TestExecution` records.
+3. The `Results` list is iterated; each executed result's `ClassName` and `Name` are combined into
+   a qualified name, and the counts are aggregated into `TestExecution` records that populate
+   `_testExecutions`.
 
 `Validation` uses the serialization API to write self-test results:
 

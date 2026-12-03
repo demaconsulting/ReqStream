@@ -128,6 +128,75 @@ sections:
                 tests:
                   - TraceMatrix_GetTestResult_WithMixedFilterAndPlainReferences_MatchesBoth
 
+              - id: ReqStream-Test-QualifiedNames
+                title: >-
+                  The tool shall match a test link that names the method, or any trailing qualification of
+                  its class and namespace, with '.' and '::' as equivalent separators.
+                justification: |
+                  Test frameworks report names with different amounts of qualification and different
+                  separators (native C++ reports Ns::Class::Method, managed frameworks a class and a bare
+                  method). Matching the link against the trailing segments of the qualified name lets a
+                  requirement use whichever form its authors know.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_LinkAtAnySpecificity_MatchesAllProducers
+                  - TraceMatrix_GetTestResult_CppNamespaces_MatchesTrailingSegments
+                  - TraceMatrix_GetTestResult_PytestModuleLevelTest_MatchesModulePath
+                  - TraceMatrix_GetTestResult_ResultWithoutClassName_MatchesByNameOnly
+                  - TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult
+                  - TraceMatrix_GetAllTestResults_QualifiedLinks_UseLinkTextAsKey
+
+              - id: ReqStream-Test-QualifiedSourceFilter
+                title: >-
+                  The tool shall combine the source prefix of a test link with a link of any
+                  qualification.
+                justification: |
+                  Source filtering selects the result file and name matching selects the test within it;
+                  the two must compose so that platform-specific requirements can use qualified names.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_LinkWithSourceFilter_MatchesAllProducers
+                  - TraceMatrix_GetTestResult_LinkWithOtherSource_NotExecuted
+                  - TraceMatrix_GetTestResult_QualifiedLinkWithSource_SelectsNamedFileOnly
+
+              - id: ReqStream-Test-WholeSegmentMatching
+                title: >-
+                  The tool shall match a test link only against whole trailing name segments,
+                  case-sensitively.
+                justification: |
+                  Matching text fragments would let Class.Method match MyClass.Method, or a link in the
+                  wrong namespace match, attributing evidence to a different test. Whole contiguous
+                  segments keep a qualified link precise.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_NonMatchingLink_NotExecuted
+
+              - id: ReqStream-Test-QualifiedNameAggregation
+                title: >-
+                  The tool shall aggregate every executed result that a test link matches, across classes
+                  and result files, so that a single failure makes the link fail.
+                justification: |
+                  A link that is less specific than the results it matches covers all of them; requiring
+                  every match to pass prevents a failing test from being hidden behind a passing test of
+                  the same method name in another class.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_MethodInTwoClasses_BareAggregatesQualifiedIsolates
+                  - TraceMatrix_GetTestResult_MethodFailingInOneClass_BareLinkUnsatisfied
+                  - TraceMatrix_GetTestResult_SameTestInTwoFiles_AggregatesAndSourceSelects
+
+              - id: ReqStream-Test-ParameterizedNames
+                title: >-
+                  The tool shall treat an argument list or parameter label in a test name as part of its
+                  final segment.
+                justification: |
+                  Frameworks put theory arguments, which may contain dots, into the test name. Splitting
+                  inside them would create false segments; keeping them whole preserves the links that
+                  worked before and lets the class and namespace be added in front.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_ParameterizedNames_ArgumentsStayInLastSegment
+
               - id: ReqStream-Report-TraceMatrix
                 title: The tool shall export trace matrices to markdown format.
                 justification: |

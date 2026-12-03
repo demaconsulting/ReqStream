@@ -48,6 +48,13 @@ scenario is tested by
 tests from named result files. This scenario is tested by
 `ReqStream_SourceFilter_NamedSourceInRequirement_MatchesTestsBySourceFile`.
 
+**Test Name Matching**: Verifies that requirements linking tests by method name, class and method, or
+namespace, class and method (with `.` or `::`, and a source filter) are satisfied by native C++ TRX and
+managed JUnit results under `--enforce`, and that enforcement fails when a link names the wrong
+namespace. This scenario is tested by
+`ReqStream_TestNameMatching_QualifiedLinks_EnforcementPasses` and
+`ReqStream_TestNameMatching_WrongNamespace_EnforcementFails`.
+
 **Enforcement Mode**: Verifies that the tool exits with a non-zero code when enforcement is
 active and a requirement lacks passing test evidence. This scenario is tested by
 `ReqStream_EnforcementMode_RequirementLacksTestEvidence_FailsWithNonZeroExitCode`.
@@ -199,6 +206,8 @@ Each entry gives the requirement and the test methods that verify it.
 - `ReqStream-System-HelpExamples`: `ReqStream_System_HelpExamples_AllCommandExamples_RunAgainstScratchSet`
 - `ReqStream-System-FullPipeline`: `ReqStream_FullPipeline_WithCoveredRequirements_GeneratesAllReportsAndEnforces`
 - `ReqStream-System-SourceFilter`: `ReqStream_SourceFilter_NamedSourceInRequirement_MatchesTestsBySourceFile`
+- `ReqStream-System-TestNameMatching`: `ReqStream_TestNameMatching_QualifiedLinks_EnforcementPasses`,
+  `ReqStream_TestNameMatching_WrongNamespace_EnforcementFails`
 - `ReqStream-System-EnforceMode`: `ReqStream_EnforcementMode_RequirementLacksTestEvidence_FailsWithNonZeroExitCode`
 - `ReqStream-System-OrphanChecking`: `ReqStream_System_OrphanChecking_RootTagsWithOrphan_EnforceReportsError`
 - `ReqStream-System-Lint`: `ReqStream_System_Lint_Flag_ReportsLintIssues`,

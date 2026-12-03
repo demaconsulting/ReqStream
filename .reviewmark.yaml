@@ -284,6 +284,8 @@ reviews:
       - "test/**/Tracing/TraceMatrixTests.cs"                     # unit tests
       - "test/**/Tracing/TraceMatrixReadTests.cs"                 # unit tests
       - "test/**/Tracing/TraceMatrixExportTests.cs"               # unit tests
+      - "test/**/Tracing/TraceMatrixNameMatchingTests.cs"         # unit tests
+      - "test/**/Tracing/TraceMatrixNameMatchingFixtures.cs"      # unit test fixtures
 
   # ReqStream - SelfTest
   - id: ReqStream-SelfTest

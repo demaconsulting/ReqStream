@@ -56,14 +56,17 @@ The `Tracing` subsystem contains the following software unit:
 - *Contract*: Returns a list of requirement IDs not covered by passing tests.
 - *Constraints*: Read-only; does not throw.
 
-**TraceMatrix.GetTestResult**: Returns aggregated pass/fail metrics for a named test.
+**GetTestResult**: Returns aggregated pass/fail metrics for a named test.
 
 - *Type*: In-process .NET public API.
 - *Role*: Provider.
-- *Contract*: Accepts `testName` (may include a source filter as `"source@testname"`); returns
-  a `TestMetrics` value with aggregated pass and fail counts across all matching executions.
-  Returns `TestMetrics(0, 0)` when the test name is not found — callers do not need to
-  null-check the result.
+- *Contract*: Accepts `testName` (may include a source filter as `"source@testname"`); the name
+  may be given at any specificity (`Method`, `Class.Method`, `Class::Method`,
+  `Namespace.Class.Method`, `Namespace::Class::Method`, mixed separators), and matches the
+  trailing whole segments of each result's qualified name (class name plus test name). Returns a
+  `TestMetrics` value with aggregated pass and fail counts across all matching executions,
+  including those in several classes or files. Returns `TestMetrics(0, 0)` when the test name is
+  not found — callers do not need to null-check the result.
 - *Constraints*: Read-only; does not throw.
 
 **TraceMatrix.GetAllTestResults**: Returns metrics for all tests referenced in requirements.
@@ -84,9 +87,14 @@ two-phase construction-then-query pattern:
    path in `testResultFiles`. Each call deserializes the file via
    `DemaConsulting.TestResults.IO.Serializer` and accumulates `TestExecution` records into
    `_testExecutions`. After construction, the lookup structures are fully populated and read-only.
+   Executions are keyed by their *qualified* name (class name plus test name), so same-named tests
+   in different classes stay apart.
 2. **Query phase** — `Program` calls `GetTestResult`, `GetAllTestResults`,
    `CalculateSatisfiedRequirements`, `GetUnsatisfiedRequirements`, and `Export` in any order.
-   All query methods are read-only; they do not modify internal state.
+   All query methods are read-only; they do not modify internal state. A test link is matched
+   against the trailing whole segments of each qualified name, so a requirement may name a test
+   by method, class and method, or namespace, class and method (see the TraceMatrix design for
+   the rules).
 
 The subsystem raises `FileNotFoundException` when a test result file does not exist and
 `InvalidOperationException` when a file cannot be parsed. Both exceptions propagate to `Program`
