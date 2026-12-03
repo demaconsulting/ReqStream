@@ -54,9 +54,14 @@ sections:
               - Tracing_TestNameMatching_UnmatchedQualification_LeavesRequirementUnsatisfied
             children:
               - ReqStream-Test-QualifiedNames
+              - ReqStream-Test-EquivalentSeparators
+              - ReqStream-Test-OverlappingClassPath
+              - ReqStream-Test-ExactNameCompatibility
+              - ReqStream-Test-LinkTextResultKeys
               - ReqStream-Test-QualifiedSourceFilter
               - ReqStream-Test-WholeSegmentMatching
               - ReqStream-Test-QualifiedNameAggregation
+              - ReqStream-Test-AggregatedFailure
               - ReqStream-Test-ParameterizedNames
 
           - id: ReqStream-Tracing-Coverage

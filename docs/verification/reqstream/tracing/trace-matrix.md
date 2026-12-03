@@ -54,8 +54,8 @@ classes, a failing method and parameterized tests. The primary tests are `MyNs::
 `com.example.CartTest.testTotal` and `CartTest.Total` in the global namespace.
 
 The error-case files `no-class.trx` (a TRX test method without `className`), `default-suite.xml` (a JUnit
-`DefaultSuite` classname), and `shared-failure.xml` (the same method failing in one class only) are
-hand-written.
+`DefaultSuite` classname), `shared-failure.xml` (the same method failing in one class only), and
+`partial.xml` (JUnit names that repeat part of the class path) are hand-written.
 
 #### Test Scenarios
 
@@ -93,11 +93,15 @@ segment, a different case, a skipped class, an empty leading or middle segment) 
 method that exists in two classes is aggregated by the bare link and isolated by a qualified link, a
 failure in one class fails the bare link, and the same test in two files aggregates unless a source
 selects one. Native C++ names (global, nested, and one-level namespaces), module-level pytest tests,
-results without a class name, and link text as the key of `GetAllTestResults` are covered separately.
+results without a class name, results whose name repeats part of the class path (class
+`Demo.Shop.CartTests` with name `CartTests.Cart_Total_SumsItems`: the repeated segments are counted
+once, so the fully qualified link matches, and a link that repeats them does not), and link text as the
+key of `GetAllTestResults` are covered separately.
 Parameterized results are verified per producer: bare method names aggregate theory rows for xUnit,
 argument lists must be spelled for NUnit, MSTest and the JUnit logger, dots inside arguments and
 pytest labels are never split, and the namespace and class may be added in front. A table of links
-that matched before the feature pins their counts. This scenario is tested by
+that matched before the feature (the exact name a producer reports, with or without a source) pins
+their counts. This scenario is tested by
 `TraceMatrix_GetTestResult_LinkAtAnySpecificity_MatchesAllProducers`,
 `TraceMatrix_GetTestResult_LinkWithSourceFilter_MatchesAllProducers`,
 `TraceMatrix_GetTestResult_LinkWithOtherSource_NotExecuted`,
@@ -110,6 +114,7 @@ that matched before the feature pins their counts. This scenario is tested by
 `TraceMatrix_GetTestResult_ResultWithoutClassName_MatchesByNameOnly`,
 `TraceMatrix_GetTestResult_CppNamespaces_MatchesTrailingSegments`,
 `TraceMatrix_GetTestResult_PytestModuleLevelTest_MatchesModulePath`,
+`TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink`,
 `TraceMatrix_GetTestResult_ParameterizedNames_ArgumentsStayInLastSegment`, and
 `TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult`.
 
@@ -180,9 +185,15 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
   `TraceMatrix_GetTestResult_PytestModuleLevelTest_MatchesModulePath`
 - `ReqStream-Test-QualifiedNames` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_ResultWithoutClassName_MatchesByNameOnly`
-- `ReqStream-Test-QualifiedNames` (Test Name Matching Scenario):
+- `ReqStream-Test-EquivalentSeparators` (Test Name Matching Scenario):
+  `TraceMatrix_GetTestResult_LinkAtAnySpecificity_MatchesAllProducers`
+- `ReqStream-Test-EquivalentSeparators` (Test Name Matching Scenario):
+  `TraceMatrix_GetTestResult_CppNamespaces_MatchesTrailingSegments`
+- `ReqStream-Test-OverlappingClassPath` (Test Name Matching Scenario):
+  `TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink`
+- `ReqStream-Test-ExactNameCompatibility` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult`
-- `ReqStream-Test-QualifiedNames` (Test Name Matching Scenario):
+- `ReqStream-Test-LinkTextResultKeys` (Test Name Matching Scenario):
   `TraceMatrix_GetAllTestResults_QualifiedLinks_UseLinkTextAsKey`
 - `ReqStream-Test-QualifiedSourceFilter` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_LinkWithSourceFilter_MatchesAllProducers`
@@ -195,9 +206,9 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
 - `ReqStream-Test-QualifiedNameAggregation` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_MethodInTwoClasses_BareAggregatesQualifiedIsolates`
 - `ReqStream-Test-QualifiedNameAggregation` (Test Name Matching Scenario):
-  `TraceMatrix_GetTestResult_MethodFailingInOneClass_BareLinkUnsatisfied`
-- `ReqStream-Test-QualifiedNameAggregation` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_SameTestInTwoFiles_AggregatesAndSourceSelects`
+- `ReqStream-Test-AggregatedFailure` (Test Name Matching Scenario):
+  `TraceMatrix_GetTestResult_MethodFailingInOneClass_BareLinkUnsatisfied`
 - `ReqStream-Test-ParameterizedNames` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_ParameterizedNames_ArgumentsStayInLastSegment`
 - `ReqStream-Report-TraceMatrix` (Export Scenario): `TraceMatrix_Export_SimpleTraceMatrix_CreatesMarkdownFile`

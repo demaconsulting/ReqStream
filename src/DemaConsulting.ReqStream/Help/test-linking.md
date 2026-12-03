@@ -50,7 +50,7 @@ examples:
 A requirement is proven by tests. List their names in one of two places ([[#requirements]]):
 
 - `tests:` inside the requirement.
-- `mappings:` at the top of any loaded file, with an `id` and `tests`. Use it when the tests are maintained apart from
+- `mappings:` at the top of any loaded file, with an `id` and `tests`, for tests maintained apart from
   the requirements. A mapping whose `id` is not a loaded requirement fails with `Mapping references unknown
   requirement id`.
 
@@ -65,24 +65,24 @@ namespace, class and method:
 | `Class.Method` | `CartTests.Cart_Total_SumsItems` | `MyClass::MyMethod` |
 | `Namespace.Class.Method` | `Shop.Tests.CartTests.Cart_Total_SumsItems` | `MyNs::MyClass::MyMethod` |
 
-Native C++ (CppUnitTest) results record `Ns::Class::Method`, so copy that or a shorter ending. Rules:
+Native C++ (CppUnitTest) records `Ns::Class::Method`; copy it or a shorter ending. Rules:
 
 - Whole parts only, case-sensitive: `CartTests.Method` does not match `MyCartTests.Method`.
 - A link that matches several classes or files aggregates all of them, and all must pass. Qualify a link when two
   classes share a method name.
-- Arguments (`Name(1,"a.b")`, pytest `name[a.b]`) belong to the last part and are never split. Link them as recorded.
+- Arguments (`Name(1,"a.b")`, pytest `name[a.b]`) belong to the last part and are never split; link them as recorded.
+- The source filter ends at the **first** `@`; a link with `@` in its arguments needs an explicit `source@`.
 
 For one platform only, prefix a source filter such as `windows@` ([[test-linking/source-filters]]).
 
 **How a requirement is proven.** A requirement counts as satisfied when it has at least one test, counting the tests of
 every requirement below it through `children`, and every one of those tests ran and passed. A test that is listed but
 missing from the results, or skipped, counts as not executed and fails the requirement. A test name that appears in
-several result files is aggregated, and all of its runs must pass.
+several result files is aggregated; all its runs must pass.
 
 **Tests that no requirement lists are ignored.** Every result file is read, but only the names a requirement lists are
-looked up. An unlinked test, passed, failed or skipped, is not in the matrix, never changes the exit code, and gets no
-warning. No option lists them. To audit, compare the test names in the result files with the Testing table of the
-matrix ([[reports/matrix]]).
+looked up. An unlinked test, passed, failed or skipped, never changes the exit code and gets no warning. To audit,
+compare the test names in the result files with the Testing table of the matrix ([[reports/matrix]]).
 
 [[#matrix]] shows the whole flow. The ids of unsatisfied requirements are printed only by `--enforce`
 ([[enforcement]]).

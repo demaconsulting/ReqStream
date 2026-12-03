@@ -56,7 +56,7 @@ The `Tracing` subsystem contains the following software unit:
 - *Contract*: Returns a list of requirement IDs not covered by passing tests.
 - *Constraints*: Read-only; does not throw.
 
-**GetTestResult**: Returns aggregated pass/fail metrics for a named test.
+**TraceMatrix.GetTestResult**: Returns aggregated pass/fail metrics for a named test.
 
 - *Type*: In-process .NET public API.
 - *Role*: Provider.

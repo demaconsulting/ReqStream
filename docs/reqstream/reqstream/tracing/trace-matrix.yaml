@@ -131,19 +131,64 @@ sections:
               - id: ReqStream-Test-QualifiedNames
                 title: >-
                   The tool shall match a test link that names the method, or any trailing qualification of
-                  its class and namespace, with '.' and '::' as equivalent separators.
+                  its class and namespace.
                 justification: |
-                  Test frameworks report names with different amounts of qualification and different
-                  separators (native C++ reports Ns::Class::Method, managed frameworks a class and a bare
-                  method). Matching the link against the trailing segments of the qualified name lets a
-                  requirement use whichever form its authors know.
+                  Test frameworks report names with different amounts of qualification (native C++ reports
+                  Ns::Class::Method, managed frameworks a class and a bare method). Matching the link
+                  against the trailing segments of the qualified name lets a requirement use whichever
+                  form its authors know.
                 tags: [testing]
                 tests:
                   - TraceMatrix_GetTestResult_LinkAtAnySpecificity_MatchesAllProducers
                   - TraceMatrix_GetTestResult_CppNamespaces_MatchesTrailingSegments
                   - TraceMatrix_GetTestResult_PytestModuleLevelTest_MatchesModulePath
                   - TraceMatrix_GetTestResult_ResultWithoutClassName_MatchesByNameOnly
+
+              - id: ReqStream-Test-EquivalentSeparators
+                title: The tool shall treat '.' and '::' as equivalent separators in a test link.
+                justification: |
+                  Managed frameworks separate namespace, class and method with '.', native C++ with '::'.
+                  Treating them as one separator lets a link be copied from either producer, or mix the
+                  two, without failing to match.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_LinkAtAnySpecificity_MatchesAllProducers
+                  - TraceMatrix_GetTestResult_CppNamespaces_MatchesTrailingSegments
+
+              - id: ReqStream-Test-OverlappingClassPath
+                title: >-
+                  The tool shall match a link that spells the full class path when the reported test name
+                  repeats the trailing part of its class name.
+                justification: |
+                  Some producers report the class Ns.Class with the class-relative name Class.Method.
+                  Counting the repeated segments once keeps the fully qualified link Ns.Class.Method
+                  matching, as it does for producers that report a bare method name.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink
+
+              - id: ReqStream-Test-ExactNameCompatibility
+                title: >-
+                  The tool shall continue to match a test link that equals the test name reported in a
+                  result file, with or without a source prefix, with the same outcome as exact-name
+                  matching.
+                justification: |
+                  Requirements written before qualified matching was introduced link the test name exactly
+                  as the producer reports it. Keeping those links matching means upgrading the tool does
+                  not require editing existing requirements.
+                tags: [testing]
+                tests:
                   - TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult
+
+              - id: ReqStream-Test-LinkTextResultKeys
+                title: >-
+                  The tool shall report the results of a test link under the link text as written in the
+                  requirement.
+                justification: |
+                  Reports and the trace matrix show the test names a requirement lists; keying results by
+                  the written link text keeps those names stable however the link was matched.
+                tags: [testing]
+                tests:
                   - TraceMatrix_GetAllTestResults_QualifiedLinks_UseLinkTextAsKey
 
               - id: ReqStream-Test-QualifiedSourceFilter
@@ -174,16 +219,24 @@ sections:
               - id: ReqStream-Test-QualifiedNameAggregation
                 title: >-
                   The tool shall aggregate every executed result that a test link matches, across classes
-                  and result files, so that a single failure makes the link fail.
+                  and result files.
                 justification: |
-                  A link that is less specific than the results it matches covers all of them; requiring
-                  every match to pass prevents a failing test from being hidden behind a passing test of
-                  the same method name in another class.
+                  A link that is less specific than the results it matches covers all of them, so a
+                  requirement naming a method that exists in several classes or result files is verified
+                  by every one of them.
                 tags: [testing]
                 tests:
                   - TraceMatrix_GetTestResult_MethodInTwoClasses_BareAggregatesQualifiedIsolates
-                  - TraceMatrix_GetTestResult_MethodFailingInOneClass_BareLinkUnsatisfied
                   - TraceMatrix_GetTestResult_SameTestInTwoFiles_AggregatesAndSourceSelects
+
+              - id: ReqStream-Test-AggregatedFailure
+                title: The tool shall fail a test link when any result it matches fails.
+                justification: |
+                  Requiring every matched result to pass prevents a failing test from being hidden behind a
+                  passing test of the same method name in another class.
+                tags: [testing]
+                tests:
+                  - TraceMatrix_GetTestResult_MethodFailingInOneClass_BareLinkUnsatisfied
 
               - id: ReqStream-Test-ParameterizedNames
                 title: >-

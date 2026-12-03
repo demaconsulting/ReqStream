@@ -450,6 +450,39 @@ public sealed class TraceMatrixNameMatchingTests : IDisposable
     }
 
     /// <summary>
+    ///     When the test name carries only part of the class path (class <c>Demo.Shop.CartTests</c>, name
+    ///     <c>CartTests.Cart_Total_SumsItems</c>), the repeated segments are counted once, so the fully
+    ///     qualified link matches as well as the shorter forms and the name as reported.
+    /// </summary>
+    /// <param name="link">The link to look up.</param>
+    /// <param name="passes">The expected passing executions.</param>
+    [Theory]
+    [InlineData("Cart_Total_SumsItems", 1)]
+    [InlineData("CartTests.Cart_Total_SumsItems", 1)]
+    [InlineData("Shop.CartTests.Cart_Total_SumsItems", 1)]
+    [InlineData("Demo.Shop.CartTests.Cart_Total_SumsItems", 1)]
+    [InlineData("Demo::Shop::CartTests::Cart_Total_SumsItems", 1)]
+    [InlineData("partial@Demo.Shop.CartTests.Cart_Total_SumsItems", 1)]
+    [InlineData("Cart_Tax_Applies", 1)]
+    [InlineData("Shop.CartTests.Cart_Tax_Applies", 1)]
+    [InlineData("Demo.Shop.CartTests.Cart_Tax_Applies", 1)]
+    [InlineData("Demo.Shop.CartTests.CartTests", 1)]
+    [InlineData("Demo.Shop.CartTests.CartTests.Cart_Total_SumsItems", 0)]
+    [InlineData("Other.Shop.CartTests.Cart_Total_SumsItems", 0)]
+    [InlineData("Demo.CartTests.Cart_Total_SumsItems", 0)]
+    public void TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink(string link, int passes)
+    {
+        // Arrange: load results whose names repeat part of the class path
+        var matrix = CreateMatrix([link], WriteContent("partial.xml", TraceMatrixNameMatchingFixtures.PartialClassPathJUnitXml));
+
+        // Act: look up the link
+        var metrics = matrix.GetTestResult(link);
+
+        // Assert: the expected number of passing executions and no failures
+        Assert.Equal((passes, 0), (metrics.Passes, metrics.Fails));
+    }
+
+    /// <summary>
     ///     A module-level pytest test (no class) is matched by its module path.
     /// </summary>
     /// <param name="link">The link to look up.</param>

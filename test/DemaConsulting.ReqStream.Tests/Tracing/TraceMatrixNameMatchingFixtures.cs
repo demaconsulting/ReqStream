@@ -518,6 +518,21 @@ internal static class TraceMatrixNameMatchingFixtures
         """;
 
     /// <summary>
+    ///     HAND-WRITTEN: JUnit XML whose <c>name</c> carries only part of the class path, as some producers
+    ///     write the class-relative name. One name repeats the last class segment, one the last two, and
+    ///     one equals the last class segment and so has no segment of its own to drop.
+    /// </summary>
+    public const string PartialClassPathJUnitXml = """
+        <testsuites>
+          <testsuite name="partial.dll" tests="3" skipped="0" failures="0" errors="0">
+            <testcase classname="Demo.Shop.CartTests" name="CartTests.Cart_Total_SumsItems" time="0.001" />
+            <testcase classname="Demo.Shop.CartTests" name="Shop.CartTests.Cart_Tax_Applies" time="0.001" />
+            <testcase classname="Demo.Shop.CartTests" name="CartTests" time="0.001" />
+          </testsuite>
+        </testsuites>
+        """;
+
+    /// <summary>
     ///     The fixtures used by the data-driven matrix. Each names one primary test (a unique, passing test)
     ///     and, where the file has one, a method shared by two classes.
     /// </summary>

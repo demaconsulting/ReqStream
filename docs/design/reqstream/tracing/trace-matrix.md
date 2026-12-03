@@ -64,9 +64,12 @@ by requirements in the `Requirements` tree that have been executed at least once
 - *Preconditions*: None.
 - *Postconditions*: None (read-only).
 
-When `testName` contains `'@'` (not at position 0 or end), the part before `'@'` is matched
-case-insensitively against each `TestExecution.FileBaseName` for source-specific filtering.
-The source filter is applied after, and independently of, the name match.
+When `testName` contains `'@'` (not at position 0 or end), the part before the **first** `'@'` is
+matched case-insensitively against each `TestExecution.FileBaseName` for source-specific
+filtering, and the rest is the test name. The split is at the first `'@'` even when a later one sits
+inside an argument list: `Method("a@b")` is read as source `Method("a` and name `b")`. A link whose
+arguments contain `'@'` therefore needs an explicit `source@` prefix. The source filter is applied
+after, and independently of, the name match.
 
 **Test name matching** (used by `GetTestResult`): A requirement may name a test at any
 specificity: `Method`, `Class.Method`, `Class::Method`,
@@ -79,11 +82,14 @@ rules are:
    segment, so dots inside arguments never create segments. Empty segments are kept, so a name
    splits identically as a link and as a result name.
 2. **Qualified name.** The qualified name of a result is its `ClassName` segments followed by its
-   `Name` segments, unless `Name` already starts with all the class segments and is longer (native
-   C++ reports class `MyNs.MyClass` and name `MyNs::MyClass::MyMethod`; some JUnit producers write
-   a fully qualified name). An empty class name (TRX without `className`, JUnit `DefaultSuite`)
-   gives just the name. Class names with other characters (for example GoogleTest `Inst/CartTest`)
-   are one segment.
+   `Name` segments, where the leading `Name` segments that repeat the trailing `ClassName` segments
+   are counted once. `Name` keeps at least one segment of its own, so a `Name` equal to the class
+   path overlaps nothing. This covers native C++ (class `MyNs.MyClass`, name
+   `MyNs::MyClass::MyMethod`), JUnit producers that write a fully qualified name, and producers that
+   write only part of the class path (class `Ns.Class`, name `Class.Method`, giving `Ns.Class.Method`,
+   so the fully qualified link matches; a link that repeats the segments, `Ns.Class.Class.Method`,
+   does not). An empty class name (TRX without `className`, JUnit `DefaultSuite`) gives just the
+   name. Class names with other characters (for example GoogleTest `Inst/CartTest`) are one segment.
 3. **Suffix rule.** A link matches a result when its segments equal the *last* segments of the
    qualified name: contiguous, whole segments, compared with an ordinal (case-sensitive) comparison. `Class.Method`
    does not match `MyClass.Method`, and `Namespace.Method` does not match a test whose class sits

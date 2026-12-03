@@ -357,9 +357,11 @@ public class TraceMatrix
     ///     Builds the segments of the qualified name of a test result.
     /// </summary>
     /// <remarks>
-    ///     The class name and the test name are joined, unless the test name already starts with every
-    ///     class segment and is longer (native C++ results report <c>MyNs::MyClass::MyMethod</c> with
-    ///     class <c>MyNs.MyClass</c>, and some JUnit producers write a fully qualified <c>name</c>).
+    ///     The class name and the test name are joined, and where the test name starts with the
+    ///     trailing segments of the class name those segments are counted once (native C++ results
+    ///     report <c>MyNs::MyClass::MyMethod</c> with class <c>MyNs.MyClass</c>, some JUnit producers
+    ///     write a fully qualified <c>name</c>, and others only the class-relative <c>MyClass.MyMethod</c>
+    ///     with class <c>MyNs.MyClass</c>). The test name always keeps at least one segment of its own.
     ///     An empty class name (a TRX without <c>className</c>, a JUnit <c>DefaultSuite</c>) yields just
     ///     the test name. The result always ends with the segments of <paramref name="testName"/>.
     /// </remarks>
@@ -374,15 +376,35 @@ public class TraceMatrix
             return nameSegments;
         }
 
-        // Use the test name as-is when it already carries the class path
+        // Join the class and test segments, dropping the segments the test name repeats from the class path
         var classSegments = SplitName(className);
-        if (nameSegments.Length > classSegments.Length &&
-            nameSegments.Take(classSegments.Length).SequenceEqual(classSegments, StringComparer.Ordinal))
+        var overlap = FindOverlap(classSegments, nameSegments);
+        return [.. classSegments, .. nameSegments.Skip(overlap)];
+    }
+
+    /// <summary>
+    ///     Finds how many trailing class segments the test name repeats at its start.
+    /// </summary>
+    /// <remarks>
+    ///     The test name must keep at least one segment of its own, so a name equal to the class path
+    ///     does not overlap completely.
+    /// </remarks>
+    /// <param name="classSegments">The segments of the class name.</param>
+    /// <param name="nameSegments">The segments of the test name.</param>
+    /// <returns>The largest count of trailing class segments equal to the leading test name segments.</returns>
+    private static int FindOverlap(string[] classSegments, string[] nameSegments)
+    {
+        // Try the longest candidate overlap first
+        for (var count = Math.Min(classSegments.Length, nameSegments.Length - 1); count > 0; count--)
         {
-            return nameSegments;
+            if (classSegments.Skip(classSegments.Length - count)
+                .SequenceEqual(nameSegments.Take(count), StringComparer.Ordinal))
+            {
+                return count;
+            }
         }
 
-        return [.. classSegments, .. nameSegments];
+        return 0;
     }
 
     /// <summary>
