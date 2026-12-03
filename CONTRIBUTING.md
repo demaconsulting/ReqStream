@@ -50,7 +50,6 @@ We follow a standard GitHub workflow for contributions:
 - [.NET SDK][dotnet-download] 10.0 and 11.0 (both are required: the 11.0 SDK builds the
   `net11.0` target and the .NET 10 runtime runs the `net10.0` tests)
 - Git
-- Python 3 (with venv and pip, required for Python-based tooling used by lint scripts)
 - A code editor (Visual Studio, VS Code, or Rider recommended)
 
 ### Getting Started
