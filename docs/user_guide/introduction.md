@@ -381,6 +381,8 @@ requirements:
   match a more qualified result (for example `MyMethod` now matches `MyNs::MyClass::MyMethod`). If such a link starts
   to include a failing test of another class, qualify it.
 
+## Tag Filtering
+
 Requirements can be tagged for categorization and selective filtering. This is useful for organizing requirements by
 themes (e.g., security, performance, compliance) and generating focused reports for specific requirement categories.
 
