@@ -47,7 +47,8 @@ examples:
     description: Link the tests, write the trace matrix, and fail if any requirement is not proven. results.xml is a result file of your test run (for example dotnet test --logger trx) that records both tests as passed. Exits 0 here.
     content: '{{tool}} --requirements requirements.yaml --tests results.xml --matrix matrix.md --enforce'
 ---
-A requirement is proven by tests. List their names in one of two places ([[#requirements]]):
+A requirement is proven by tests. List their names in one of two places
+([[#requirements]]):
 
 - `tests:` inside the requirement.
 - `mappings:` at the top of any loaded file, with an `id` and `tests`, for tests maintained apart from
@@ -55,15 +56,16 @@ A requirement is proven by tests. List their names in one of two places ([[#requ
   requirement id`.
 
 **What a test name is.** A link matches when its parts equal the **last** parts of a result's qualified name, built from
-the class and name that the test run records ([[test-results]]). `.` and `::` are the same, so they can be mixed.
-[[#requirements]] links `Cart_Total_SumsItems` by method and `Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce` by
-namespace, class and method:
+the class and name that the test run records ([[test-results]]).
+`.` and `::` are the same, so they can be mixed. The requirements example links `Cart_Total_SumsItems` by method and
+`Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce` by namespace, class and method
+([[#requirements]]).
 
-| Form (`.` or `::` between parts) | C# example | C++ example |
-| :--- | :--- | :--- |
-| `Method` | `Cart_Total_SumsItems` | `MyMethod` |
-| `Class.Method` | `CartTests.Cart_Total_SumsItems` | `MyClass::MyMethod` |
-| `Namespace.Class.Method` | `Shop.Tests.CartTests.Cart_Total_SumsItems` | `MyNs::MyClass::MyMethod` |
+Forms (`.` or `::` may separate the parts), each with a C# and a C++ example:
+
+- `Method`: C# `Cart_Total_SumsItems`, C++ `MyMethod`
+- `Class.Method`: C# `CartTests.Cart_Total_SumsItems`, C++ `MyClass::MyMethod`
+- `Namespace.Class.Method`: C# `Shop.Tests.CartTests.Cart_Total_SumsItems`, C++ `MyNs::MyClass::MyMethod`
 
 Native C++ (CppUnitTest) records `Ns::Class::Method`; copy it or a shorter ending. Rules:
 
@@ -71,8 +73,8 @@ Native C++ (CppUnitTest) records `Ns::Class::Method`; copy it or a shorter endin
 - A link that matches several classes or files aggregates all of them, and all must pass. Qualify a link when two
   classes share a method name.
 - Arguments (`Name(1,"a.b")`, pytest `name[a.b]`) belong to the last part and are never split; link them as recorded.
-- The source filter ends at the **first** `@`, even inside arguments. No form links a name containing `@` to all
-  sources (a leading `@` is not a filter): give it a `source@` that every result file name contains.
+- The source filter ends at the first `@`, even inside arguments. To link a name with `@`, add a `source@`
+  that every result file name contains (a leading `@` is not a filter).
 
 For one platform only, prefix a source filter such as `windows@` ([[test-linking/source-filters]]).
 
@@ -83,5 +85,5 @@ missing from the results, or skipped, counts as not executed and fails the requi
 **Tests that no requirement lists are ignored.** Every result file is read, but only the names a requirement lists are
 looked up. An unlinked test, passed, failed or skipped, never changes the exit code and gets no warning.
 
-[[#matrix]] shows the whole flow. The ids of unsatisfied requirements are printed only by `--enforce`
-([[enforcement]]).
+The matrix example shows the whole flow ([[#matrix]]).
+The ids of unsatisfied requirements are printed only by `--enforce` ([[enforcement]]).
