@@ -42,24 +42,32 @@ examples:
     description: Check the fields. An unknown field name fails with an unknown-field error.
     content: '{{tool}} --requirements requirement.yaml --lint'
 ---
+A requirement has two required fields, one recommended field, and three
+optional ones (full file with every field:
+[[#full]]):
 
-Two fields are required, one is recommended for every requirement, and three are optional:
+- id             Required. Unique across every loaded file and used as
+                 written in all reports.
+- title          Required. One sentence, usually "The X shall Y." Neither
+                 id nor title may be blank.
+- justification  Recommended. Why the requirement exists. Give every
+                 requirement one: it feeds the --justifications report that
+                 reviewers read ([[reports/justifications]]). Lint does not
+                 require it. Write several lines as a YAML literal block.
+- tags           Free-form words for --filter ([[reports/filter]]) and for
+                 root tags ([[orphans]]).
+- children       Ids of the lower-level requirements that decompose this
+                 one. They must exist and must not loop.
+- tests          Names of the tests that prove it ([[test-linking]]).
 
-- `id` (required): unique across every loaded file and used as written in all reports.
-- `title` (required): one sentence, usually "The X shall Y." Neither field may be blank.
-- `justification` (recommended): why the requirement exists. Give every requirement one: it feeds the
-  `--justifications` report that reviewers read ([[reports/justifications]]). Lint does not require it. Write several
-  lines as a YAML literal block.
-- `tags`: free-form words for `--filter` ([[reports/filter]]) and for root tags ([[orphans]]).
-- `children`: ids of the lower-level requirements that decompose this one. They must exist and must not loop.
-- `tests`: names of the tests that prove it. See [[test-linking]].
+## Rules that trip people up
 
-Rules that trip people up:
-
-- A field name that is not in the list is an error, for example `Unknown field 'priority' in requirement`.
-- `children` point down, from the broad requirement to the narrow one, never back up.
-- A requirement counts as proven when it, or any requirement below it through `children`, has tests and they all
-  pass ([[enforcement]]). A parent needs no tests of its own when its children have them.
-- Quote an `id` or `title` that contains a colon followed by a space, or that starts with a character such as `*`.
-
-See [[#full]] for a file that uses every field.
+- A field name that is not in the list is an error, for example
+  `Unknown field 'priority' in requirement`.
+- `children` point down, from the broad requirement to the narrow one, never
+  back up.
+- A requirement counts as proven when it, or any requirement below it
+  through `children`, has tests and they all pass ([[enforcement]]). A
+  parent needs no tests of its own when its children have them.
+- Quote an `id` or `title` that contains a colon followed by a space, or
+  that starts with a character such as `*`.

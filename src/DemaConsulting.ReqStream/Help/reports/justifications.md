@@ -36,14 +36,28 @@ examples:
     description: Start at heading level 3, for example to embed the report under two outer headings.
     content: '{{tool}} --requirements requirements.yaml --justifications justifications.md --justifications-depth 3'
 ---
-`--justifications <file>` writes the `justification` text of every requirement ([[#requirements]]), so a reviewer
-can read why each requirement exists without reading the YAML.
+--justifications FILE writes the `justification` text of every requirement,
+so a reviewer can read why each requirement exists without reading the YAML:
 
-The file has a heading for each section. Under it each requirement has a sub-heading with its id, its title in bold,
-and its justification. A requirement without a justification still appears, with the title only. Run
-[[#justifications]] on the sample to see both cases.
+```shell
+{{tool}} --requirements requirements.yaml --justifications justifications.md
+```
 
-Set the first heading level with `--justifications-depth <n>`, or with `--depth <n>` for all reports
-([[#justifications-deeper]]). `--filter` limits the report to requirements with a matching tag ([[reports/filter]]).
+The file has a heading for each section. Under it each requirement has a
+sub-heading with its id, its title in bold, and its justification. A
+requirement without a justification still appears, with the title only. The
+sample has both cases (full file:
+[[#requirements]]).
 
-Write a justification for every requirement: it is the record of the need behind the requirement.
+Set the first heading level with --justifications-depth N, or with
+--depth N for all reports:
+
+```shell
+{{tool}} --requirements requirements.yaml --justifications justifications.md --justifications-depth 3
+```
+
+--filter limits the report to requirements with a matching tag
+([[reports/filter]]).
+
+Write a justification for every requirement: it is the record of the need
+behind the requirement.

@@ -37,23 +37,33 @@ examples:
     content: '{{tool}} --validate --results missing/validation.xml'
     expect: 'Results written to'
 ---
-`--validate` runs a short set of tests of the tool itself against temporary files, so a regulated project can show that
-the installed version works on its build machine. Each test prints `Passed` or `Failed`, and the exit code is 0 only
-when all pass.
+--validate runs a short set of tests of the tool itself against temporary
+files, so a regulated project can show that the installed version works on
+its build machine. Add --results to record the outcome:
 
-`--results <file>` also records the outcome. The extension chooses the format: `.trx` writes TRX and `.xml` writes
-JUnit; any other extension is an error ([[#validate-bad-extension]]). The result files can feed a requirements
-file of your own: the test names are ReqStream-prefixed names such as `ReqStream_Lint`, so a requirement can list them
-as evidence ([[test-linking]]).
+```shell
+{{tool}} --validate
+{{tool}} --validate --results validation.trx
+```
 
-Self-validation ignores the other options except `--silent` and `--log`. It outranks `--lint` and the report options.
+Each test prints `Passed` or `Failed`, and the output ends with
+`Total Tests`, `Passed`, and `Failed` lines. The exit code is 0 when every
+self-test passed and, with --results, the file was written. It is 1 when a
+self-test failed, the extension is not .trx or .xml, or the results file
+cannot be written.
 
-| Exit code | Meaning |
-| --- | --- |
-| 0 | Every self-test passed and, with `--results`, the file was written. |
-| 1 | A self-test failed, the extension is not `.trx` or `.xml`, or the results file cannot be written. |
+## Results file
 
-The output ends with `Total Tests`, `Passed`, and `Failed` lines. The tests run before the extension is checked, so
-[[#validate-bad-extension]] prints the test lines and then `Unsupported results file format`. A results folder that
-does not exist is created ([[#validate-missing-folder]]); one that cannot be created, for example because a file has
-its name, ends with `Failed to write results file`.
+The extension of --results FILE chooses the format: .trx writes TRX and
+.xml writes JUnit; any other extension is an error. The tests run before the
+extension is checked, so a .txt results file prints the test lines and then
+`Unsupported results file format`. A results folder that does not exist is
+created; one that cannot be created, for example because a file has its
+name, ends with `Failed to write results file`.
+
+The result files can feed a requirements file of your own: the test names
+are ReqStream-prefixed names such as `ReqStream_Lint`, so a requirement can
+list them as evidence ([[test-linking]]).
+
+Self-validation ignores the other options except --silent and --log. It
+outranks --lint and the report options.

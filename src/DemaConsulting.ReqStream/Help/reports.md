@@ -54,25 +54,39 @@ examples:
     description: Write the report without console output. The exit code still reports failures.
     content: '{{tool}} --silent --requirements requirements.yaml --report requirements-report.md'
 ---
-Three reports can be written in one run, each to a file you name. Files are overwritten, and a missing folder is
-created.
+Three reports can be written in one run, each to a file you name:
 
-| Option | Writes |
-| --- | --- |
-| `--report <file>` | A heading per section and a table of requirement ids and titles. |
-| `--justifications <file>` | The reason for each requirement. See [[reports/justifications]]. |
-| `--matrix <file>` | Which tests cover each requirement. Needs `--tests`. See [[reports/matrix]]. |
+```shell
+{{tool}} --requirements requirements.yaml --report requirements-report.md
+```
 
-[[#report]] writes the first one. Every report starts at heading level 1 and goes one level deeper per nested section.
-`--depth <n>` sets the starting level of all reports ([[#report-deeper]]), and `--report-depth`,
-`--justifications-depth`, and `--matrix-depth` override it for one report. A depth must be a positive integer.
+- --report FILE          A heading per section and a table of requirement
+                         ids and titles.
+- --justifications FILE  The reason for each requirement
+                         ([[reports/justifications]]).
+- --matrix FILE          Which tests cover each requirement. Needs --tests
+                         ([[reports/matrix]]).
 
-`--filter <tags>` limits all three reports to the requirements that carry one of the tags ([[reports/filter]]).
-`--silent` ([[#report-quiet]]) hides console output, and `--log <file>` copies it to a file.
+Files are overwritten, and a missing folder is created. Reports are written
+before --enforce checks coverage, so a failing enforcement run still leaves
+its reports for inspection ([[enforcement]]).
 
-Reports are written before `--enforce` checks coverage, so a failing enforcement run still leaves its reports for
-inspection ([[enforcement]]).
+## Heading levels and other options
 
-**Reports are Markdown fragments.** There is no title or front matter, and headings start at `--depth`, so a report can
-be one input file of Pandoc or pasted into a larger document under a heading. `--matrix` needs `--tests`, which can be
-repeated for TRX and XML ([[test-results]]).
+Every report starts at heading level 1 and goes one level deeper per nested
+section. --depth N sets the starting level of all reports, for example
+--depth 2 to paste a report under a level-1 heading. --report-depth,
+--justifications-depth, and --matrix-depth override it for one report. A
+depth must be a positive integer.
+
+--filter TAGS limits all three reports to the requirements that carry one of
+the tags ([[reports/filter]]).
+--silent hides console output, and --log FILE copies it to a file; the exit
+code still reports failures.
+
+## Format
+
+Reports are Markdown fragments. There is no title or front matter, and
+headings start at --depth, so a report can be one input file of Pandoc or
+pasted into a larger document under a heading. --matrix needs --tests, which
+can be repeated for TRX and XML ([[test-results]]).

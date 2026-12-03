@@ -63,20 +63,39 @@ examples:
     exit: 1
     expect: 'Error: Only 1 of 3 requirements are satisfied with tests.'
 ---
-`--filter <tags>` takes a comma-separated list of tags and keeps the requirements that carry **any** of them
-([[#report]], [[#filter-either]]). Repeat the option to add more tags. Tags are matched exactly, and a
-requirement with no tags is dropped whenever a filter is active.
+--filter TAGS keeps the requirements that carry any of the comma-separated
+tags. Repeat the option to add more tags:
 
-The filter applies to all three reports (`--report`, `--justifications`, `--matrix`) and to the coverage count of
-`--enforce`. A section whose requirements are all filtered out is left out of the report.
+```shell
+{{tool}} --requirements requirements.yaml --filter security --report security-report.md
+{{tool}} --requirements requirements.yaml --filter security,performance --report report.md
+```
 
-Two things the filter does not change:
+Tags are matched exactly, and a requirement with no tags is dropped whenever
+a filter is active. The filter applies to all three reports (--report,
+--justifications, --matrix) and to the coverage count of --enforce. A
+section whose requirements are all filtered out is left out of the report. A
+filter that matches nothing is not an error: the reports are empty and
+nothing is enforced.
 
-- **Proof through children.** A kept requirement is still proven or not by its own tests and those of its children,
-  filtered or not.
-- **Orphan checks.** They always run on the whole graph, so `--enforce` can fail on an orphan that the filter hides
-  ([[orphans]]).
+## What the filter does not change
 
-Filtering is how a pipeline checks one concern at a time. [[#enforce-filtered]] enforces the security requirements
-alone and exits 0; [[#enforce-all]] enforces everything and exits 1 because the cart requirement has no passing test in
-that result file. A filter that matches nothing is not an error: the reports are empty and nothing is enforced.
+- Proof through children. A kept requirement is still proven or not by its
+  own tests and those of its children, filtered or not.
+- Orphan checks. They always run on the whole graph, so --enforce can fail
+  on an orphan that the filter hides ([[orphans]]).
+
+## One concern at a time
+
+Filtering is how a pipeline checks one concern at a time. In the sample only
+the payment requirement is tagged `security` (full file:
+[[#requirements]]).
+With a results.xml that records only Payment_Charge_ChargesOnce, as passed,
+the first command exits 0. The second enforces everything and exits 1 with
+`Error: Only 1 of 3 requirements are satisfied with tests.`, because the
+cart requirement has no passing test in that result file.
+
+```shell
+{{tool}} --requirements requirements.yaml --tests results.xml --filter security --enforce
+{{tool}} --requirements requirements.yaml --tests results.xml --enforce
+```

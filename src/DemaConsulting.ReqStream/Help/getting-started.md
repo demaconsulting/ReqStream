@@ -68,33 +68,61 @@ examples:
     description: Write the reason each requirement exists.
     content: '{{tool}} --requirements requirements.yaml --justifications justifications.md'
 ---
-{{tool}} {{version}} reads requirements from YAML files, links them to the tests that prove them, and writes Markdown
-reports. It only reads your files and writes the report files you name.
+{{tool}} reads requirements from YAML files, links them to the tests that
+prove them, and writes Markdown reports. It reads only your files and writes
+only the report files you name.
 
-1. **Install it.** The tool needs the .NET 10 SDK or later. In CI, set it
-   up first when the runner has an older .NET, for example with
-   `actions/setup-dotnet` and `dotnet-version: 10.x`.
-   For a repository or CI, install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. In CI, run `dotnet tool restore` first, then run the
-   tool as `dotnet {{tool}}`, as in the commands that
-   [[#run-in-ci]] prints. For one machine, install it globally and
-   run it as `{{tool}}`:
+1. Install it in your repository as a local tool (needs the .NET 10 SDK or
+   later):
 
-   ```bash
-   dotnet tool install -g DemaConsulting.ReqStream
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.ReqStream
    ```
 
-2. **Write a requirements file.** Save the file printed by [[#requirements]] as `requirements.yaml`. A requirement
-   needs an `id` and a `title`, and should have a `justification` that says why it exists; [[requirements-file]]
-   lists every field.
-3. **Lint it.** [[#lint]] prints nothing and exits 0 when the file is clean. A problem prints as
-   `path(line,column): error: message` and the exit code is 1. See [[lint]].
-4. **Write reports.** [[#report]] lists the requirements and [[#justifications]] lists why each exists.
-   See [[reports]].
-5. **Prove the requirements.** Name the tests in each requirement ([[test-linking]]), point `--tests` at the result
-   files ([[test-results]]), and add `--enforce` in CI ([[enforcement]]).
+2. Write a requirements file named requirements.yaml (full file:
+   [[#requirements]]).
+   Each requirement needs an `id` and a `title`, and should have a
+   `justification` that says why it exists. Every field is in
+   [[requirements-file]].
 
-Every run needs `--requirements`. A pattern that matches no file is not an error: the tool prints
-`No requirements files specified.` and exits 0, so check the path when a run does nothing.
+3. Lint it. A clean file prints nothing and exits 0; a problem prints as
+   `path(line,column): error: message` and exits 1 (more in [[lint]]):
+
+   ```shell
+   {{tool}} --requirements requirements.yaml --lint
+   ```
+
+4. Write the requirements report and the reasons each one exists (more in
+   [[reports]]):
+
+   ```shell
+   {{tool}} --requirements requirements.yaml --report requirements-report.md
+   {{tool}} --requirements requirements.yaml --justifications justifications.md
+   ```
+
+5. Prove the requirements. Name the tests in each requirement
+   ([[test-linking]]),
+   point --tests at the result files ([[test-results]]),
+   and add --enforce in CI ([[enforcement]]).
+
+Every run needs --requirements. A pattern that matches no file is not an
+error: the tool prints `No requirements files specified.` and exits 0, so
+check the path when a run does nothing.
+
+## Install details
+
+A local tool runs as `dotnet {{tool}}`; the commands above leave out the
+`dotnet` prefix, as for a global install. Skip `dotnet new tool-manifest`
+when .config/dotnet-tools.json already exists, and commit that file. In CI,
+set up .NET 10 first when the runner has an older one (for example
+actions/setup-dotnet with `dotnet-version: 10.x`), then restore and run:
+
+```shell
+dotnet tool restore
+dotnet {{tool}} --version
+```
+
+For one machine, install it globally with
+`dotnet tool install -g DemaConsulting.ReqStream` and run it as {{tool}}.
+This help describes {{tool}} {{version}}.

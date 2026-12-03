@@ -48,42 +48,60 @@ examples:
     content: '{{tool}} --requirements requirements.yaml --tests results.xml --matrix matrix.md --enforce'
 ---
 A requirement is proven by tests. List their names in one of two places
-([[#requirements]]):
+(full file:
+[[#requirements]]):
 
 - `tests:` inside the requirement.
-- `mappings:` at the top of any loaded file, with an `id` and `tests`, for tests maintained apart from
-  the requirements. A mapping whose `id` is not a loaded requirement fails with `Mapping references unknown
-  requirement id`.
+- `mappings:` at the top of any loaded file, with an `id` and `tests`, for
+  tests maintained apart from the requirements. A mapping whose `id` is not
+  a loaded requirement fails with
+  `Mapping references unknown requirement id`.
 
-**What a test name is.** A link matches when its parts equal the **last** parts of a result's qualified name, built from
-the class and name that the test run records ([[test-results]]).
-`.` and `::` are the same, so they can be mixed. The requirements example links `Cart_Total_SumsItems` by method and
-`Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce` by namespace, class and method
-([[#requirements]]).
+Then read the result files with --tests, and add --enforce to fail when a
+requirement is not proven:
 
-Forms (`.` or `::` may separate the parts), each with a C# and a C++ example:
+```shell
+{{tool}} --requirements requirements.yaml --tests results.xml --matrix matrix.md --enforce
+```
 
-- `Method`: C# `Cart_Total_SumsItems`, C++ `MyMethod`
-- `Class.Method`: C# `CartTests.Cart_Total_SumsItems`, C++ `MyClass::MyMethod`
-- `Namespace.Class.Method`: C# `Shop.Tests.CartTests.Cart_Total_SumsItems`, C++ `MyNs::MyClass::MyMethod`
+Only --enforce prints the ids of unsatisfied requirements ([[enforcement]]).
 
-Native C++ (CppUnitTest) records `Ns::Class::Method`; copy it or a shorter ending. Rules:
+## How a name matches
 
-- Whole parts only, case-sensitive: `CartTests.Method` does not match `MyCartTests.Method`.
-- A link that matches several classes or files aggregates all of them, and all must pass. Qualify a link when two
-  classes share a method name.
-- Arguments (`Name(1,"a.b")`, pytest `name[a.b]`) belong to the last part and are never split; link them as recorded.
-- The source filter ends at the first `@`, even inside arguments. To link a name with `@`, add a `source@`
-  that every result file name contains (a leading `@` is not a filter).
+A link matches when its parts equal the last parts of a result's qualified
+name, built from the class and name that the test run records
+([[test-results]]).
+`.` and `::` are the same separator and can be mixed. The sample links
+`Cart_Total_SumsItems` by method and
+`Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce` by namespace, class,
+and method.
 
-For one platform only, prefix a source filter such as `windows@` ([[test-linking/source-filters]]).
+- Method: C# `Cart_Total_SumsItems`, C++ `MyMethod`
+- Class.Method: C# `CartTests.Cart_Total_SumsItems`, C++ `MyClass::MyMethod`
+- Namespace.Class.Method: C# `Shop.Tests.CartTests.Cart_Total_SumsItems`,
+  C++ `MyNs::MyClass::MyMethod`
 
-**How a requirement is proven.** A requirement counts as satisfied when it has at least one test, counting the tests of
-every requirement below it through `children`, and every one of those tests ran and passed. A test that is listed but
-missing from the results, or skipped, counts as not executed and fails the requirement.
+Native C++ (CppUnitTest) records `Ns::Class::Method`; copy it or a shorter
+ending.
 
-**Tests that no requirement lists are ignored.** Every result file is read, but only the names a requirement lists are
-looked up. An unlinked test, passed, failed or skipped, never changes the exit code and gets no warning.
+- Whole parts only, case-sensitive: `CartTests.Method` does not match
+  `MyCartTests.Method`.
+- A link that matches several classes or files aggregates all of them, and
+  all must pass. Qualify a link when two classes share a method name.
+- Arguments, such as `Name(1,"a.b")` or pytest `name[a.b]`, belong to the
+  last part and are never split; link them as recorded.
+- The source filter ends at the first `@`, even inside arguments. To link a
+  name that contains `@`, add a `source@` prefix that every result file name
+  contains; a leading `@` is not a filter.
+- To accept results from one platform only, prefix a source filter such as
+  `windows@` ([[test-linking/source-filters]]).
 
-The matrix example shows the whole flow ([[#matrix]]).
-The ids of unsatisfied requirements are printed only by `--enforce` ([[enforcement]]).
+## How a requirement is proven
+
+A requirement counts as satisfied when it has at least one test, counting
+the tests of every requirement below it through `children`, and every one of
+those tests ran and passed. A test that is listed but missing from the
+results, or skipped, counts as not executed and fails the requirement.
+
+Tests that no requirement lists are ignored: an unlinked test, passed,
+failed or skipped, never changes the exit code and gets no warning.

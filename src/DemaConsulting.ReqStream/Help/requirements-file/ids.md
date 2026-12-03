@@ -41,20 +41,24 @@ examples:
     description: Check that every id is present and unique.
     content: '{{tool}} --requirements requirements.yaml --lint'
 ---
-{{tool}} prints each id exactly as written in every report and in the trace matrix, so the id is the name people
-read. Use the pattern `System-Component-Feature`, shown in [[#requirements]]:
+{{tool}} prints each id exactly as written in every report and in the trace
+matrix, so the id is the name people read. Use the pattern
+System-Component-Feature (full file:
+[[#requirements]]):
 
-- System level: `Shop-System-Checkout`
-- Component or subsystem level: `Shop-Cart-Total`
-- Unit level: `Shop-Cart-Pricing-RoundHalfUp`
+- System level: Shop-System-Checkout
+- Component or subsystem level: Shop-Cart-Total
+- Unit level: Shop-Cart-Pricing-RoundHalfUp
 
-Rules the tool enforces:
+## Rules the tool enforces
 
 - An id is required and may not be blank.
-- An id is unique across all loaded files. A repeat fails with `Duplicate requirement ID` and names the first place
-  the id was seen.
-- Ids are case-sensitive: `Shop-Cart-Total` and `shop-cart-total` are different requirements.
+- An id is unique across all loaded files. A repeat fails with
+  `Duplicate requirement ID` and names the first place the id was seen.
+- Ids are case-sensitive: Shop-Cart-Total and shop-cart-total are different
+  requirements.
 - Every `children` entry must be the id of a requirement that exists.
 
-Avoid opaque ids such as `REQ-042`: the reports are then unreadable without a lookup table. Use hyphens, letters, and
-digits so the id needs no YAML quoting.
+Avoid opaque ids such as REQ-042: the reports are then unreadable without a
+lookup table. Use hyphens, letters, and digits so the id needs no YAML
+quoting.
