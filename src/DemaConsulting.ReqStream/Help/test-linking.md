@@ -40,7 +40,7 @@ examples:
       mappings:
         - id: Shop-Payment-Charge
           tests:
-            - Payment_Charge_ChargesOnce
+            - Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce
   - name: matrix
     kind: command
     language: shell
@@ -54,10 +54,25 @@ A requirement is proven by tests. List their names in one of two places ([[#requ
   the requirements. A mapping whose `id` is not a loaded requirement fails with `Mapping references unknown
   requirement id`.
 
-**What a test name is.** It is the name the test run records, without namespace or class: the test method name, such as
-`Cart_Total_SumsItems`. In a TRX file that is the test method name (not the display name), and in a JUnit file it is
-the `name` of the `testcase` ([[test-results]]). Matching is exact and case-sensitive. To accept a result from one
-platform only, prefix the name with a source filter such as `windows@` ([[test-linking/source-filters]]).
+**What a test name is.** A link matches when its parts equal the **last** parts of a result's qualified name, built from
+the class and name that the test run records ([[test-results]]). `.` and `::` are the same, so they can be mixed.
+[[#requirements]] links `Cart_Total_SumsItems` by method and `Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce` by
+namespace, class and method:
+
+| Form | C# example | C++ example |
+| :--- | :--- | :--- |
+| `Method` | `Cart_Total_SumsItems` | `MyMethod` |
+| `Class.Method` | `CartTests.Cart_Total_SumsItems` | `MyClass::MyMethod` |
+| `Namespace.Class.Method` | `Shop.Tests.CartTests.Cart_Total_SumsItems` | `MyNs::MyClass::MyMethod` |
+
+Native C++ (CppUnitTest) results record `Ns::Class::Method`, so copy that or a shorter ending. Rules:
+
+- Whole parts only, case-sensitive: `CartTests.Method` does not match `MyCartTests.Method`.
+- A link that matches several classes or files aggregates all of them, and all must pass. Qualify a link when two
+  classes share a method name.
+- Arguments (`Name(1,"a.b")`, pytest `name[a.b]`) belong to the last part and are never split. Link them as recorded.
+
+For one platform only, prefix a source filter such as `windows@` ([[test-linking/source-filters]]).
 
 **How a requirement is proven.** A requirement counts as satisfied when it has at least one test, counting the tests of
 every requirement below it through `children`, and every one of those tests ran and passed. A test that is listed but

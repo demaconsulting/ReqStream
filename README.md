@@ -250,7 +250,8 @@ mappings:
 - **Test Mappings**: Tests can be mapped to requirements either inline (within the requirement definition) or
   separately (using the `mappings` section)
 - **Test Source Linking**: Support for source-specific test matching using the `[filepart@]testname` pattern,
-  allowing requirements to specify tests from specific result files (e.g., `windows-latest@MyTest`)
+  allowing requirements to specify tests from specific result files (e.g., `windows-latest@MyTest`), and test names
+  of any specificity (`Method`, `Class.Method`, `Namespace::Class::Method`)
 - **File Includes**: Use the `includes` section to reference other YAML files containing additional requirements
   or test mappings
 
@@ -260,11 +261,24 @@ When testing requirements across multiple platforms or configurations, test resu
 identifiers in their names (e.g., `test-results-windows-latest.trx`, `test-results-ubuntu-latest.junit.xml`).
 Test source linking allows requirements to specify which test results should come from which source files.
 
-**Pattern**: `[filepart@]testname`
+**Pattern**: `[filepart@][[namespace.]class.]method`
 
 - `filepart` (optional): A substring that matches the base filename (without extension) of the test result file.
   Matching is case-insensitive and supports partial matches.
-- `testname`: The exact name of the test as it appears in the test result file.
+- The test name: the method name, optionally preceded by the class and the namespace. `.` and `::` are
+  interchangeable, so `Cart_Total`, `CartTests.Cart_Total`, `Shop.Tests.CartTests.Cart_Total`, and the C++ forms
+  `MyClass::MyMethod` and `MyNs::MyClass::MyMethod` all work. The name matches the end of the qualified name of a
+  result (its class and name), whole parts only and case-sensitive.
+
+**Test name forms**:
+
+| Form | C# example | C++ example |
+| :--- | :--- | :--- |
+| `Method` | `Cart_Total_SumsItems` | `MyMethod` |
+| `Class.Method` | `CartTests.Cart_Total_SumsItems` | `MyClass::MyMethod` |
+| `Namespace.Class.Method` | `Shop.Tests.CartTests.Cart_Total_SumsItems` | `MyNs::MyClass::MyMethod` |
+
+`::` may replace any `.` in a form.
 
 **Examples**:
 
@@ -284,6 +298,12 @@ requirements:
     title: Shall support cross-platform features
     tests:
       - Test_CrossPlatformFeature     # Aggregates from all test result files
+
+  - id: Cart-Total
+    title: Shall total the items in a cart
+    tests:
+      - Shop.Tests.CartTests.Cart_Total_SumsItems  # Namespace, class and method (C#)
+      - MyNs::MyClass::MyMethod                    # Native C++ (CppUnitTest)
 ```
 
 **Key behaviors**:
@@ -292,6 +312,10 @@ requirements:
 - Tests without source specifiers aggregate results from all test result files
 - File part matching is case-insensitive and supports partial filename matching
 - Both plain and source-specific test names can be mixed in the same requirement
+- A name that matches tests in several classes or files aggregates all of them, and all must pass; qualify the name
+  with the class to tell same-named methods apart
+- Arguments in a name (for example `Name(1,2)` or `name[a.b]`) stay part of the last segment and are not split; a
+  bare method name does not match results recorded with their arguments (NUnit, MSTest)
 
 ## Tag Filtering
 

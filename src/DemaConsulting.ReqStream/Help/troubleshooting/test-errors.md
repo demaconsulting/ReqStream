@@ -64,9 +64,9 @@ requirement from the list, look at its row:
 
 - *Tests Linked* is 0: the requirement names no test of its own. A leaf with no children needs `tests:`
   ([[test-linking]]). A parent with zeros can still be unsatisfied through a descendant: follow its `children`.
-- *Not Executed* above 0: no result matches the name. Names are exact and case-sensitive, as [[#unsatisfied]] shows with
-  [[#requirements]]. Copy the test method name, without namespace or class. A skipped
-  test also counts here.
+- *Not Executed* above 0: no result matches the name. Names are case-sensitive and match whole parts, as
+  [[#unsatisfied]] shows with [[#requirements]]. Link the method name, `Class.Method`, or `Namespace.Class.Method` (`::`
+  works too); for native C++ copy `Ns::Class::Method` from the result file. A skipped test also counts here.
 - *Failed* above 0: a test of this row failed. Fix the test, not the requirement.
 - A `windows@` style entry is not executed: no result file name contains the filter
   ([[test-linking/source-filters]]). Name the result files after the job.
