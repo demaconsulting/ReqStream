@@ -203,4 +203,98 @@ public sealed class ValidationTests : IDisposable
         // Assert - exit code must be 1 indicating an error was reported for the unsupported format
         Assert.Equal(1, context.ExitCode);
     }
+
+    /// <summary>
+    /// Test that every line of the information table printed by a validation run has the same width.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_InformationTable_AllLinesHaveSameWidth()
+    {
+        // Arrange - a silent context that logs the validation output
+        var logFile = _testDirectory.GetFilePath("table-width.log");
+
+        // Act - run validation and dispose the context to flush the log file
+        using (var context = Context.Create(["--silent", "--log", logFile]))
+        {
+            Validation.Run(context);
+        }
+
+        // Assert - the header, separator, and every row of the information table have one width
+        var tableLines = File.ReadAllLines(logFile)
+            .SkipWhile(line => !line.StartsWith("| Information", StringComparison.Ordinal))
+            .TakeWhile(line => line.StartsWith('|'))
+            .ToList();
+        Assert.Equal(7, tableLines.Count);
+        Assert.All(tableLines, line => Assert.Equal(tableLines[0].Length, line.Length));
+    }
+
+    /// <summary>
+    /// Test that the information table keeps one width when a name or value is longer than its column minimum.
+    /// </summary>
+    [Fact]
+    public void Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth()
+    {
+        // Arrange - one long name and one value longer than the 50-character minimum
+        (string Name, string Value)[] rows =
+        [
+            ("Short", "value"),
+            ("A Name Longer Than The Column", new string('x', 80))
+        ];
+
+        // Act - format the table
+        var lines = Validation.FormatInformationTable(rows);
+
+        // Assert - header, separator, and both rows share one width, wide enough for the long value
+        Assert.Equal(4, lines.Count);
+        Assert.All(lines, line => Assert.Equal(lines[0].Length, line.Length));
+        Assert.StartsWith("| :", lines[1]);
+        Assert.Contains(new string('x', 80), lines[3]);
+    }
+
+    /// <summary>
+    /// Test that a results file in a folder that does not exist is written, creating the folder.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFileInMissingFolder_WritesFile()
+    {
+        // Arrange - a results path two folders below the test directory, neither of which exists
+        var resultsFile = Path.Combine(_testDirectory.DirectoryPath, "out", "nested", "results.trx");
+
+        // Act - run validation
+        using (var context = Context.Create(["--silent", "--results", resultsFile]))
+        {
+            Validation.Run(context);
+
+            // Validation should succeed with exit code 0
+            Assert.Equal(0, context.ExitCode);
+        }
+
+        // Assert - the results file was written into the created folder
+        Assert.True(File.Exists(resultsFile));
+    }
+
+    /// <summary>
+    /// Test that a results file whose folder is blocked by an existing file reports an error.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFolderBlockedByFile_ReportsError()
+    {
+        // Arrange - a results path whose parent folder is an existing file, and a log to capture output
+        var blockingFile = _testDirectory.GetFilePath("blocking-file");
+        File.WriteAllText(blockingFile, "not a folder");
+        var resultsFile = Path.Combine(blockingFile, "results.trx");
+        var logFile = _testDirectory.GetFilePath("blocked-results.log");
+
+        // Act - run validation
+        int exitCode;
+        using (var context = Context.Create(["--silent", "--log", logFile, "--results", resultsFile]))
+        {
+            Validation.Run(context);
+            exitCode = context.ExitCode;
+        }
+
+        // Assert - the failure is reported as an error with exit code 1
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Failed to write results file:", File.ReadAllText(logFile));
+    }
 }

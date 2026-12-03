@@ -20,6 +20,7 @@
 
 using System.Text;
 using DemaConsulting.ReqStream.Modeling;
+using DemaConsulting.ReqStream.Utilities;
 using DemaConsulting.TestResults;
 using DemaConsulting.TestResults.IO;
 
@@ -307,6 +308,9 @@ public class TraceMatrix
     ///         altering the visible text. Do not gate this behavior behind
     ///         <paramref name="includeTitles"/>.
     ///     </para>
+    ///     <para>
+    ///         The folder of <paramref name="filePath"/> is created when it does not exist.
+    ///     </para>
     /// </remarks>
     /// <param name="filePath">The path to the output Markdown file.</param>
     /// <param name="depth">
@@ -320,7 +324,7 @@ public class TraceMatrix
     /// </param>
     /// <exception cref="ArgumentException">Thrown when filePath is null or empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="depth"/> is less than 1.</exception>
-    /// <exception cref="System.IO.IOException">Thrown when the output file cannot be written.</exception>
+    /// <exception cref="System.IO.IOException">Thrown when the output file or its folder cannot be written.</exception>
     public void Export(string filePath, int depth, HashSet<string>? filterTags, bool includeTitles)
     {
         // Validate file path
@@ -344,7 +348,8 @@ public class TraceMatrix
         // Export Testing section
         ExportTesting(writer, depth, filterTags);
 
-        // Write the content to the file
+        // Create the folder of the file when it does not exist, then write the content to the file
+        PathHelpers.CreateParentDirectory(filePath);
         File.WriteAllText(filePath, writer.ToString());
     }
 

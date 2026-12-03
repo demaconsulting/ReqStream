@@ -1200,4 +1200,158 @@ public sealed class IntegrationTests : IDisposable
 
         return unmatched;
     }
+
+    /// <summary>
+    /// Integration test verifying that the report, justifications, matrix, and log files are written
+    /// into folders that do not exist yet, creating them.
+    /// </summary>
+    [Fact]
+    public void ReqStream_OutputFiles_MissingFolder_CreatesFolders()
+    {
+        // Arrange: a requirements file in the test directory
+        File.WriteAllText(_testDirectory.GetFilePath("requirements.yaml"), """
+            sections:
+              - title: System Requirements
+                requirements:
+                  - id: Folder-Req-1
+                    title: The system shall do something.
+                    tests:
+                      - FolderTest1
+            """);
+
+        // Arrange: a TRX file with the passing test the matrix needs
+        var testResults = new DemaConsulting.TestResults.TestResults { Name = "FolderRun" };
+        testResults.Results.Add(new DemaConsulting.TestResults.TestResult
+        {
+            Name = "FolderTest1",
+            ClassName = "IntegrationTests",
+            CodeBase = "Tests.dll",
+            Outcome = DemaConsulting.TestResults.TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        File.WriteAllText(_testDirectory.GetFilePath("results.trx"), DemaConsulting.TestResults.IO.TrxSerializer.Serialize(testResults));
+
+        // Act: write every output file into a missing nested folder
+        var exitCode = Runner.RunInDirectory(
+            out _,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--silent",
+            "--log", "out/logs/run.log",
+            "--requirements", "requirements.yaml",
+            "--tests", "results.trx",
+            "--report", "out/docs/report.md",
+            "--justifications", "out/docs/justifications.md",
+            "--matrix", "out/matrix/matrix.md");
+
+        // Assert: the run succeeds and every file exists in its created folder
+        Assert.Equal(0, exitCode);
+        Assert.True(File.Exists(Path.Combine(_testDirectory.DirectoryPath, "out", "logs", "run.log")));
+        Assert.True(File.Exists(Path.Combine(_testDirectory.DirectoryPath, "out", "docs", "report.md")));
+        Assert.True(File.Exists(Path.Combine(_testDirectory.DirectoryPath, "out", "docs", "justifications.md")));
+        Assert.True(File.Exists(Path.Combine(_testDirectory.DirectoryPath, "out", "matrix", "matrix.md")));
+    }
+
+    /// <summary>
+    /// Integration test verifying that --log followed by another option reports a missing value
+    /// as a plain error without a parameter name.
+    /// </summary>
+    [Fact]
+    public void ReqStream_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Act: run with --log followed by --silent
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--log", "--silent");
+
+        // Assert: the error names the missing value, has no parameter name, and exits 1
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: --log requires a filename argument", output);
+        Assert.DoesNotContain("(Parameter", output);
+        Assert.False(File.Exists(Path.Combine(_testDirectory.DirectoryPath, "--silent")));
+    }
+
+    /// <summary>
+    /// Integration test verifying that a log file whose folder cannot be created is reported as an error.
+    /// </summary>
+    [Fact]
+    public void ReqStream_LogFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: an existing file where the log folder would be
+        File.WriteAllText(_testDirectory.GetFilePath("blocking-file"), "not a folder");
+
+        // Act: run with a log file below the blocking file
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--log", "blocking-file/run.log",
+            "--version");
+
+        // Assert: the failure is a plain error with exit code 1
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Failed to open log file", output);
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    /// Integration test verifying that a self-validation results file whose folder cannot be created
+    /// is reported as an error.
+    /// </summary>
+    [Fact]
+    public void ReqStream_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: an existing file where the results folder would be
+        File.WriteAllText(_testDirectory.GetFilePath("blocking-file"), "not a folder");
+
+        // Act: run self-validation with a results file below the blocking file
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--validate",
+            "--results", "blocking-file/results.trx");
+
+        // Assert: the failure is reported and the run exits 1
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Failed to write results file:", output);
+    }
+
+    /// <summary>
+    /// Integration test verifying that a report file whose folder cannot be created is reported as a
+    /// plain error with exit code 1 instead of an unexpected error.
+    /// </summary>
+    [Fact]
+    public void ReqStream_ReportFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a requirements file and an existing file where the report folder would be
+        File.WriteAllText(_testDirectory.GetFilePath("requirements.yaml"), """
+            sections:
+              - title: System Requirements
+                requirements:
+                  - id: Blocked-Req-1
+                    title: The system shall do something.
+            """);
+        File.WriteAllText(_testDirectory.GetFilePath("blocking-file"), "not a folder");
+
+        // Act: write the report below the blocking file
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--requirements", "requirements.yaml",
+            "--report", "blocking-file/report.md");
+
+        // Assert: the failure is a plain error with exit code 1
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error:", output);
+        Assert.DoesNotContain("Unexpected error", output);
+    }
 }

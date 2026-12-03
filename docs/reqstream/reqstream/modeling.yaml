@@ -59,6 +59,7 @@ sections:
               - ReqStream-Report-Justifications
               - ReqStream-Report-JustificationsDepth
               - ReqStream-Report-TagFilterExport
+              - ReqStream-Report-OutputFolder
 
           - id: ReqStream-Modeling-MultiFileLoading
             title: >-

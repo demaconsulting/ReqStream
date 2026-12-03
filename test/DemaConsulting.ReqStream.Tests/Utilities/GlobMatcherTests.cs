@@ -25,6 +25,7 @@ namespace DemaConsulting.ReqStream.Tests.Utilities;
 /// <summary>
 /// Unit tests for the GlobMatcher class.
 /// </summary>
+[Collection("Sequential")]
 public sealed class GlobMatcherTests : IDisposable
 {
     /// <summary>Temporary directory providing isolated file-system workspace for this test class instance.</summary>

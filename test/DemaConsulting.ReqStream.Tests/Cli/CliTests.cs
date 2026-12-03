@@ -28,6 +28,7 @@ namespace DemaConsulting.ReqStream.Tests.Cli;
 /// Tests for the Cli subsystem, proving the Context class is sufficient to implement
 /// the Cli subsystem requirements.
 /// </summary>
+[Collection("Sequential")]
 public sealed class CliTests : IDisposable
 {
     /// <summary>Temporary directory providing isolated file-system workspace for this test class instance.</summary>
@@ -158,9 +159,10 @@ public sealed class CliTests : IDisposable
     [Fact]
     public void Cli_Interface_LogFileOpenFailure_ThrowsArgumentException()
     {
-        // Arrange: use a path inside a directory that does not exist
-        var invalidLogDirectory = PathHelpers.SafePathCombine(_testDirectory.DirectoryPath, "nonexistent-subdir");
-        var invalidLogPath = PathHelpers.SafePathCombine(invalidLogDirectory, "output.log");
+        // Arrange: use a path whose parent folder is an existing file, so the folder cannot be created
+        var blockingFile = PathHelpers.SafePathCombine(_testDirectory.DirectoryPath, "blocking-file");
+        File.WriteAllText(blockingFile, "not a folder");
+        var invalidLogPath = PathHelpers.SafePathCombine(blockingFile, "output.log");
 
         // Act + Assert: creating a context with an inaccessible log file throws ArgumentException
         Assert.Throws<ArgumentException>(() => Context.Create(["--log", invalidLogPath]));

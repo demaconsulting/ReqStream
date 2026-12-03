@@ -1682,4 +1682,38 @@ sections:
             Directory.SetCurrentDirectory(originalDir);
         }
     }
+
+    /// <summary>
+    /// Test that failures caused by arguments, files, or input data are classified as expected errors.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_ExpectedFailure_ReturnsTrue()
+    {
+        // Arrange - one exception of each expected failure type
+        Exception[] expected =
+        [
+            new ArgumentException("argument"),
+            new InvalidOperationException("operation"),
+            new IOException("io"),
+            new DirectoryNotFoundException("folder"),
+            new UnauthorizedAccessException("access"),
+            new FormatException("format"),
+            new InvalidDataException("data"),
+            new YamlDotNet.Core.YamlException("yaml"),
+            new System.Xml.XmlException("xml")
+        ];
+
+        // Act + Assert - every one is an expected error
+        Assert.All(expected, ex => Assert.True(Program.IsExpectedError(ex), ex.GetType().Name));
+    }
+
+    /// <summary>
+    /// Test that other failures are not classified as expected errors.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UnexpectedFailure_ReturnsFalse()
+    {
+        // Act + Assert - a programming error stays an unexpected error
+        Assert.False(Program.IsExpectedError(new NullReferenceException("bug")));
+    }
 }

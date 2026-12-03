@@ -83,3 +83,4 @@ sections:
               - ReqStream-Report-TraceMatrixDepth
               - ReqStream-Report-TraceMatrixTitles
               - ReqStream-Report-TagFiltering
+              - ReqStream-Report-TraceMatrixOutputFolder

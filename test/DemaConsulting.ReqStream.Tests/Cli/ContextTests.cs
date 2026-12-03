@@ -26,6 +26,7 @@ namespace DemaConsulting.ReqStream.Tests.Cli;
 /// <summary>
 /// Unit tests for the Context class.
 /// </summary>
+[Collection("Sequential")]
 public sealed class ContextTests : IDisposable
 {
     /// <summary>Temporary directory providing isolated file-system workspace for this test class instance.</summary>
@@ -744,8 +745,10 @@ public sealed class ContextTests : IDisposable
     [Fact]
     public void Context_Create_InvalidLogPath_ThrowsException()
     {
-        // Arrange: construct a path whose parent directory does not exist
-        var invalidPath = Path.Combine(_testDirectory.DirectoryPath, "nonexistent", "test.log");
+        // Arrange: construct a path whose parent folder is an existing file, so it cannot be created
+        var blockingFile = Path.Combine(_testDirectory.DirectoryPath, "blocking-file");
+        File.WriteAllText(blockingFile, "not a folder");
+        var invalidPath = Path.Combine(blockingFile, "test.log");
 
         // Act: create context with the invalid log path (combined with assertion)
         var ex = Assert.Throws<ArgumentException>(() => Context.Create(["--log", invalidPath]));
@@ -1077,5 +1080,79 @@ public sealed class ContextTests : IDisposable
 
         // Assert: exception message indicates a positive integer is required
         Assert.Contains("--depth requires a positive integer", ex3.Message);
+    }
+
+    /// <summary>
+    /// Test that an unknown argument error message carries no parameter name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnknownArgument_MessageHasNoParameterName()
+    {
+        // Act: create a context with an unknown argument (combined with assertion)
+        var ex = Assert.Throws<ArgumentException>(() => Context.Create(["--unknown"]));
+
+        // Assert: the message names the argument and does not end in "(Parameter 'args')"
+        Assert.Equal("Unsupported argument '--unknown'", ex.Message);
+        Assert.DoesNotContain("(Parameter", ex.Message);
+    }
+
+    /// <summary>
+    /// Test that --log followed by another option of the tool reports a missing filename.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: create a context where --log is followed by --silent (combined with assertion)
+        var ex = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: --silent is not taken as the log file name
+        Assert.Equal("--log requires a filename argument", ex.Message);
+        Assert.False(File.Exists("--silent"));
+    }
+
+    /// <summary>
+    /// Test that --report followed by another option of the tool reports a missing filename.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: create a context where --report is followed by --enforce (combined with assertion)
+        var ex = Assert.Throws<ArgumentException>(() => Context.Create(["--report", "--enforce"]));
+
+        // Assert: --enforce is not taken as the report file name
+        Assert.Equal("--report requires a filename argument", ex.Message);
+    }
+
+    /// <summary>
+    /// Test that a value starting with a dash that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Act: create a context with a dash-prefixed results file name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert: the dash-prefixed value is the results file
+        Assert.Equal("-results.trx", context.ResultsFile);
+    }
+
+    /// <summary>
+    /// Test that a log file in a folder that does not exist is created with its folder.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log path two folders below the test directory, neither of which exists
+        var logPath = Path.Combine(_testDirectory.DirectoryPath, "logs", "nested", "test.log");
+
+        // Act: create the context and write a line
+        using (var context = Context.Create(["--silent", "--log", logPath]))
+        {
+            context.WriteLine("logged line");
+        }
+
+        // Assert: the folder and the log file exist, and the line was written
+        Assert.True(File.Exists(logPath));
+        Assert.Contains("logged line", File.ReadAllText(logPath));
     }
 }

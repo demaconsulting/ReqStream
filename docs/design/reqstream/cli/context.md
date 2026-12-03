@@ -117,11 +117,20 @@ for non-fatal, advisory output such as orphan-detection warnings when `--enforce
 
 `Context.Create` throws `ArgumentException` under the following conditions:
 
-- **Unknown argument** — an unrecognized flag is present in `args`.
-- **Missing argument value** — a flag that requires a value is the last argument.
+- **Unknown argument** — an unrecognized flag is present in `args`
+  ("Unsupported argument '{arg}'").
+- **Missing argument value** — a flag that requires a value is the last argument, or is followed
+  by one of the tool's own option names ("{option} requires {description}"). The `KnownOptions`
+  set lists every option `Create` accepts, so `--log --silent` is an error rather than a log file
+  named `--silent`; any other value, including one that starts with `-`, is accepted.
 - **Invalid depth value** — a `--depth`, `--report-depth`, `--matrix-depth`, or
   `--justifications-depth` value is not a positive integer.
-- **Log file open failure** — the file path provided to `--log` cannot be opened for writing.
+- **Log file open failure** — the folder of the `--log` file cannot be created, or the file
+  cannot be opened for writing. `Create` first calls `PathHelpers.CreateParentDirectory`, so a
+  log file in a folder that does not exist yet is written.
+
+Every `ArgumentException` is created without a parameter name, so its message is exactly the
+text above with no `(Parameter 'args')` suffix.
 
 All other `Context` methods (`WriteLine`, `WriteError`, `WriteWarning`, `Dispose`) do not throw.
 
@@ -131,6 +140,7 @@ All other `Context` methods (`WriteLine`, `WriteError`, `WriteWarning`, `Dispose
 
 - **GlobMatcher** — called by `Create` to expand `--requirements` and `--tests` glob patterns
   into absolute file path lists.
+- **PathHelpers** — `CreateParentDirectory` creates the folder of the log file.
 
 ##### Callers
 

@@ -684,4 +684,31 @@ sections:
         Assert.DoesNotContain("Performance", content);
         Assert.DoesNotContain("SYS-PERF-001", content);
     }
+
+    /// <summary>
+    /// Test that Export writes the report into a folder that does not exist yet, creating it.
+    /// </summary>
+    [Fact]
+    public void Requirements_Export_MissingFolder_CreatesFolderAndFile()
+    {
+        // Arrange: load a single requirement
+        var reqPath = _testDirectory.GetFilePath("requirements.yaml");
+        File.WriteAllText(reqPath, """
+            sections:
+              - title: Folder Section
+                requirements:
+                  - id: FOLDER-001
+                    title: The system shall do something.
+            """);
+        var requirements = Requirements.Load(reqPath).Requirements;
+        Assert.NotNull(requirements);
+
+        // Act: export into a missing nested folder
+        var mdPath = Path.Combine(_testDirectory.DirectoryPath, "out", "nested", "requirements.md");
+        requirements.Export(mdPath);
+
+        // Assert: the folder and the report exist
+        Assert.True(File.Exists(mdPath));
+        Assert.Contains("FOLDER-001", File.ReadAllText(mdPath));
+    }
 }

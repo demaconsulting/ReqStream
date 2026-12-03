@@ -33,10 +33,9 @@ examples:
   - name: validate-missing-folder
     kind: command
     language: shell
-    description: The results folder does not exist, so the file cannot be written. Exits 1.
+    description: The results folder does not exist, so it is created and the file is written.
     content: '{{tool}} --validate --results missing/validation.xml'
-    exit: 1
-    expect: 'Failed to write results file'
+    expect: 'Results written to'
 ---
 `--validate` runs a short set of tests of the tool itself against temporary files, so a regulated project can show that
 the installed version works on its build machine. Each test prints `Passed` or `Failed`, and the exit code is 0 only
@@ -56,4 +55,5 @@ Self-validation ignores the other options except `--silent` and `--log`. It outr
 
 The output ends with `Total Tests`, `Passed`, and `Failed` lines. The tests run before the extension is checked, so
 [[#validate-bad-extension]] prints the test lines and then `Unsupported results file format`. A results folder that
-does not exist ends with `Failed to write results file` ([[#validate-missing-folder]]): create the folder first.
+does not exist is created ([[#validate-missing-folder]]); one that cannot be created, for example because a file has
+its name, ends with `Failed to write results file`.

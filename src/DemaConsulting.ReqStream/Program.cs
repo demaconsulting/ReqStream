@@ -19,10 +19,12 @@
 // SOFTWARE.
 
 using System.Reflection;
+using System.Xml;
 using DemaConsulting.ReqStream.Cli;
 using DemaConsulting.ReqStream.Modeling;
 using DemaConsulting.ReqStream.SelfTest;
 using DemaConsulting.ReqStream.Tracing;
+using YamlDotNet.Core;
 
 namespace DemaConsulting.ReqStream;
 
@@ -63,10 +65,13 @@ internal static class Program
     ///     unsupported argument. <see cref="Cli.HelpCommand.TryRun"/> therefore runs first; it returns
     ///     <see langword="false"/> at once, without building the help catalog, for every other first
     ///     argument.
+    ///     Expected failures (see <see cref="IsExpectedError"/>) have their messages written to stderr as
+    ///     <c>Error: {message}</c>, and exit code 1 is returned without a stack trace. Any other exception
+    ///     is written to stderr and then re-thrown so that the runtime can record it in event logs.
     /// </remarks>
     /// <param name="args">Command line arguments.</param>
     /// <returns>Exit code.</returns>
-    /// <exception cref="Exception">Thrown when an unexpected error occurs that is not an <see cref="ArgumentException"/> or <see cref="InvalidOperationException"/>.</exception>
+    /// <exception cref="Exception">Thrown when an unexpected error occurs that <see cref="IsExpectedError"/> does not classify as expected.</exception>
     private static int Main(string[] args)
     {
         try
@@ -86,15 +91,9 @@ internal static class Program
             // Return the exit code from the context
             return context.ExitCode;
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Print expected argument exceptions and return error code
-            Console.Error.WriteLine($"Error: {ex.Message}");
-            return 1;
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Print expected operation exceptions and return error code
+            // Print expected failures (bad arguments, file or data problems) and return error code
             Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
@@ -105,6 +104,33 @@ internal static class Program
             throw;
         }
     }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors, file-system errors
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>),
+    ///     bad-data errors (<see cref="FormatException"/>, <see cref="InvalidDataException"/>), and the
+    ///     errors of the parsers the tool uses (<see cref="YamlException"/> for requirements files,
+    ///     <see cref="XmlException"/> for test result files); otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied (arguments, files, data), so a one-line
+    ///     <c>Error:</c> message and exit code 1 serve the user better than a stack trace and a runtime
+    ///     crash code. ReqStream uses no network, so no HTTP exception is listed. Stateless and
+    ///     thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or FormatException
+            or InvalidDataException
+            or YamlException
+            or XmlException;
 
     /// <summary>
     ///     Implements the priority-ordered dispatch for all program modes. Separated from

@@ -140,6 +140,15 @@ sections:
                   - TraceMatrix_Export_WithNoTests_ShowsNotSatisfied
                   - TraceMatrix_Export_WithNotExecutedTests_ShowsNotExecuted
 
+              - id: ReqStream-Report-TraceMatrixOutputFolder
+                title: The tool shall create the missing folder of the trace matrix report before writing it.
+                justification: |
+                  The trace matrix is usually written into a documentation folder that a later step compiles;
+                  creating the folder lets a single run produce the matrix without a separate setup step.
+                tags: [reporting]
+                tests:
+                  - TraceMatrix_Export_MissingFolder_CreatesFolderAndFile
+
               - id: ReqStream-Report-TraceMatrixDepth
                 title: The tool shall support configurable markdown header depth for trace matrices.
                 justification: |

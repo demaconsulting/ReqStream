@@ -34,8 +34,8 @@ Find the symptom, then follow the link or the fix.
 - `Unsupported argument 'x'`: an unknown or misspelled option, a stray value, or an unquoted glob that the shell
   expanded into several arguments ([[#unknown-option]]). Quote the glob.
 - `--report requires a filename argument`: an option that takes a value was last, or its value is missing.
-- `Unexpected error: Could not find a part of the path`: the folder of a report file does not exist. Create it
-  first; reports never create folders.
+- `Error:` with a report path: the report file or its folder cannot be written, for example because a file has
+  the folder's name. A missing folder is created.
 - `path(line,col): error: ...`: a requirements file problem. See [[troubleshooting/requirements-errors]].
 - `Only N of M requirements are satisfied with tests.`: a test is missing, failed, or does not match. See
   [[troubleshooting/test-errors]].

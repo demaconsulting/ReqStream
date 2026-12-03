@@ -99,6 +99,19 @@ coverage:
 `Context_Create_MissingResultFilename_ThrowsException`, and
 `Context_WriteLine_NormalMode_WritesToLogFile`.
 
+**Argument Errors and Option Values**: Tests verify that argument error messages carry no
+`(Parameter 'args')` suffix, that one of the tool's own option names is never taken as the value
+of an option, and that other dash-prefixed values are still accepted. This scenario is tested by
+`Context_Create_UnknownArgument_MessageHasNoParameterName`,
+`Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`,
+`Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException`, and
+`Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`.
+
+**Log File Folder**: Tests verify that a log file in a folder that does not exist is created with
+its folder, and that a log file whose folder is blocked by an existing file is rejected. This
+scenario is tested by `Context_Create_LogFlag_MissingFolder_CreatesLogFile` and
+`Context_Create_InvalidLogPath_ThrowsException`.
+
 #### Requirements Coverage
 
 Each entry gives the requirement, its scenario in parentheses, and the test methods that verify it.
@@ -169,3 +182,13 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
 - `ReqStream-Command-RootTags` (Root Tags Scenario): `Context_Create_MultipleRootTagsArguments_MergesIntoSingleSet`
 - `ReqStream-Command-RootTags` (Root Tags Scenario): `Context_Create_RootTagsArgumentMissingValue_ThrowsException`
 - `ReqStream-Command-RootTags` (Root Tags Scenario): `Context_Create_NoRootTagsFlag_RootTagsIsNull`
+- `ReqStream-Command-UnknownArgs` (Argument Errors and Option Values Scenario):
+  `Context_Create_UnknownArgument_MessageHasNoParameterName`
+- `ReqStream-Command-MissingLogValue` (Argument Errors and Option Values Scenario):
+  `Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`
+- `ReqStream-Command-OptionNotValue` (Argument Errors and Option Values Scenario):
+  `Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`,
+  `Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException`,
+  `Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`
+- `ReqStream-Command-LogFileFolder` (Log File Folder Scenario): `Context_Create_LogFlag_MissingFolder_CreatesLogFile`,
+  `Context_Create_InvalidLogPath_ThrowsException`

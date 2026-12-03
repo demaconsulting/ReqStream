@@ -172,6 +172,38 @@ public sealed class Context : IDisposable
     public int ExitCode => _hasErrors ? 1 : 0;
 
     /// <summary>
+    ///     Every option name <see cref="Create"/> accepts; keep in step with its <c>switch</c>.
+    /// </summary>
+    /// <remarks>
+    ///     An option that takes a value must not swallow another option of the tool as that value
+    ///     (for example <c>--log --silent</c>), so the next token is checked against this exact list.
+    ///     Other values that start with <c>-</c> are still accepted.
+    /// </remarks>
+    private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+    {
+        "-v", "--version",
+        "-?", "-h", "--help",
+        "--silent",
+        "--validate",
+        "--lint",
+        "--depth",
+        "--results", "--result",
+        "--enforce",
+        "--filter",
+        "--root-tags",
+        "--log",
+        "--requirements",
+        "--tests",
+        "--report",
+        "--report-depth",
+        "--matrix",
+        "--matrix-depth",
+        "--matrix-titles",
+        "--justifications",
+        "--justifications-depth"
+    };
+
+    /// <summary>
     ///     Private constructor - use Create factory method instead.
     /// </summary>
     private Context()
@@ -192,7 +224,8 @@ public sealed class Context : IDisposable
     ///       </description></item>
     ///       <item><description>
     ///         <b>Missing argument value</b> — a flag that requires a value (e.g. <c>--log</c>,
-    ///         <c>--depth</c>) is the last element in <paramref name="args"/> with no value following it.
+    ///         <c>--depth</c>) is the last element in <paramref name="args"/>, or is followed by another
+    ///         option of the tool (e.g. <c>--log --silent</c>) instead of a value.
     ///       </description></item>
     ///       <item><description>
     ///         <b>Invalid depth value</b> — a <c>--depth</c>, <c>--report-depth</c>,
@@ -200,7 +233,8 @@ public sealed class Context : IDisposable
     ///       </description></item>
     ///       <item><description>
     ///         <b>Log file open failure</b> — the path supplied to <c>--log</c> cannot be opened
-    ///         for writing (e.g. invalid path, missing parent directory, or insufficient permissions).
+    ///         for writing (e.g. invalid path, a parent folder that cannot be created, or insufficient
+    ///         permissions). A missing parent folder is created first.
     ///       </description></item>
     ///     </list>
     /// </exception>
@@ -269,15 +303,15 @@ public sealed class Context : IDisposable
 
                 case "--depth":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a depth argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a depth argument");
                     }
 
                     // Parse and validate depth value
                     if (!int.TryParse(args[i++], out depth) || depth < 1)
                     {
-                        throw new ArgumentException($"{arg} requires a positive integer", nameof(args));
+                        throw new ArgumentException($"{arg} requires a positive integer");
                     }
 
                     break;
@@ -285,9 +319,9 @@ public sealed class Context : IDisposable
                 case "--result":
                 case "--results":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a filename argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a filename argument");
                     }
 
                     resultsFile = args[i++];
@@ -299,9 +333,9 @@ public sealed class Context : IDisposable
 
                 case "--filter":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a comma-separated list of tags", nameof(args));
+                        throw new ArgumentException($"{arg} requires a comma-separated list of tags");
                     }
 
                     // Split comma-separated tags and add to the filter set
@@ -316,9 +350,9 @@ public sealed class Context : IDisposable
 
                 case "--root-tags":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a comma-separated list of tags", nameof(args));
+                        throw new ArgumentException($"{arg} requires a comma-separated list of tags");
                     }
 
                     // Split comma-separated tags and add to the root-tag set
@@ -333,9 +367,9 @@ public sealed class Context : IDisposable
 
                 case "--log":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a filename argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a filename argument");
                     }
 
                     logFile = args[i++];
@@ -343,9 +377,9 @@ public sealed class Context : IDisposable
 
                 case "--requirements":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a pattern argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a pattern argument");
                     }
 
                     requirementsPatterns.Add(args[i++]);
@@ -353,9 +387,9 @@ public sealed class Context : IDisposable
 
                 case "--tests":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a pattern argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a pattern argument");
                     }
 
                     testPatterns.Add(args[i++]);
@@ -363,9 +397,9 @@ public sealed class Context : IDisposable
 
                 case "--report":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a filename argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a filename argument");
                     }
 
                     requirementsReport = args[i++];
@@ -373,15 +407,15 @@ public sealed class Context : IDisposable
 
                 case "--report-depth":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a depth argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a depth argument");
                     }
 
                     // Parse and validate depth value
                     if (!int.TryParse(args[i++], out var parsedReportDepth) || parsedReportDepth < 1)
                     {
-                        throw new ArgumentException($"{arg} requires a positive integer", nameof(args));
+                        throw new ArgumentException($"{arg} requires a positive integer");
                     }
 
                     reportDepth = parsedReportDepth;
@@ -389,9 +423,9 @@ public sealed class Context : IDisposable
 
                 case "--matrix":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a filename argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a filename argument");
                     }
 
                     matrix = args[i++];
@@ -399,15 +433,15 @@ public sealed class Context : IDisposable
 
                 case "--matrix-depth":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a depth argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a depth argument");
                     }
 
                     // Parse and validate depth value
                     if (!int.TryParse(args[i++], out var parsedMatrixDepth) || parsedMatrixDepth < 1)
                     {
-                        throw new ArgumentException($"{arg} requires a positive integer", nameof(args));
+                        throw new ArgumentException($"{arg} requires a positive integer");
                     }
 
                     matrixDepth = parsedMatrixDepth;
@@ -419,9 +453,9 @@ public sealed class Context : IDisposable
 
                 case "--justifications":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a filename argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a filename argument");
                     }
 
                     justificationsFile = args[i++];
@@ -429,22 +463,22 @@ public sealed class Context : IDisposable
 
                 case "--justifications-depth":
                     // Ensure argument has a value
-                    if (i >= args.Length)
+                    if (!HasValue(args, i))
                     {
-                        throw new ArgumentException($"{arg} requires a depth argument", nameof(args));
+                        throw new ArgumentException($"{arg} requires a depth argument");
                     }
 
                     // Parse and validate depth value
                     if (!int.TryParse(args[i++], out var parsedJustificationsDepth) || parsedJustificationsDepth < 1)
                     {
-                        throw new ArgumentException($"{arg} requires a positive integer", nameof(args));
+                        throw new ArgumentException($"{arg} requires a positive integer");
                     }
 
                     justificationsDepth = parsedJustificationsDepth;
                     break;
 
                 default:
-                    throw new ArgumentException($"Unsupported argument '{arg}'", nameof(args));
+                    throw new ArgumentException($"Unsupported argument '{arg}'");
             }
         }
 
@@ -477,16 +511,30 @@ public sealed class Context : IDisposable
         {
             try
             {
+                // Create the folder of the log file when it does not exist, then open the file
+                PathHelpers.CreateParentDirectory(logFile);
                 result._logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };
             }
             catch (Exception ex)
             {
-                throw new ArgumentException($"Failed to open log file '{logFile}': {ex.Message}", nameof(args), ex);
+                throw new ArgumentException($"Failed to open log file '{logFile}': {ex.Message}", ex);
             }
         }
 
         return result;
     }
+
+    /// <summary>
+    ///     Determines whether an option that takes a value has one at the given index.
+    /// </summary>
+    /// <param name="args">Command-line arguments.</param>
+    /// <param name="index">Index of the candidate value.</param>
+    /// <returns>
+    ///     <see langword="true"/> when an argument exists at <paramref name="index"/> and is not one of the
+    ///     tool's own option names; otherwise <see langword="false"/>, so the option reports a missing value.
+    /// </returns>
+    private static bool HasValue(string[] args, int index) =>
+        index < args.Length && !KnownOptions.Contains(args[index]);
 
     /// <summary>
     ///     Writes a line of output to the console and log file (if logging is enabled).

@@ -172,6 +172,21 @@ macOS in the CI pipeline. This scenario is tested by `macos@ReqStream_VersionDis
 .NET 11 in the CI pipeline. This scenario is tested by `dotnet11.x@ReqStream_VersionDisplay` and
 `dotnet11.x@ReqStream_HelpDisplay`.
 
+**Error Reporting**: The tool is run as a process with `--log --silent`, with a log file whose
+folder is an existing file, and with a report whose folder is an existing file. Each run prints a
+plain `Error:` message (no parameter name, no unexpected error) and exits 1. This scenario is
+tested by `ReqStream_LogFlag_FollowedByOption_ReportsMissingValue`,
+`ReqStream_LogFlag_FolderCannotBeCreated_ReportsError`, and
+`ReqStream_ReportFlag_FolderCannotBeCreated_ReportsError`.
+
+**Output Folders**: The tool is run as a process that writes the log, report, justifications, and
+trace matrix into folders that do not exist, and runs self-validation with a results file whose
+folder is an existing file. The first run creates every folder and exits 0; the second reports
+`Failed to write results file` and exits 1. This scenario is tested by
+`ReqStream_OutputFiles_MissingFolder_CreatesFolders`,
+`ReqStream_LogFlag_FolderCannotBeCreated_ReportsError`, and
+`ReqStream_ResultsFlag_FolderCannotBeCreated_ReportsError`.
+
 ## Requirements Coverage
 
 Each entry gives the requirement and the test methods that verify it.
@@ -214,3 +229,7 @@ Each entry gives the requirement and the test methods that verify it.
 - `ReqStream-Platform-MacOS`: `macos@ReqStream_VersionDisplay`, `macos@ReqStream_HelpDisplay`
 - `ReqStream-Platform-Net10`: `dotnet10.x@ReqStream_VersionDisplay`, `dotnet10.x@ReqStream_HelpDisplay`
 - `ReqStream-Platform-Net11`: `dotnet11.x@ReqStream_VersionDisplay`, `dotnet11.x@ReqStream_HelpDisplay`
+- `ReqStream-System-ErrorReporting`: `ReqStream_LogFlag_FollowedByOption_ReportsMissingValue`,
+  `ReqStream_LogFlag_FolderCannotBeCreated_ReportsError`, `ReqStream_ReportFlag_FolderCannotBeCreated_ReportsError`
+- `ReqStream-System-OutputFolder`: `ReqStream_OutputFiles_MissingFolder_CreatesFolders`,
+  `ReqStream_LogFlag_FolderCannotBeCreated_ReportsError`, `ReqStream_ResultsFlag_FolderCannotBeCreated_ReportsError`

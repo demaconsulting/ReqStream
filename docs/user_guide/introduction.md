@@ -561,7 +561,7 @@ ReqStream supports the following command-line options:
 | `--validate` | Run self-validation and display test results |
 | `--results <file>` | Write validation test results to a file (TRX or JUnit format, use .trx or .xml extension) |
 | `--lint` | Lint requirements files for structural issues |
-| `--log <file>` | Write output to specified log file |
+| `--log <file>` | Write output to specified log file (a missing folder is created) |
 | `--depth <depth>` | Default starting header depth for all reports (default: 1) |
 | `--requirements <pattern>` | Glob pattern for requirements YAML files |
 | `--report <file>` | Export requirements to markdown file |
@@ -578,6 +578,15 @@ ReqStream supports the following command-line options:
 
 The `help` verb is not an option: `reqstream help [topic]` is answered by the built-in help before any option is read,
 and so `--silent` and `--log` do not apply to it (see [Built-in Help](#built-in-help)).
+
+The folder of every output file (`--log`, `--results`, `--report`, `--justifications`, `--matrix`) is created when
+it does not exist. An option that takes a value never takes another ReqStream option as that value: `--log --silent`
+reports `--log requires a filename argument`.
+
+**Errors and `--silent`/`--log`:** argument errors, and a log file that cannot be opened, are found before
+`--silent` and `--log` take effect, so they are always printed to stderr and never logged. Errors found later, such as
+lint errors or a failed enforcement, are hidden from the console by `--silent` and recorded by `--log`. A report file
+that cannot be written is printed as `Error: ...` like an argument error. Every error sets exit code 1.
 
 ## Built-in Help
 

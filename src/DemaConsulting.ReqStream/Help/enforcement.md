@@ -99,8 +99,9 @@ Reports are written first, so a failed gate still leaves the matrix to read ([[r
 | 0 | The run succeeded: lint warnings and a clean enforcement are both 0. |
 | 1 | Any error: a lint error, a failed enforcement, a bad option, an unreadable result file, or a missing file. |
 
-An `Unexpected error` message, such as a report folder that does not exist, ends with the runtime's own non-zero crash
-code instead of 1, so treat any non-zero exit as a failure. `{{tool}} help` has its own codes: 0 on success, 2 for a
+A report folder that does not exist is created; a report that cannot be written prints `Error: ...` and exits 1.
+An `Unexpected error` message ends with the runtime's own non-zero crash code instead of 1, so treat any non-zero
+exit as a failure. `{{tool}} help` has its own codes: 0 on success, 2 for a
 wrong help argument or an unknown topic. For `--validate` see [[command-line/self-validation]].
 
 **Where the unsatisfied ids go.** A failed gate prints `Error: Only N of M requirements are satisfied with tests.`
@@ -116,7 +117,7 @@ checks.
 `.trx` file, and any JUnit XML works too ([[test-results]]). `results-pass.xml` must record both linked tests as
 passed, and `results-fail.xml` must record `Payment_Charge_ChargesOnce` as failed.
 
-**CI recipe.** Two commands, because `--lint` ignores the report options. Create the output folders first.
+**CI recipe.** Two commands, because `--lint` ignores the report options. Missing output folders are created.
 
 1. Before the tests, as a fast check that needs no results ([[#ci-lint]]):
    `{{tool}} --requirements requirements.yaml --lint --enforce`

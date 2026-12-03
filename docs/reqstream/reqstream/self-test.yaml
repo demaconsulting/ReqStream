@@ -24,6 +24,7 @@ sections:
               - ReqStream-Validation-SelfValidation
               - ReqStream-Validation-NullContext
               - ReqStream-Utilities-TemporaryDirectory
+              - ReqStream-Validation-InformationTable
 
           - id: ReqStream-SelfTest-ResultsOutput
             title: The tool shall write self-validation results to a standard test result file when --results is provided.
@@ -43,6 +44,7 @@ sections:
               - ReqStream-Validation-WriteFailure-Continues
               - ReqStream-OTS-TestResults-TrxSerialize
               - ReqStream-OTS-TestResults-JUnitSerialize
+              - ReqStream-Validation-ResultsFolder
 
           - id: ReqStream-SelfTest-FailureReporting-Error
             title: The tool shall report an error when self-validation encounters failures.
