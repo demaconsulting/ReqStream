@@ -83,11 +83,7 @@ public record TestMetrics(int Passes, int Fails)
 ///     </para>
 /// </remarks>
 /// <param name="FileBaseName">The base name of the test file (without extension).</param>
-/// <param name="Name">
-///     The qualified test name: the result's class name and test name joined with <c>'.'</c>
-///     (for example <c>MyNs.MyClass.MyMethod</c>). The test name is not repeated when it already
-///     starts with the class path (native C++ results report <c>MyNs::MyClass::MyMethod</c>).
-/// </param>
+/// <param name="Name">The test name as recorded in the test result.</param>
 /// <param name="Metrics">The test metrics (passes and fails).</param>
 public record TestExecution(string FileBaseName, string Name, TestMetrics Metrics);
 
@@ -1046,7 +1042,7 @@ public class TraceMatrix
 
         // Aggregate test results by qualified name (collapse repeated results of the same test, such as
         // the rows of a theory, but keep same-named tests in different classes apart)
-        var testAggregates = new Dictionary<string, (string[] segments, int passes, int fails)>();
+        var testAggregates = new Dictionary<string, (string[] segments, string name, int passes, int fails)>();
         foreach (var result in testResults.Results)
         {
             // Skip non-executed tests (e.g., filtered by OS/Runtime conditions)
@@ -1060,7 +1056,7 @@ public class TraceMatrix
             var key = string.Join(SegmentKeySeparator, segments);
             if (!testAggregates.TryGetValue(key, out var aggregate))
             {
-                aggregate = (segments, 0, 0);
+                aggregate = (segments, result.Name, 0, 0);
             }
 
             if (result.Outcome.IsPassed())
@@ -1076,9 +1072,11 @@ public class TraceMatrix
         }
 
         // Create TestExecution records and index them by the last segment of the qualified name
-        foreach (var (segments, passes, fails) in testAggregates.Values)
+        foreach (var (segments, name, passes, fails) in testAggregates.Values)
         {
-            var execution = new TestExecution(fileBaseName, string.Join('.', segments), new TestMetrics(passes, fails));
+            // Name keeps the result's recorded test name; the qualified segments used for matching
+            // are carried separately in the private QualifiedExecution wrapper
+            var execution = new TestExecution(fileBaseName, name, new TestMetrics(passes, fails));
 
             // Add to the executions dictionary
             var lastSegment = segments[^1];

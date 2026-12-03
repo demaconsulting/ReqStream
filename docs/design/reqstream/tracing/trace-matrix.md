@@ -22,13 +22,14 @@ reports and enforce coverage.
 
 - `FileBaseName` (`string`) — base name (no extension) of the result file; used for
   source-specific matching.
-- `Name` (`string`) — qualified test name: the result's class name and test name joined with `.`
-  (see *Test name matching* under Key Methods).
+- `Name` (`string`) — the test name as recorded in the result (the public contract is unchanged;
+  the qualified name used for matching is held separately, see `_testExecutions` below).
 - `Metrics` (`TestMetrics`) — aggregated pass/fail counts for this test in this file.
 
 **`_testExecutions`**: `Dictionary<string, List<QualifiedExecution>>` — maps the last segment of
 each qualified test name to the executions ending with it. `QualifiedExecution` is a private
-record pairing the name's segments (`string[]`) with its `TestExecution`.
+record pairing the qualified name's segments (`string[]`, built from the result's class name and
+test name) with its `TestExecution`; the segments are never stored on the public `TestExecution`.
 
 **`_requirements`**: `Requirements` — the validated requirement tree; held for iteration in
 analysis methods.
