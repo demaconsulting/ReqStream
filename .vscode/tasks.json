@@ -154,8 +154,8 @@
       "problemMatcher": "$msCompile"
     },
     {
-      "label": "verify-requirements",
-      "detail": "Reports requirements coverage with the ReqStream just built from this repository (never a pinned release)",
+      "label": "report requirements coverage",
+      "detail": "Runs build.ps1 -All first, then the ReqStream just built from this repository (never a pinned release). Writes the trace matrix of the local test results (artifacts/tests) to artifacts/generated/trace_matrix.md; no --enforce, so CI-only evidence that is missing locally does not fail it (CI enforces coverage)",
       "command": "dotnet",
       "type": "process",
       "args": [
@@ -172,7 +172,8 @@
         "${workspaceFolder}/requirements.yaml",
         "--tests",
         "${workspaceFolder}/artifacts/tests/**/*.trx",
-        "--enforce"
+        "--matrix",
+        "${workspaceFolder}/artifacts/generated/trace_matrix.md"
       ],
       "problemMatcher": [],
       "dependsOn": "build and test"

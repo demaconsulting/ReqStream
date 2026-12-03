@@ -180,17 +180,19 @@ never with an earlier release, so it is not pinned in `.config/dotnet-tools.json
 the quality-checks job runs `lint.ps1 -All -Skip reqstream`, and the `build-docs` job installs the package built by
 the same run from the build artifact and runs `--lint`, `--validate`, and the `--enforce` report with it over every
 TRX result under `artifacts/`. That job runs only after the build job's tests and the integration-test jobs'
-`--validate` self-validation pass. To check requirements coverage by hand, run the tests with `pwsh ./build.ps1 -All`
-(TRX results in `artifacts/tests`) and run the tool from the build output:
+`--validate` self-validation pass. To report requirements coverage locally, run the VS Code task *report requirements
+coverage*, or run the tests with `pwsh ./build.ps1 -All` (TRX results in `artifacts/tests`) and run the tool from the
+build output:
 
 ```bash
 dotnet run --project src/DemaConsulting.ReqStream \
   --configuration Release --framework net10.0 --no-build -- \
-  --requirements requirements.yaml --tests "artifacts/tests/**/*.trx" --enforce
+  --requirements requirements.yaml --tests "artifacts/tests/**/*.trx" \
+  --matrix artifacts/generated/trace_matrix.md
 ```
 
-Requirements whose evidence comes only from CI (platform and runtime, OTS tool, quality, and Unix-only tests), and
-their parents, are unsatisfied in a local run.
+The local report has no `--enforce`: requirements whose evidence comes only from CI (platform and runtime, OTS tool,
+quality, and Unix-only tests), and their parents, show as unsatisfied locally. CI enforces coverage.
 
 ## Documentation
 
