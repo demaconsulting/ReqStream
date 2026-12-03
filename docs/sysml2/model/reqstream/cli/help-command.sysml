@@ -12,4 +12,7 @@ package ReqStream_HelpCommand {
             requirementFiles = ("docs/reqstream/reqstream/cli/help-command.yaml");
         }
     }
+
+    // Serves the help command from the cards embedded in the assembly
+    dependency HelpCommand to OtsDependencies::HelpCards;
 }

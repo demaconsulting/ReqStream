@@ -12,4 +12,7 @@ package ReqStream_RequirementsLoader {
             requirementFiles = ("docs/reqstream/reqstream/modeling/requirements-loader.yaml");
         }
     }
+
+    // Parses requirements YAML through the YamlDotNet representation model
+    dependency RequirementsLoader to OtsDependencies::YamlDotNet;
 }

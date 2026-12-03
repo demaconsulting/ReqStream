@@ -64,6 +64,7 @@ sections:
         children:
           - ReqStream-OTS-SarifMark
           - ReqStream-OTS-SonarMark
+          - ReqStream-OTS-SonarScanner-Analysis
 
       - id: ReqStream-Quality-PeerReview
         title: >-
@@ -102,6 +103,7 @@ sections:
           - ReqStream-OTS-Pandoc
           - ReqStream-OTS-WeasyPrint
           - ReqStream-OTS-FileAssert
+          - ReqStream-OTS-CanvasNet-PandocFilter
 
       - id: ReqStream-Quality-TestInfrastructure
         title: >-
@@ -138,3 +140,24 @@ sections:
           - ReqStream-OTS-SysML2Tools-Lint
           - ReqStream-OTS-SysML2Tools-Render
           - ReqStream-OTS-SysML2Tools
+
+      - id: ReqStream-Quality-Linting
+        title: >-
+          The repository's YAML, Markdown, and spelling shall be linted on every
+          CI run, with fixable formatting problems repaired automatically.
+        justification: |
+          Well-formed YAML, consistent Markdown, and correct spelling keep the
+          configuration and the compliance documents trustworthy for maintainers
+          and reviewers. Linting them in the CI merge gate stops malformed or
+          inconsistent files before they are consumed or published, and automatic
+          repair of formatting problems leaves only the problems that need a human
+          decision to the gate.
+          This requirement is satisfied by its children: it is a non-requirement grouping
+          node, and verification evidence is carried by each atomic child requirement's tests.
+        tags: [quality]
+        children:
+          - ReqStream-OTS-YamlLint-Lint
+          - ReqStream-OTS-YamlLint-Fix
+          - ReqStream-OTS-LintMark-Lint
+          - ReqStream-OTS-LintMark-Fix
+          - ReqStream-OTS-TextLint-SpellCheck

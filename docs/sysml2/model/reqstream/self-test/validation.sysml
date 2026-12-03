@@ -12,4 +12,7 @@ package ReqStream_Validation {
             requirementFiles = ("docs/reqstream/reqstream/self-test/validation.yaml");
         }
     }
+
+    // Writes the self-validation results as TRX or JUnit files
+    dependency Validation to OtsDependencies::TestResults;
 }

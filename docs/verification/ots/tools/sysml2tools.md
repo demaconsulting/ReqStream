@@ -21,13 +21,13 @@ evidence:
   model fixtures and writes a TRX file consumed by `reqstream --enforce`
   (`SysML2Tools_LintSelfTest`, `SysML2Tools_RenderSvgSelfTest`).
 - **Pipeline evidence**: `lint.ps1` runs `dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml'` against
-  the actual ReqStream model and fails the build on any syntax or reference error. The build-docs
-  job runs `dotnet sysml2tools render` to produce one SVG file per declared view under
-  `docs/design/generated/`. Pandoc then compiles `docs/design/*.md`, which embed those SVG files by
-  filename; if a declared view failed to render, the missing image reference would cause a broken
-  image in the compiled Design HTML and PDF. WeasyPrint renders the result to PDF and FileAssert
-  asserts its content (`WeasyPrint_DesignPdf`). A CI build failure at either step is evidence that
-  SysML2Tools did not produce the required model validation or diagrams against the real model.
+  the actual ReqStream model and fails the build on any syntax or reference error. The build-docs job runs
+  `dotnet sysml2tools render` to produce one SVG file per declared view under `docs/design/generated/`, and FileAssert
+  asserts that every declared view's SVG exists and is a well-formed SVG document (`SysML2Tools_DesignDiagramsSvg`).
+  Pandoc then compiles `docs/design/*.md`, which embed those SVG files by filename; if a declared view failed to render,
+  the missing image reference would cause a broken image in the compiled Design HTML and PDF. WeasyPrint renders the
+  result to PDF and FileAssert asserts its content (`WeasyPrint_DesignPdf`). A CI build failure at either step is
+  evidence that SysML2Tools did not produce the required model validation or diagrams against the real model.
 
 ### Test Scenarios
 
@@ -45,6 +45,14 @@ correctly reports an error for the invalid fixture.
 against a known-good model fixture as part of its built-in self-test suite.
 
 **Expected**: Exits 0 and produces a non-empty SVG file for the fixture's declared view.
+
+#### SysML2Tools_DesignDiagramsSvg
+
+**Scenario**: The build-docs job renders the declared views of the real ReqStream model with
+`dotnet sysml2tools render`, then FileAssert checks `docs/design/generated/` (`design` tag).
+
+**Expected**: One non-empty SVG file exists for each declared view, including `ToolchainView`, and each
+contains a single `svg` root element.
 
 ### Acceptance Criteria
 

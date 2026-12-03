@@ -12,4 +12,7 @@ package ReqStream_TraceMatrix {
             requirementFiles = ("docs/reqstream/reqstream/tracing/trace-matrix.yaml");
         }
     }
+
+    // Reads TRX and JUnit test result files
+    dependency TraceMatrix to OtsDependencies::TestResults;
 }
