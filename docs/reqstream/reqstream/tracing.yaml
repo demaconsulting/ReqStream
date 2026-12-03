@@ -56,7 +56,7 @@ sections:
               - ReqStream-Test-QualifiedNames
               - ReqStream-Test-EquivalentSeparators
               - ReqStream-Test-OverlappingClassPath
-              - ReqStream-Test-ExactNameCompatibility
+              - ReqStream-Test-RecordedNameMatching
               - ReqStream-Test-LinkTextResultKeys
               - ReqStream-Test-QualifiedSourceFilter
               - ReqStream-Test-WholeSegmentMatching

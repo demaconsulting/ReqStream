@@ -59,7 +59,7 @@ the class and name that the test run records ([[test-results]]). `.` and `::` ar
 [[#requirements]] links `Cart_Total_SumsItems` by method and `Shop.Tests.PaymentTests.Payment_Charge_ChargesOnce` by
 namespace, class and method:
 
-| Form | C# example | C++ example |
+| Form (`.` or `::` between parts) | C# example | C++ example |
 | :--- | :--- | :--- |
 | `Method` | `Cart_Total_SumsItems` | `MyMethod` |
 | `Class.Method` | `CartTests.Cart_Total_SumsItems` | `MyClass::MyMethod` |
@@ -71,18 +71,17 @@ Native C++ (CppUnitTest) records `Ns::Class::Method`; copy it or a shorter endin
 - A link that matches several classes or files aggregates all of them, and all must pass. Qualify a link when two
   classes share a method name.
 - Arguments (`Name(1,"a.b")`, pytest `name[a.b]`) belong to the last part and are never split; link them as recorded.
-- The source filter ends at the **first** `@`; a link with `@` in its arguments needs an explicit `source@`.
+- The source filter ends at the **first** `@`, even inside arguments. No form links a name containing `@` to all
+  sources (a leading `@` is not a filter): give it a `source@` that every result file name contains.
 
 For one platform only, prefix a source filter such as `windows@` ([[test-linking/source-filters]]).
 
 **How a requirement is proven.** A requirement counts as satisfied when it has at least one test, counting the tests of
 every requirement below it through `children`, and every one of those tests ran and passed. A test that is listed but
-missing from the results, or skipped, counts as not executed and fails the requirement. A test name that appears in
-several result files is aggregated; all its runs must pass.
+missing from the results, or skipped, counts as not executed and fails the requirement.
 
 **Tests that no requirement lists are ignored.** Every result file is read, but only the names a requirement lists are
-looked up. An unlinked test, passed, failed or skipped, never changes the exit code and gets no warning. To audit,
-compare the test names in the result files with the Testing table of the matrix ([[reports/matrix]]).
+looked up. An unlinked test, passed, failed or skipped, never changes the exit code and gets no warning.
 
 [[#matrix]] shows the whole flow. The ids of unsatisfied requirements are printed only by `--enforce`
 ([[enforcement]]).

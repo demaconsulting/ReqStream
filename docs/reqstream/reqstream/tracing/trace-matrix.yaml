@@ -167,18 +167,17 @@ sections:
                 tests:
                   - TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink
 
-              - id: ReqStream-Test-ExactNameCompatibility
-                title: >-
-                  The tool shall continue to match a test link that equals the test name reported in a
-                  result file, with or without a source prefix, with the same outcome as exact-name
-                  matching.
+              - id: ReqStream-Test-RecordedNameMatching
+                title: The tool shall match a test link identical to the test name recorded in a result file.
                 justification: |
-                  Requirements written before qualified matching was introduced link the test name exactly
-                  as the producer reports it. Keeping those links matching means upgrading the tool does
-                  not require editing existing requirements.
+                  Authors copy test names verbatim from result files: a C# method name such as
+                  Cart_Total_SumsItems, or a native C++ name such as MyNs::MyClass::MyMethod. A link
+                  identical to the recorded name must count as evidence for that test, whatever amount of
+                  qualification the producer records, so requirements written from result files need no
+                  adjustment to be traced.
                 tags: [testing]
                 tests:
-                  - TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult
+                  - TraceMatrix_GetTestResult_LinkIdenticalToRecordedName_ReturnsRecordedCounts
 
               - id: ReqStream-Test-LinkTextResultKeys
                 title: >-
@@ -244,8 +243,8 @@ sections:
                   final segment.
                 justification: |
                   Frameworks put theory arguments, which may contain dots, into the test name. Splitting
-                  inside them would create false segments; keeping them whole preserves the links that
-                  worked before and lets the class and namespace be added in front.
+                  inside them would create false segments; keeping them whole lets a link spell the
+                  arguments as recorded, with the class and namespace optionally added in front.
                 tags: [testing]
                 tests:
                   - TraceMatrix_GetTestResult_ParameterizedNames_ArgumentsStayInLastSegment

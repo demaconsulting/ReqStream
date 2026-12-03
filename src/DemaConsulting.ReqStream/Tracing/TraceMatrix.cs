@@ -335,8 +335,7 @@ public class TraceMatrix
     ///     parameter list or parameterized-test label (NUnit <c>Name(1,"a.b")</c>, pytest
     ///     <c>name[a.b]</c>), which may legitimately contain dots, so it is appended unchanged to the
     ///     final segment. Empty segments are kept: a name splits identically whether it is a link or a
-    ///     result name, so a link equal to a result's <c>Name</c> always matches that result and no link
-    ///     that matched before the segment-based matching was introduced stops matching.
+    ///     result name, so a link equal to a result's <c>Name</c> always matches that result.
     /// </remarks>
     /// <param name="name">The class or test name to split.</param>
     /// <returns>The segments, never empty.</returns>

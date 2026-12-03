@@ -118,7 +118,7 @@ sections:
               reports Ns::Class::Method, managed frameworks a class and a bare method, other languages
               dotted module paths. Letting a requirement name a test at the specificity its authors
               want, with either separator, makes tests traceable without editing requirements to suit the
-              producer and keeps every existing link working.
+              producer.
             tags: [system]
             tests:
               - ReqStream_TestNameMatching_QualifiedLinks_EnforcementPasses

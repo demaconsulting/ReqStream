@@ -100,8 +100,8 @@ key of `GetAllTestResults` are covered separately.
 Parameterized results are verified per producer: bare method names aggregate theory rows for xUnit,
 argument lists must be spelled for NUnit, MSTest and the JUnit logger, dots inside arguments and
 pytest labels are never split, and the namespace and class may be added in front. A table of links
-that matched before the feature (the exact name a producer reports, with or without a source) pins
-their counts. This scenario is tested by
+identical to the name a producer records (with or without a source) pins their counts. This scenario
+is tested by
 `TraceMatrix_GetTestResult_LinkAtAnySpecificity_MatchesAllProducers`,
 `TraceMatrix_GetTestResult_LinkWithSourceFilter_MatchesAllProducers`,
 `TraceMatrix_GetTestResult_LinkWithOtherSource_NotExecuted`,
@@ -116,7 +116,7 @@ their counts. This scenario is tested by
 `TraceMatrix_GetTestResult_PytestModuleLevelTest_MatchesModulePath`,
 `TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink`,
 `TraceMatrix_GetTestResult_ParameterizedNames_ArgumentsStayInLastSegment`, and
-`TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult`.
+`TraceMatrix_GetTestResult_LinkIdenticalToRecordedName_ReturnsRecordedCounts`.
 
 **Export**: Tests verify Markdown trace matrix export for simple matrices, matrices with failed
 tests, matrices with no tests, matrices with not-executed tests, custom heading depth, tag
@@ -191,8 +191,8 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
   `TraceMatrix_GetTestResult_CppNamespaces_MatchesTrailingSegments`
 - `ReqStream-Test-OverlappingClassPath` (Test Name Matching Scenario):
   `TraceMatrix_GetTestResult_NamePartlyRepeatsClassPath_MatchesFullyQualifiedLink`
-- `ReqStream-Test-ExactNameCompatibility` (Test Name Matching Scenario):
-  `TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult`
+- `ReqStream-Test-RecordedNameMatching` (Test Name Matching Scenario):
+  `TraceMatrix_GetTestResult_LinkIdenticalToRecordedName_ReturnsRecordedCounts`
 - `ReqStream-Test-LinkTextResultKeys` (Test Name Matching Scenario):
   `TraceMatrix_GetAllTestResults_QualifiedLinks_UseLinkTextAsKey`
 - `ReqStream-Test-QualifiedSourceFilter` (Test Name Matching Scenario):

@@ -67,8 +67,10 @@ by requirements in the `Requirements` tree that have been executed at least once
 When `testName` contains `'@'` (not at position 0 or end), the part before the **first** `'@'` is
 matched case-insensitively against each `TestExecution.FileBaseName` for source-specific
 filtering, and the rest is the test name. The split is at the first `'@'` even when a later one sits
-inside an argument list: `Method("a@b")` is read as source `Method("a` and name `b")`. A link whose
-arguments contain `'@'` therefore needs an explicit `source@` prefix. The source filter is applied
+inside an argument list: `Method("a@b")` is read as source `Method("a` and name `b")`. A leading
+`'@'` is not a separator, so `@Method("a@b")` is read as a plain name that matches nothing. No form
+selects all sources for a name containing `'@'`; such a link needs a `source@` prefix whose text is
+contained in every result file name. The source filter is applied
 after, and independently of, the name match.
 
 **Test name matching** (used by `GetTestResult`): A requirement may name a test at any
@@ -104,10 +106,10 @@ rules are:
    link that spells the arguments (for example `Cart_Param_Works(1)`) matches, and the bare name
    does not; prefix matching of arguments is not supported. A class and namespace may be added in
    front in all cases.
-6. **Backward compatibility.** Because the qualified name always ends with the segments of the
-   result's `Name`, a link equal to the `Name` still matches. A link can additionally match
-   more-qualified results (a bare `MyMethod` now also matches `MyNs::MyClass::MyMethod`), so it may
-   gain executions, and a newly matched failing test can fail a link that passed before.
+6. **Recorded names.** Because the qualified name always ends with the segments of the result's
+   `Name`, a link identical to the `Name` matches that result. A link can additionally match
+   more-qualified results (a bare `MyMethod` also matches `MyNs::MyClass::MyMethod`), so it
+   aggregates every execution it matches, and a failing execution among them fails the link.
 7. **Lookup.** At load, executions are indexed by the last segment of the qualified name; a lookup
    splits the link, reads the candidates for its last segment and keeps those whose segments end
    with the link's segments.

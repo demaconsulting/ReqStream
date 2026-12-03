@@ -588,8 +588,8 @@ public sealed class TraceMatrixNameMatchingTests : IDisposable
     }
 
     /// <summary>
-    ///     Links that matched before qualified matching was introduced (the exact name written by the
-    ///     producer, with or without a source) still produce the same counts.
+    ///     A link identical to the name a producer records (with or without a source) returns the
+    ///     counts of the executions of that test.
     /// </summary>
     /// <param name="fixtureId">The fixture to load.</param>
     /// <param name="link">The link to look up.</param>
@@ -616,7 +616,7 @@ public sealed class TraceMatrixNameMatchingTests : IDisposable
     [InlineData("googletest", "Total", 1, 0)]
     [InlineData("googletest", "Fails", 0, 1)]
     [InlineData("nunit", "Cart_Param_Works", 0, 0)]
-    public void TraceMatrix_GetTestResult_LinkThatMatchedBefore_KeepsResult(
+    public void TraceMatrix_GetTestResult_LinkIdenticalToRecordedName_ReturnsRecordedCounts(
         string fixtureId,
         string link,
         int passes,
@@ -628,7 +628,7 @@ public sealed class TraceMatrixNameMatchingTests : IDisposable
         // Act: look up the link
         var metrics = matrix.GetTestResult(link);
 
-        // Assert: the counts the exact-name lookup produced
+        // Assert: the counts of the executions recorded under that name
         Assert.Equal((passes, fails), (metrics.Passes, metrics.Fails));
     }
 

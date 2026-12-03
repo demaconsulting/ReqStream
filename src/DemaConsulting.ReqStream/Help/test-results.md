@@ -49,12 +49,14 @@ examples:
 its content, whatever the extension, so TRX and JUnit files can be mixed:
 
 - **TRX** is what `dotnet test --logger trx` or `--report-trx` writes. A test is a `UnitTestResult`, and its name comes
-  from its `TestMethod`: the `className` and the `name` (the `testName` and display name are not used). Managed
-  runners write the method name only, so `Cart_Total_SumsItems` and `Shop.Tests.CartTests.Cart_Total_SumsItems` both
-  match. Native C++ (CppUnitTest) writes the full `MyNs::MyClass::MyMethod` as the `name`, which a link may spell in
-  full or shorten to `MyClass::MyMethod` or `MyMethod` ([[test-linking]]).
-- **JUnit XML** is written by many test runners. A test is a `testcase`, its `classname` and `name` give the test name
-  (a `name` that already starts with the class is used as is), and `failure` or `error` marks it failed.
+  from its `TestMethod`: the `className` and the `name` (the `testName` and display name are not used), joined as for
+  JUnit below. Managed runners write the method name only, so `Cart_Total_SumsItems` and
+  `Shop.Tests.CartTests.Cart_Total_SumsItems` both match. Native C++ (CppUnitTest) writes the full
+  `MyNs::MyClass::MyMethod` as the `name`, which a link may spell in full or shorten to `MyClass::MyMethod` or
+  `MyMethod` ([[test-linking]]).
+- **JUnit XML** is written by many test runners. A test is a `testcase`, and `failure` or `error` marks it failed. Its
+  `classname` and `name` are joined into one qualified name; leading parts of the `name` that repeat the end of the
+  `classname` count once (`classname` `Shop.CartTests` with `name` `CartTests.Total` is `Shop.CartTests.Total`).
 
 Pass the option once per pattern, or use one pattern that matches several files. `--tests` can be repeated and mixes
 TRX and JUnit, as [[#matrix]] does. Always put the pattern in double quotes, so the tool expands it and the same
