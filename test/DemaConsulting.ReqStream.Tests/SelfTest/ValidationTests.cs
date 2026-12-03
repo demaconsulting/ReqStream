@@ -27,6 +27,11 @@ namespace DemaConsulting.ReqStream.Tests.SelfTest;
 /// <summary>
 /// Unit tests for the Validation class.
 /// </summary>
+/// <remarks>
+/// <c>Validation.Run</c> changes the process-wide current directory, so these tests run in the
+/// non-parallel <c>Sequential</c> collection with the other tests that change the console or current directory.
+/// </remarks>
+[Collection("Sequential")]
 public sealed class ValidationTests : IDisposable
 {
     /// <summary>Temporary directory providing isolated file-system workspace for this test class instance.</summary>
