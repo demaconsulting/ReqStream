@@ -66,7 +66,10 @@ yet cover something.
 - **`.yamllint.yaml`** - YAML lint rules (`dotnet yamllint`; see `dotnet yamllint help`)
 - **`.reviewmark.yaml`** - File review definitions and tracking
 - **`nuget.config`** - NuGet package sources (if .NET)
-- **`requirements.yaml`** - Root requirements file with includes
+- **`requirements.yaml`** - Root requirements file with includes (linted, enforced, and reported by the ReqStream
+  built from this repository, never a pinned release). Wherever the shared standards say `dotnet reqstream`, run
+  `dotnet run --project src/DemaConsulting.ReqStream --framework net10.0 -- <args>` instead (for example
+  `... -- help` for the built-in help)
 - **`docs/sysml2/`** - SysML2 architecture model; authoritative source for software structure
 - **`fix.ps1`** - Applies the auto-fixers (dotnet format, LintMark, YAML); a fixer run always exits 0.
   Requires a scope; see `pwsh ./fix.ps1 -Help`.
@@ -144,8 +147,9 @@ Full lint compliance is a **pre-PR step**: invoke the lint-fix agent once before
 
 ## CI Quality Tools
 
-CI runs `lint.ps1 -All` which checks: lintmark, textlint, yamllint, dotnet format,
-reqstream, versionmark, reviewmark, and sysml2tools.
+CI runs `lint.ps1 -All -Skip reqstream` which checks: lintmark, textlint, yamllint, dotnet format,
+versionmark, reviewmark, and sysml2tools. The reqstream check (`lint.ps1 -Check reqstream` locally) runs the ReqStream
+built from this repository; CI runs it in the `build-docs` job with the package that passed its tests.
 
 # Efficient Validation (ALL Agents)
 

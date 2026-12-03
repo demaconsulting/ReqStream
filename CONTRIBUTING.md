@@ -172,6 +172,28 @@ dotnet run --project src/DemaConsulting.ReqStream \
   --configuration Release --framework net10.0 --no-build -- --validate
 ```
 
+### Self-Hosted Requirements
+
+ReqStream lints, self-validates, and enforces the requirements of this repository with the tool it has just built,
+never with an earlier release, so it is not pinned in `.config/dotnet-tools.json`. Locally,
+`pwsh ./lint.ps1 -Check reqstream` builds `src/DemaConsulting.ReqStream` and lints `requirements.yaml` with it. In CI,
+the quality-checks job runs `lint.ps1 -All -Skip reqstream`, and the `build-docs` job installs the package built by
+the same run from the build artifact and runs `--lint`, `--validate`, and the `--enforce` report with it over every
+TRX result under `artifacts/`. That job runs only after the build job's tests and the integration-test jobs'
+`--validate` self-validation pass. To report requirements coverage locally, run the VS Code task *report requirements
+coverage*, or run the tests with `pwsh ./build.ps1 -All` (TRX results in `artifacts/tests`) and run the tool from the
+build output:
+
+```bash
+dotnet run --project src/DemaConsulting.ReqStream \
+  --configuration Release --framework net10.0 --no-build -- \
+  --requirements requirements.yaml --tests "artifacts/tests/**/*.trx" \
+  --matrix artifacts/generated/trace_matrix.md
+```
+
+The local report has no `--enforce`: requirements whose evidence comes only from CI (platform and runtime, OTS tool,
+quality, and Unix-only tests), and their parents, show as unsatisfied locally. CI enforces coverage.
+
 ## Documentation
 
 ### Markdown Guidelines
@@ -284,7 +306,8 @@ ReqStream uses itself for requirements traceability:
 
 - All requirements are defined in `requirements.yaml`
 - Each requirement should be linked to test cases
-- Run `dotnet reqstream` to generate requirements documentation
+- Run the ReqStream built from this repository to generate requirements documentation (see *Self-Hosted
+  Requirements*)
 - Use the `--enforce` flag to ensure all requirements have test coverage
 
 ## Release Process

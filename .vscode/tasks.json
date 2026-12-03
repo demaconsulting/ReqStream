@@ -124,12 +124,15 @@
     },
     {
       "label": "validate",
+      "detail": "Self-validates the local (Debug, net10.0) build of ReqStream",
       "command": "dotnet",
       "type": "process",
       "args": [
         "run",
         "--project",
         "${workspaceFolder}/src/DemaConsulting.ReqStream/DemaConsulting.ReqStream.csproj",
+        "--framework",
+        "net10.0",
         "--no-build",
         "--",
         "--validate"
@@ -138,23 +141,42 @@
       "dependsOn": "build"
     },
     {
-      "label": "verify-requirements",
+      "label": "build and test",
+      "detail": "Builds the solution (Release) and runs the tests, writing TRX results to artifacts/tests (build.ps1 -All)",
+      "command": "pwsh",
+      "type": "process",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/build.ps1",
+        "-All"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "report requirements coverage",
+      "detail": "Runs build.ps1 -All first, then the ReqStream just built from this repository (never a pinned release). Writes the trace matrix of the local test results (artifacts/tests) to artifacts/generated/trace_matrix.md; no --enforce, so CI-only evidence that is missing locally does not fail it (CI enforces coverage)",
       "command": "dotnet",
       "type": "process",
       "args": [
         "run",
         "--project",
         "${workspaceFolder}/src/DemaConsulting.ReqStream/DemaConsulting.ReqStream.csproj",
+        "--configuration",
+        "Release",
+        "--framework",
+        "net10.0",
         "--no-build",
         "--",
         "--requirements",
         "${workspaceFolder}/requirements.yaml",
         "--tests",
-        "${workspaceFolder}/test/**/TestResults/*.trx",
-        "--enforce"
+        "${workspaceFolder}/artifacts/tests/**/*.trx",
+        "--matrix",
+        "${workspaceFolder}/artifacts/generated/trace_matrix.md"
       ],
       "problemMatcher": [],
-      "dependsOn": "test"
+      "dependsOn": "build and test"
     },
     {
       "label": "build-all",

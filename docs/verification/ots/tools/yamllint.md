@@ -12,10 +12,10 @@ self-validation test `YamlLintTool_FixRepairsProblems`.
 
 ### Verification Approach
 
-The quality-checks job runs `dotnet yamllint --validate --results artifacts/yamllint-self-validation.trx`,
-exercising the tool's built-in self-validation suite and recording the results for ReqStream. The same job
-then runs `lint.ps1 -All`, which runs `dotnet yamllint .` against the real repository and fails the build on
-any reported problem.
+The quality-checks job runs `dotnet yamllint --validate --results artifacts/yamllint-self-validation.trx`, exercising
+the tool's built-in self-validation suite and recording the results for ReqStream. The same job then runs
+`lint.ps1 -All -Skip reqstream`, which runs `dotnet yamllint .` against the real repository and fails the build on any
+reported problem.
 
 ### Test Scenarios
 

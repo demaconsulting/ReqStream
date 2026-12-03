@@ -44,6 +44,12 @@ is in *SysML2Tools OTS Design* under `ots/tools/`.
 - xUnit — unit-testing framework
 - YamlLint — YAML lint and auto-fix tool
 
+ReqStream itself is not an OTS tool of this repository. The pipeline lints, self-validates, and enforces the
+requirements of this repository with the ReqStream it has just built (self-hosting): `lint.ps1` runs the tool from the
+local build output, and the CI `build-docs` job installs the package built by the same run, after its unit tests and the
+integration-test `--validate` runs have passed. No earlier release of ReqStream is pinned in
+`.config/dotnet-tools.json`.
+
 ## Selection Criteria
 
 OTS items for ReqStream are selected based on the following criteria:

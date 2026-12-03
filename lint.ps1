@@ -16,8 +16,13 @@
 #                                             unless project or build configuration files changed
 #   pwsh ./lint.ps1 -Check lintmark,textlint  Only the named checks, in full; with -Changed, only the named
 #                                             checks whose inputs changed
+#   pwsh ./lint.ps1 -All -Skip reqstream      Any scope without the named checks (CI's quality-checks job
+#                                             skips reqstream until the tool has passed its tests)
 #   Add -DryRun to any scope to print which checks would run without running them.
 #   With no arguments the usage text is printed and the script exits 1 (a scope must be chosen).
+#
+#   The reqstream check builds and runs this repository's own ReqStream tool
+#   (src/DemaConsulting.ReqStream), never an earlier release of it.
 #
 # EXTENSION POINTS:
 #   Search for "[PROJECT-SPECIFIC]" comments to find the designated locations
@@ -46,6 +51,9 @@ param(
 
     # Run only the named checks (see the usage text for the valid names).
     [string[]]$Check,
+
+    # Leave out the named checks (combines with any scope).
+    [string[]]$Skip,
 
     # Print which checks would run and exit without running them.
     [switch]$DryRun,
@@ -85,11 +93,12 @@ function Show-Usage {
             '-Changed'       = 'Only the checks whose inputs changed (since the base, plus uncommitted); they run repository-wide.'
             '-Base <ref>'    = 'Base reference for -Changed (default origin/main, else main).'
             '-Check <names>' = 'Only the named checks, in full; with -Changed, only the named checks whose inputs changed.'
+            '-Skip <names>'  = 'Leave out the named checks; combines with any scope (CI: -All -Skip reqstream).'
             '-DryRun'        = 'Print which checks would run or be skipped, then exit 0 without running anything.'
             '-Help'          = 'Print this text and exit 0.'
         }) `
         -ChecksLabel 'Checks' -Checks @($checks.Keys) `
-        -Examples @('-Changed', '-Check lintmark,textlint', '-Check format -Changed -DryRun', '-All')
+        -Examples @('-Changed', '-Check lintmark,textlint', '-Check format -Changed -DryRun', '-All -Skip reqstream', '-All')
 }
 
 if ($Help) { Show-Usage; exit 0 }
@@ -110,6 +119,14 @@ $wanted = @($checks.Keys)
 if ($Check) {
     $wanted = Resolve-NameList -Names $Check -Valid @($checks.Keys) -Label 'check'
     if ($null -eq $wanted) { exit 1 }
+}
+
+# [PROJECT-SPECIFIC] -Skip leaves the named checks out of any scope
+$skipped = @()
+if ($Skip) {
+    $skipped = Resolve-NameList -Names $Skip -Valid @($checks.Keys) -Label 'check'
+    if ($null -eq $skipped) { exit 1 }
+    $wanted = @($wanted | Where-Object { $_ -notin $skipped })
 }
 
 # ==============================================================================
@@ -141,8 +158,10 @@ if ($Changed) {
         # LintMark: Markdown files, .lintmark.yaml, and .editorconfig (LintMark reads both)
         $inputsChanged.lintmark = $toolManifest -or (Test-AnyMatch $files '\.md$|(^|/)\.lintmark\.yaml$|(^|/)\.editorconfig$')
 
-        # ReqStream: the requirements tree
-        $inputsChanged.reqstream = $toolManifest -or (Test-AnyMatch $files '^requirements\.yaml$|^docs/reqstream/')
+        # ReqStream: the requirements tree, and the tool's own source and build configuration (the check builds and
+        # runs the ReqStream of this repository, whose project has no project references)
+        $inputsChanged.reqstream = Test-AnyMatch $files ('^requirements\.yaml$|^docs/reqstream/' +
+            '|^src/DemaConsulting\.ReqStream/|^global\.json$|^\.editorconfig$|^nuget\.config$|(^|/)Directory\.(Build|Packages)\.(props|targets)$')
 
         # VersionMark: its definition file
         $inputsChanged.versionmark = $toolManifest -or (Test-AnyMatch $files '^\.versionmark\.yaml$')
@@ -174,7 +193,8 @@ $run = @{}
 $skipReason = @{}
 foreach ($name in $checks.Keys) {
     $run[$name] = ($name -in $wanted) -and $inputsChanged[$name]
-    if ($name -notin $wanted) { $skipReason[$name] = 'not selected by -Check' }
+    if ($name -in $skipped) { $skipReason[$name] = 'skipped by -Skip' }
+    elseif ($name -notin $wanted) { $skipReason[$name] = 'not selected by -Check' }
     else { $skipReason[$name] = $checks[$name].Skip }
 }
 if (-not $run.format) { $formatInclude = @() }
@@ -201,9 +221,10 @@ if ($DryRun) {
 $lintError = $false
 
 # --- DOTNET TOOLS RESTORE ---
-# Restores the local dotnet tools; required by YamlLint, TextLint, LintMark, and the compliance tools.
+# Restores the local dotnet tools; required by YamlLint, TextLint, LintMark, and the compliance tools
+# (except ReqStream, which is built from this repository).
 $skipDotnetTools = $true
-if ($run.yamllint -or $run.textlint -or $run.lintmark -or $run.reqstream -or $run.versionmark -or $run.reviewmark -or $run.sysml2tools) {
+if ($run.yamllint -or $run.textlint -or $run.lintmark -or $run.versionmark -or $run.reviewmark -or $run.sysml2tools) {
     $skipDotnetTools = $false
     dotnet tool restore > $null
     if ($LASTEXITCODE -ne 0) { $lintError = $true; $skipDotnetTools = $true }
@@ -249,10 +270,19 @@ if ($run.lintmark) {
 
 # --- DOTNET LINTING SECTION ---
 # Runs compliance tools: reqstream, versionmark, reviewmark, sysml2tools.
+
+# Builds this repository's own ReqStream tool from source (self-hosting) and lints the requirements with it.
+# The tool is built once (Release, net10.0) and run from its build output.
 if ($run.reqstream) {
     Write-Host "Linting: reqstream..."
-    if (-not $skipDotnetTools) {
-        dotnet reqstream --lint --enforce --requirements requirements.yaml
+    $reqStreamProject = 'src/DemaConsulting.ReqStream'
+    $buildOutput = dotnet build $reqStreamProject -c Release -f net10.0 --nologo -v quiet 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $buildOutput | ForEach-Object { Write-Host $_ }
+        Write-Host "Error: the ReqStream tool could not be built."
+        $lintError = $true
+    } else {
+        dotnet run --project $reqStreamProject -c Release -f net10.0 --no-build -- --lint --enforce --requirements requirements.yaml
         if ($LASTEXITCODE -ne 0) { $lintError = $true }
     }
 } else {
