@@ -5,8 +5,8 @@ This document provides the verification evidence for the `TextLint` OTS software
 ### Verification Approach
 
 TextLint is verified by its self-validation. The CI quality-checks job runs
-`dotnet textlint --validate --results artifacts/textlint-self-validation.trx`, which exercises the built-in test
-suite and records the results for ReqStream. The same job then runs `lint.ps1 -All`, which spell-checks the
+`dotnet textlint --validate --results artifacts/textlint-self-validation.trx`, which exercises the built-in test suite
+and records the results for ReqStream. The same job then runs `lint.ps1 -All -Skip reqstream`, which spell-checks the
 repository and fails the build on any reported issue.
 
 ### Test Environment
