@@ -85,43 +85,75 @@ examples:
     description: CI step 2, after the tests ran. Writes all three reports, then enforces coverage. Exits 0.
     content: '{{tool}} --requirements requirements.yaml --tests results-pass.xml --report requirements-report.md --justifications justifications.md --matrix matrix.md --enforce'
 ---
-`--enforce` turns a report run into a gate. It checks two things, each only when it has something to check:
+--enforce turns a report run into a gate. It checks two things, each only
+when it has something to check:
 
-- **Test coverage**, when `--tests` matches files: every requirement, after `--filter`, must be satisfied. A
-  requirement is satisfied when it and its children have tests and all of them ran and passed ([[test-linking]]).
-- **Orphan freedom**, when root tags are set: no requirement may be unreachable from a root ([[orphans]]).
+- Test coverage, when --tests matches files: every requirement, after
+  --filter, must be satisfied. A requirement is satisfied when it and its
+  children have tests and all of them ran and passed
+  ([[test-linking]]).
+- Orphans, when root tags are set: no requirement may be unreachable from a
+  root ([[orphans]]).
 
-With neither, the run fails with `Cannot enforce requirements without test results or root tags` ([[#enforce-nothing]]).
-Reports are written first, so a failed gate still leaves the matrix to read ([[reports/matrix]]).
+With neither, the run fails with
+`Cannot enforce requirements without test results or root tags`. Without
+--tests, root tags alone make --enforce check for orphans only.
 
-| Exit code | Meaning |
-| --- | --- |
-| 0 | The run succeeded: lint warnings and a clean enforcement are both 0. |
-| 1 | Any error: a lint error, a failed enforcement, a bad option, an unreadable result file, or a missing file. |
+## CI recipe
 
-A report folder that does not exist is created; a report that cannot be written prints `Error: ...` and exits 1.
-An `Unexpected error` message ends with the runtime's own non-zero crash code instead of 1, so treat any non-zero
-exit as a failure. `{{tool}} help` has its own codes: 0 on success, 2 for a
-wrong help argument or an unknown topic. For `--validate` see [[command-line/self-validation]].
+Two commands, because --lint ignores the report options. Run the first
+before the tests, as a fast check that needs no results, and the second
+after the tests have written their result files:
 
-**Where the unsatisfied ids go.** A failed gate prints `Error: Only N of M requirements are satisfied with tests.`
-and one `  - <id>` line per unsatisfied requirement, in file order. They go to the error stream, to `--log`, and not to
-the console with `--silent`. The matrix file does not list them ([[reports/matrix]]). Use [[#enforce-pass]] and
-[[#enforce-fail]] to see both outcomes.
+```shell
+{{tool}} --requirements requirements.yaml --lint --enforce
+{{tool}} --requirements requirements.yaml --tests "test-results/**/*.trx" --report r.md --matrix m.md --enforce
+```
 
-**What `--enforce` does not check.** Tests that are in a result file but that no requirement lists are ignored: no
-warning, no failure ([[test-linking]]). Missing justifications are not checked either; see [[lint]] for what lint
-checks.
+The second command writes the reports first and then enforces, so a failed
+gate still leaves the reports to publish and the matrix to read
+([[reports/matrix]]). Missing output folders are created. With a local
+tool, run `dotnet tool restore` first and start each command with
+`dotnet {{tool}}`.
 
-**The result files.** The commands read result files that your test run writes: `dotnet test --logger trx` writes a
-`.trx` file, and any JUnit XML works too ([[test-results]]). `results-pass.xml` must record both linked tests as
-passed, and `results-fail.xml` must record `Payment_Charge_ChargesOnce` as failed.
+## Exit codes
 
-**CI recipe.** Two commands, because `--lint` ignores the report options. Missing output folders are created.
+- 0  The run succeeded: lint warnings and a clean enforcement are both 0.
+- 1  Any error: a lint error, a failed enforcement, a bad option, an
+     unreadable result file, or a missing include file.
 
-1. Before the tests, as a fast check that needs no results ([[#ci-lint]]):
-   `{{tool}} --requirements requirements.yaml --lint --enforce`
-2. After the tests have written their result files ([[#ci-report]]):
-   `{{tool}} --requirements requirements.yaml --tests "test-results/**/*.trx" --report r.md --matrix m.md --enforce`
+A report that cannot be written prints `Error: ...` and exits 1. An
+`Unexpected error` message ends with the runtime's own non-zero crash code
+instead of 1, so treat any non-zero exit as a failure. `{{tool}} help` has
+its own codes: 0 on success, 2 for a wrong help argument or an unknown
+topic. For --validate see [[command-line/self-validation]].
 
-Step 2 writes the reports first and then enforces, so a failed gate still leaves the reports to publish.
+## Where the unsatisfied ids go
+
+A test-coverage failure prints
+`Error: Only N of M requirements are satisfied with tests.`, then
+`Unsatisfied requirements:` and one `  - <id>` line per unsatisfied
+requirement, in file order. An orphan failure prints
+`Error: N of M requirements orphaned` and its own id lines instead
+([[orphans]]); when both fail, both are printed. These lines go to the error
+stream and to --log; --silent hides them on the console. The matrix file
+does not list the ids ([[reports/matrix]]).
+
+With the sample file (full file:
+[[#requirements]]),
+a result file in which both tests passed gives exit 0, and one in which
+Payment_Charge_ChargesOnce failed prints the ids and gives exit 1:
+
+```shell
+{{tool}} --requirements requirements.yaml --tests results-pass.xml --enforce
+{{tool}} --requirements requirements.yaml --tests results-fail.xml --enforce
+```
+
+The result files are what your test run writes: `dotnet test --logger trx`
+writes a .trx file, and any JUnit XML works too ([[test-results]]).
+
+## What --enforce does not check
+
+Tests that are in a result file but that no requirement lists are ignored:
+no warning, no failure ([[test-linking]]). Missing justifications are not
+checked either; see [[lint]] for what lint checks.

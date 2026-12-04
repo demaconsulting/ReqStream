@@ -73,24 +73,45 @@ examples:
     description: Export one merged report for all three files.
     content: '{{tool}} --requirements requirements.yaml --report requirements-report.md'
 ---
-Split a large requirement set into files and point `--requirements` at one **root file** that lists the others under
-`includes` ([[#root]]). The tool follows every include, so you name only the root. Keep the root file to `root-tags`
-and `includes`, and put requirements in the included files ([[#cart]], [[#payment]]).
+Split a large requirement set into files, and point --requirements at one
+root file that lists the others under `includes`. The tool follows every
+include, so you name only the root:
 
-Rules:
+```shell
+{{tool}} --requirements requirements.yaml --lint --enforce
+```
 
-- Each path is relative to the file that lists it and must stay inside that file's folder: `../shared.yaml` is
-  rejected as an invalid include path.
-- Includes nest. A file reached twice loads once, so shared includes are fine.
+Keep the root file to `root-tags` and `includes`, and put the requirements
+in the included files. Full files:
+
+- Root file: [[#root]]
+- Cart requirements: [[#cart]]
+- Payment requirements: [[#payment]]
+
+## Rules
+
+- Each path is relative to the file that lists it and must stay inside that
+  file's folder: ../shared.yaml is rejected as an invalid include path.
+- Includes nest. A file reached twice loads once, so shared includes are
+  fine.
 - Two files that include each other fail with `Circular include detected`.
-- Requirement ids are unique across all loaded files, and sections with the same title path merge.
-- `root-tags` from every loaded file are combined. The `--root-tags` option adds more ([[orphans]]).
+- Requirement ids are unique across all loaded files, and sections with the
+  same title path merge.
+- `root-tags` from every loaded file are combined. The --root-tags option
+  adds more ([[orphans]]).
 
-Do not point `--requirements` at a broad pattern such as `"**/*.yaml"` in a repository with other YAML files:
-every matching file is read as a requirements file, and a workflow or settings file fails with
-`Unknown field`. Name the root file, or a folder that holds only requirements.
+## Patterns
 
-A pattern that matches several files is also fine; each matching file is a root, and ids still must not repeat.
-The console line `Reading N requirements file(s)` counts these roots, not the included files, so a root with five
-includes reads `Reading 1`. For a tree of system, subsystem and unit requirements over several files, see
-[[includes/hierarchy]].
+Do not point --requirements at a broad pattern such as `"**/*.yaml"` in a
+repository with other YAML files: every matching file is read as a
+requirements file, and a workflow or settings file fails with
+`Unknown field`. Name the root file, or a folder that holds only
+requirements.
+
+A pattern that matches several files is also fine; each matching file is a
+root, and ids still must not repeat. The console line
+`Reading N requirements file(s)` counts these roots, not the included files,
+so a root with five includes reads `Reading 1`.
+
+For a tree of system, subsystem, and unit requirements over several files,
+see [[includes/hierarchy]].

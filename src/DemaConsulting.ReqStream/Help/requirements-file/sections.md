@@ -41,14 +41,29 @@ examples:
     description: Export the merged tree. The report has one Shop Requirements heading with Cart Requirements below it.
     content: '{{tool}} --requirements requirements.yaml --report requirements-report.md'
 ---
-Sections form a tree. A section may hold `requirements`, nested `sections`, or both, and its `title` is required.
-In a report each nesting level is one heading level deeper; `--depth` and `--report-depth` set the first level
+Sections form a tree. A section may hold `requirements`, nested `sections`,
+or both, and its `title` is required. In a report each nesting level is one
+heading level deeper; --depth and --report-depth set the first level
 ([[reports]]).
 
-When two files define a section with the same title at the same place in the tree, the tool merges them into one
-section instead of creating a duplicate. This lets an included file add requirements to a section that another file
-began, as [[#root]] and [[#cart]] show. Titles are compared exactly, so `Cart Requirements` and `Cart requirements`
+## Merging
+
+When two files define a section with the same title at the same place in
+the tree, the tool merges them into one section instead of creating a
+duplicate. This lets an included file add requirements to a section that
+another file began (full files:
+[[#root]] and
+[[#cart]]).
+Their report has one Shop Requirements heading with Cart Requirements below
+it:
+
+```shell
+{{tool}} --requirements requirements.yaml --report requirements-report.md
+```
+
+Titles are compared exactly, so "Cart Requirements" and "Cart requirements"
 stay separate.
 
-A common layout mirrors the product: one file per level, each spelling out its full title path, such as
-`Shop Requirements` then `Cart Requirements`. Then [[includes]] collect the files under one root.
+A common layout mirrors the product: one file per level, each spelling out
+its full title path, such as Shop Requirements then Cart Requirements. A
+root file then collects the files with includes ([[includes]]).

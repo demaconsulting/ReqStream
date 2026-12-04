@@ -52,37 +52,62 @@ examples:
     exit: 1
     expect: 'Error: Only 1 of 4 requirements are satisfied with tests.'
 ---
-`--matrix <file>` writes a trace matrix from the requirements and the test results. It needs `--tests`; with no
-matching result file the run reports `No test result files were provided or matched` and exits 1.
+--matrix FILE writes a trace matrix from the requirements and the test
+results. It needs --tests:
 
-The file has three parts:
+```shell
+{{tool}} --requirements requirements.yaml --tests results.xml --matrix matrix.md
+```
 
-- **Summary**: `1 of 4 requirements are satisfied with tests.` A requirement is satisfied only when it and **all its
-  descendants** have tests and every one passed ([[test-linking]]).
-- **Requirements**: for each requirement, the number of tests linked and how many passed, failed, or did not run. These
-  counts cover the row's **own** tests only. With `--matrix-titles` the table also shows each title
-  ([[#matrix-titles]]).
-- **Testing**: for each test, the requirement it covers and its passes and failures. A source filter appears in the
-  name, such as `windows@Cart_Total_SumsItems`. Tests that no requirement lists are not shown ([[test-linking]]).
+The result file is what your test run writes, for example
+`dotnet test --logger trx`; its name may end in .trx or .xml, because the
+format is detected from the content. --tests can be repeated to mix TRX and
+JUnit files ([[test-results]]).
+With no matching result file the run reports
+`No test result files were provided or matched` and exits 1. Without
+--enforce the run exits 0 even when a requirement fails; add --enforce to
+the command above to turn the numbers into a failing build
+([[enforcement]]).
 
-**A green-looking row can be unsatisfied.** A parent is unsatisfied when a test of any descendant fails or did not run,
-even if its own row looks fine. A parent proven only through children shows `0 | 0 | 0 | 0`, the same as an
-untested requirement. In [[#requirements]], `Shop-System-Checkout` is such a parent: its child
-`Shop-Payment-Charge` failed.
+With the sample file (full file:
+[[#requirements]])
+and a result file in which the payment test failed, the matrix shows a
+parent, a failing test, and a requirement with no test.
 
-**Where the unsatisfied ids are.** Not in the matrix file, and not in a run without `--enforce`, which prints only the
-count and exits 0. With `--enforce` the run prints `Error: Only N of M requirements are satisfied with tests.` and one
-`  - <id>` line each, to the error stream and `--log` (hidden by `--silent`), and exits 1 ([[#matrix-enforce]]). The
-matrix is written first, so read it after the failure. To find the culprit: of the listed ids, the rows with *Failed*
-or *Not Executed* above 0 are the failing requirements; a listed row with all zeros is an ancestor, or a leaf with no
+## What the file holds
+
+- Summary: `1 of 4 requirements are satisfied with tests.` A requirement is
+  satisfied only when it and all its descendants have tests and every one
+  passed ([[test-linking]]).
+- Requirements: for each requirement, the number of tests linked and how
+  many passed, failed, or did not run. These counts cover the row's own
+  tests only. With --matrix-titles the table also shows each title.
+- Testing: for each test, the requirement it covers and its passes and
+  failures. A source filter appears in the name, such as
+  `windows@Cart_Total_SumsItems`. Tests that no requirement lists are not
+  shown ([[test-linking]]).
+
+## A green-looking row can be unsatisfied
+
+A parent is unsatisfied when a test of any descendant fails or did not run,
+even if its own row looks fine. A parent proven only through children shows
+`0 | 0 | 0 | 0`, the same as an untested requirement. In the sample,
+Shop-System-Checkout is such a parent: its child Shop-Payment-Charge failed.
+
+The unsatisfied ids are not in the matrix file. A run without --enforce
+prints neither the ids nor the count, and exits 0; the count is only in the
+Summary of the matrix file. With --enforce, a coverage failure prints
+`Error: Only N of M requirements are satisfied with tests.`, then
+`Unsatisfied requirements:` and one `  - <id>` line each, to the error
+stream and --log (hidden by --silent), and exits 1. The matrix is written
+first, so read it after the failure. Of
+the listed ids, the rows with Failed or Not Executed above 0 are the failing
+requirements; a listed row with all zeros is an ancestor, or a leaf with no
 test. Follow its `children` down to the failing rows.
 
-[[#requirements]] and a result file in which the payment test failed give a matrix with a parent, a failing test
-and a requirement with no test; run [[#matrix]] to see them. The result file is what your test run writes, for example
-`dotnet test --logger trx`; the file name may end in `.trx` or `.xml`, because the format is detected from the content.
-To turn the numbers into a failing build, add `--enforce` ([[enforcement]]).
-`--tests` can be repeated to mix TRX and JUnit files ([[test-results]]).
+## Details
 
-Ids and test names contain invisible zero-width spaces so long names can wrap in rendered documents. Remove them with
-a search before comparing text. Set the first heading level with `--matrix-depth <n>` or `--depth <n>`, and narrow the
-matrix with `--filter` ([[reports/filter]]).
+Ids and test names contain invisible zero-width spaces so long names can
+wrap in rendered documents. Remove them with a search before comparing text.
+Set the first heading level with --matrix-depth N or --depth N, and narrow
+the matrix with --filter ([[reports/filter]]).

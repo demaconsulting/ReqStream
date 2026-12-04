@@ -49,36 +49,57 @@ examples:
     exit: 1
     expect: 'Failed to parse test result file'
 ---
+When --enforce fails on test coverage, the run prints
+`Error: Only N of M requirements are satisfied with tests.`, then
+`Unsatisfied requirements:` and the ids: a failing requirement and its
+ancestors. Write the matrix in the same run, and read the row of each listed
+id:
 
-- `Only N of M requirements are satisfied with tests.`: the next lines list the unsatisfied ids, a failing requirement
-  and its ancestors ([[reports/matrix]]). Open the matrix and read the columns described below.
-- `No test result files were provided or matched.`: `--matrix` found no file for `--tests`
-  ([[#no-result-files]]).
-  Run the tests first, and check the glob, its quotes, and the current folder.
-- `Failed to parse test result file: path`: the file is not valid TRX or JUnit XML, often because it is empty or
-  truncated ([[#bad-result-file]]).
-  Rerun the tests.
-- `Cannot enforce requirements without test results or root tags`: add `--tests`, or set root tags
-  ([[enforcement]]).
+```shell
+{{tool}} --requirements requirements.yaml --tests results.xml --matrix matrix.md --enforce
+```
 
-**Reading the matrix.** The columns count a row's **own** tests only ([[reports/matrix]]).
-For an unsatisfied requirement from the list, look at its row:
+## Reading the matrix
 
-- *Tests Linked* is 0: the requirement names no test of its own. A leaf with no children needs `tests:`
-  ([[test-linking]]).
-  A parent with zeros can still be unsatisfied through a descendant: follow its `children`.
-- *Not Executed* above 0: no result matches the name. Names are case-sensitive and match whole parts.
-  The requirements example lists `Cart_total_SumsItems`
-  ([[#requirements]]),
-  which the unsatisfied example does not match ([[#unsatisfied]]).
-  Link the method name, `Class.Method`, or `Namespace.Class.Method` (`::` works too);
-  for native C++ copy `Ns::Class::Method` from the result file. A skipped test also counts here.
-- *Failed* above 0: a test of this row failed. Fix the test, not the requirement.
-- A `windows@` style entry is not executed: no result file name contains the filter
+The columns count a row's own tests only ([[reports/matrix]]).
+
+- Tests Linked is 0
+  The requirement names no test of its own. A leaf with no children needs
+  `tests:` ([[test-linking]]). A parent with zeros can still be unsatisfied
+  through a descendant: follow its `children`.
+- Not Executed above 0
+  No result matches the name. Names are case-sensitive and match whole
+  parts. The sample lists `Cart_total_SumsItems` (full file:
+  [[#requirements]]),
+  so the command above does not match the recorded `Cart_Total_SumsItems`.
+  Link the method name, Class.Method, or Namespace.Class.Method (`::` works
+  too); for native C++, copy `Ns::Class::Method` from the result file. A
+  skipped test also counts here.
+- Failed above 0
+  A test of this row failed. Fix the test, not the requirement.
+- A `windows@` style entry is not executed
+  No result file name contains the filter
   ([[test-linking/source-filters]]). Name the result files after the job.
 
-**Several result files.** A test that appears in several files must pass in all of them; a filtered test needs only the
-files that match its filter.
+## Other failures
 
-**Parents.** A requirement with no tests of its own is satisfied when its children have tests and all pass. A parent
-whose children have no tests at all is unsatisfied.
+These print no coverage list:
+
+- `Error: N of M requirements orphaned`
+  With --enforce, a requirement that no root reaches is an error, listed
+  below the message ([[orphans]]).
+- `No test result files were provided or matched.`
+  --matrix found no file for --tests. Run the tests first, and check the
+  glob, its quotes, and the current folder.
+- `Failed to parse test result file: path`
+  The file is not valid TRX or JUnit XML, often because it is empty or
+  truncated. Rerun the tests.
+- `Cannot enforce requirements without test results or root tags`
+  Make --tests match a result file, or set root tags ([[enforcement]]).
+
+## Several files and parents
+
+A test that appears in several result files must pass in all of them; a
+filtered test needs only the files that match its filter. A requirement with
+no tests of its own is satisfied when its children have tests and all pass.
+A parent whose children have no tests at all is unsatisfied.

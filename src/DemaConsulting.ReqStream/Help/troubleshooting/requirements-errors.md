@@ -57,26 +57,50 @@ examples:
     exit: 1
     expect: 'Circular include detected'
 ---
-Each line has the form `path(line,column): error: message`. Fix the first one first, then lint again: [[#broken]] and
-[[#lint-broken]] show several at once.
+Lint prints each problem as `path(line,column): error: message` and exits 1.
+Fix the first one first, then lint again:
 
-- `Unknown field 'x' in requirement` (or `in section`, `in mapping`): a key the tool does not know, often a typo.
-  Allowed requirement keys: `id`, `title`, `justification`, `tests`, `children`, `tags`.
-- `Unknown field 'x'` at the top of a file: only `sections`, `mappings`, `includes`, and `root-tags` are allowed.
-  A YAML file that is not a requirements file probably matched your glob.
-- `requirement missing required field 'title'`: add a `title`. The same holds for a missing `id` and for a section
+```shell
+{{tool}} --requirements broken.yaml --lint
+```
+
+The sample file has four problems at once (full file:
+[[#broken]]).
+
+## Messages
+
+- `Unknown field 'x' in requirement` (or in section, in mapping)
+  A key the tool does not know, often a typo. Allowed requirement keys:
+  `id`, `title`, `justification`, `tests`, `children`, `tags`.
+- `Unknown field 'x'` at the top of a file
+  Only `sections`, `mappings`, `includes`, and `root-tags` are allowed. A
+  YAML file that is not a requirements file probably matched your glob.
+- `requirement missing required field 'title'`
+  Add a `title`. The same holds for a missing `id` and for a section
   `title`.
-- `Duplicate requirement ID 'x' (first seen at ...)`: ids are unique across all files. Rename one or delete the copy.
-- `Requirement 'a' references unknown child 'b'`: a `children` entry is not an existing id. Fix the typo.
-- `Circular requirement reference detected: a -> b -> a`: `children` point back up. Remove the upward link.
-- `Circular include detected`: two files include each other ([[#lint-loop]]).
-- `File not found`: an `includes` path does not exist. Paths are relative to the including file.
-- `Invalid 'includes' path`: the path leaves the folder of the including file, for example `../x.yaml`.
-- `Mapping references unknown requirement id 'x'`: a `mappings` entry names an id that is not loaded.
-- `Malformed YAML: ...`: a YAML syntax error at the given line and column. Check indentation, and quote text that
-  contains a colon and a space.
-- `Document root must be a mapping`: the file is a list or a single value. Start with `sections:`.
-- `Field 'x' must be a sequence`: the value is not a list. Write each entry on its own line with a dash.
+- `Duplicate requirement ID 'x' (first seen at ...)`
+  Ids are unique across all files. Rename one or delete the copy.
+- `Requirement 'a' references unknown child 'b'`
+  A `children` entry is not an existing id. Fix the typo.
+- `Circular requirement reference detected: a -> b -> a`
+  `children` point back up. Remove the upward link.
+- `Circular include detected`
+  Two files include each other (example:
+  [[#lint-loop]]).
+- `File not found`
+  An `includes` path does not exist. Paths are relative to the including
+  file.
+- `Invalid 'includes' path`
+  The path leaves the folder of the including file, for example ../x.yaml.
+- `Mapping references unknown requirement id 'x'`
+  A `mappings` entry names an id that is not loaded.
+- `Malformed YAML: ...`
+  A YAML syntax error at the given line and column. Check indentation, and
+  quote text that contains a colon and a space.
+- `Document root must be a mapping`
+  The file is a list or a single value. Start with `sections:`.
+- `Field 'x' must be a sequence`
+  The value is not a list. Write each entry on its own line with a dash.
 
-A requirement that has no `id` or no `title` is not loaded, so other errors that depend on it can appear after you fix
-it.
+A requirement that has no `id` or no `title` is not loaded, so other errors
+that depend on it can appear after you fix it.
