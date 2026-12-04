@@ -34,26 +34,24 @@ which takes topic names. Common runs:
 
 ## Options
 
-- --requirements GLOB    Requirements files to load. Repeatable.
-- --tests GLOB           Test result files, TRX or JUnit. Repeatable.
-- --lint                 Check the files only; write no reports.
-- --report FILE          Write the requirements report.
-- --justifications FILE  Write the justifications report.
-- --matrix FILE          Write the trace matrix. Needs --tests.
-- --matrix-titles        Add a title column to the matrix.
-- --depth N              First heading level of all reports; default 1.
-- --report-depth N, --justifications-depth N, --matrix-depth N
-                         Heading level of one report; overrides --depth.
-- --filter TAGS          Keep requirements with any listed tag.
-- --root-tags TAGS       Add root tags for the orphan check.
-- --enforce              Fail on unproven or orphaned requirements.
-- --silent               Hide console output. Errors still exit 1.
-- --log FILE             Also write the output to a file. A missing folder
-                         is created.
-- --validate             Run the self-test.
-- --results FILE         With --validate, save results as TRX or JUnit.
-- -v, --version          Print the version.
-- -?, -h, --help         Print the usage text.
+- --requirements GLOB: Requirements files to load. Repeatable.
+- --tests GLOB: Test result files, TRX or JUnit. Repeatable.
+- --lint: Check the files only; write no reports.
+- --report FILE: Write the requirements report.
+- --justifications FILE: Write the justifications report.
+- --matrix FILE: Write the trace matrix. Needs --tests.
+- --matrix-titles: Add a title column to the matrix.
+- --depth N: First heading level of all reports; default 1.
+- --report-depth N, --justifications-depth N, --matrix-depth N: Heading level of one report; overrides --depth.
+- --filter TAGS: Keep requirements with any listed tag.
+- --root-tags TAGS: Add root tags for the orphan check.
+- --enforce: Fail on unproven or orphaned requirements.
+- --silent: Hide console output. Errors still exit 1.
+- --log FILE: Also write the output to a file. A missing folder is created.
+- --validate: Run the self-test.
+- --results FILE: With --validate, save results as TRX or JUnit.
+- -v, --version: Print the version.
+- -?, -h, --help: Print the usage text.
 
 TAGS is a comma-separated list without spaces. --requirements, --tests,
 --filter, and --root-tags add up when given more than once.

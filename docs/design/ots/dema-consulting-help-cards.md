@@ -72,8 +72,8 @@ duplicate `Context.Create`. See the *HelpCommand* unit design.
 
 ### Version Constraints
 
-A pre-release version (`0.1.0-beta.3`) is pinned in the project file, because the package has no stable
-release yet. The card format (restricted front matter, schema 2, ids from paths, `{{tool}}` and
+A pre-release version, pinned in `src/DemaConsulting.ReqStream/DemaConsulting.ReqStream.csproj`, is used because the
+package has no stable release yet. The card format (restricted front matter, schema 2, ids from paths, `{{tool}}` and
 `{{version}}` tokens) and the exit codes of the helper (0, 2, 70) are those documented in the package API
 reference. Upgrading the package, in particular to a release with a changed card format, requires
 re-running the card validity, command-example, and runnable-example tests, and a review of this design.

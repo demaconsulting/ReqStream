@@ -29,28 +29,20 @@ examples:
 ---
 Find the message you see, then apply the fix below it.
 
-- `No requirements files specified.` with exit code 0
-  --requirements matched no file. Check the path, run from the right folder,
-  and quote the glob.
-- `Unsupported argument 'x'`
-  An unknown or misspelled option, a stray value, or an unquoted glob that
+- `No requirements files specified.` with exit code 0: --requirements matched no file. Check the path, run from the
+  right folder, and quote the glob.
+- `Unsupported argument 'x'`: An unknown or misspelled option, a stray value, or an unquoted glob that
   the shell expanded into several arguments. Quote the glob.
-- `--report requires a filename argument`
-  An option that takes a value was last, or its value is missing.
-- `Error:` with a report path
-  The report file or its folder cannot be written, for example because a
+- `--report requires a filename argument`: An option that takes a value was last, or its value is missing.
+- `Error:` with a report path: The report file or its folder cannot be written, for example because a
   file has the folder's name. A missing folder is created.
-- `path(line,col): error: ...`
-  A requirements file problem
+- `path(line,col): error: ...`: A requirements file problem
   ([[troubleshooting/requirements-errors]]).
-- `Only N of M requirements are satisfied with tests.`
-  A test is missing, failed, or does not match
+- `Only N of M requirements are satisfied with tests.`: A test is missing, failed, or does not match
   ([[troubleshooting/test-errors]]).
-- `Cannot enforce requirements without test results or root tags`
-  --enforce had nothing to check. Add --tests or root tags
-  ([[enforcement]]).
-- `N of M requirements orphaned`
-  Requirements that no root reaches ([[orphans]]).
+- `Cannot enforce requirements without test results or root tags`: --enforce had nothing to check. Add --tests or root
+  tags ([[enforcement]]).
+- `N of M requirements orphaned`: Requirements that no root reaches ([[orphans]]).
 
 ## Other symptoms
 

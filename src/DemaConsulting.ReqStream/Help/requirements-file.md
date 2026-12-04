@@ -34,13 +34,13 @@ examples:
 A requirements file is one YAML document. Every top-level key is optional,
 any other key is an error, and an empty file is valid and loads nothing.
 
-- sections   Titled sections that hold requirements and nested sections.
-- includes   More files to load, relative to this file
-             ([[includes]]).
-- root-tags  Tags of the requirements all others must trace to
-             ([[orphans]]).
-- mappings   Test names attached to requirements by id
-             ([[test-linking]]).
+- sections: Titled sections that hold requirements and nested sections.
+- includes: More files to load, relative to this file
+  ([[includes]]).
+- root-tags: Tags of the requirements all others must trace to
+  ([[orphans]]).
+- mappings: Test names attached to requirements by id
+  ([[test-linking]]).
 
 Check a file with lint. Silence and exit code 0 mean it is valid:
 

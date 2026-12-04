@@ -73,8 +73,8 @@ code is 1 when any error is reported and 0 otherwise.
   that name unknown requirements.
 - Blank entries in `tests`, `tags`, `children`, `includes`, and `root-tags`.
 - Orphans, when root tags are set: requirements that no root requirement
-  reaches through `children`. These are warnings, and errors with --enforce:
-  --lint --enforce is the usual CI check ([[orphans]]).
+  reaches through `children`. These are warnings, and errors with --enforce, so the usual CI check is
+  `--lint --enforce` ([[orphans]]).
 
 ## What it does not check
 
