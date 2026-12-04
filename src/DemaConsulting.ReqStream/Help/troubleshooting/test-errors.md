@@ -49,10 +49,11 @@ examples:
     exit: 1
     expect: 'Failed to parse test result file'
 ---
-When --enforce fails, the run prints
-`Only N of M requirements are satisfied with tests.` and then the
-unsatisfied ids: a failing requirement and its ancestors. Write the matrix
-in the same run, and read the row of each listed id:
+When --enforce fails on test coverage, the run prints
+`Error: Only N of M requirements are satisfied with tests.`, then
+`Unsatisfied requirements:` and the ids: a failing requirement and its
+ancestors. Write the matrix in the same run, and read the row of each listed
+id:
 
 ```shell
 {{tool}} --requirements requirements.yaml --tests results.xml --matrix matrix.md --enforce
@@ -80,8 +81,13 @@ The columns count a row's own tests only ([[reports/matrix]]).
   No result file name contains the filter
   ([[test-linking/source-filters]]). Name the result files after the job.
 
-## Other messages
+## Other failures
 
+These print no coverage list:
+
+- `Error: N of M requirements orphaned`
+  With --enforce, a requirement that no root reaches is an error, listed
+  below the message ([[orphans]]).
 - `No test result files were provided or matched.`
   --matrix found no file for --tests. Run the tests first, and check the
   glob, its quotes, and the current folder.
@@ -89,7 +95,7 @@ The columns count a row's own tests only ([[reports/matrix]]).
   The file is not valid TRX or JUnit XML, often because it is empty or
   truncated. Rerun the tests.
 - `Cannot enforce requirements without test results or root tags`
-  Add --tests, or set root tags ([[enforcement]]).
+  Make --tests match a result file, or set root tags ([[enforcement]]).
 
 ## Several files and parents
 

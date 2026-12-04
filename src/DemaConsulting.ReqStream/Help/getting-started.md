@@ -73,7 +73,7 @@ prove them, and writes Markdown reports. It reads only your files and writes
 only the report files you name.
 
 1. Install it in your repository as a local tool (needs the .NET 10 SDK or
-   later):
+   later). A local tool runs as `dotnet {{tool}}`, as in every command below:
 
    ```shell
    dotnet new tool-manifest
@@ -86,19 +86,20 @@ only the report files you name.
    `justification` that says why it exists. Every field is in
    [[requirements-file]].
 
-3. Lint it. A clean file prints nothing and exits 0; a problem prints as
-   `path(line,column): error: message` and exits 1 (more in [[lint]]):
+3. Lint it. A clean file prints nothing and exits 0; an error prints a line
+   such as `path(line,column): error: message` and exits 1 (more in
+   [[lint]]):
 
    ```shell
-   {{tool}} --requirements requirements.yaml --lint
+   dotnet {{tool}} --requirements requirements.yaml --lint
    ```
 
 4. Write the requirements report and the reasons each one exists (more in
    [[reports]]):
 
    ```shell
-   {{tool}} --requirements requirements.yaml --report requirements-report.md
-   {{tool}} --requirements requirements.yaml --justifications justifications.md
+   dotnet {{tool}} --requirements requirements.yaml --report requirements-report.md
+   dotnet {{tool}} --requirements requirements.yaml --justifications justifications.md
    ```
 
 5. Prove the requirements. Name the tests in each requirement
@@ -106,17 +107,19 @@ only the report files you name.
    point --tests at the result files ([[test-results]]),
    and add --enforce in CI ([[enforcement]]).
 
-Every run needs --requirements. A pattern that matches no file is not an
-error: the tool prints `No requirements files specified.` and exits 0, so
-check the path when a run does nothing.
+The other topics write commands as `{{tool}} ...`, the global form; with a
+local tool, start them with `dotnet {{tool}}`. A --requirements pattern that
+matches no file is not an error: the tool prints
+`No requirements files specified.` and exits 0, so check the path when a run
+does nothing.
 
 ## Install details
 
-A local tool runs as `dotnet {{tool}}`; the commands above leave out the
-`dotnet` prefix, as for a global install. Skip `dotnet new tool-manifest`
-when .config/dotnet-tools.json already exists, and commit that file. In CI,
-set up .NET 10 first when the runner has an older one (for example
-actions/setup-dotnet with `dotnet-version: 10.x`), then restore and run:
+Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already
+exists, and commit that file. In CI, set up .NET 10 first when the runner
+has an older one (for example actions/setup-dotnet with
+`dotnet-version: 10.x`), then restore the tools and run them with the
+`dotnet` prefix:
 
 ```shell
 dotnet tool restore
@@ -124,5 +127,7 @@ dotnet {{tool}} --version
 ```
 
 For one machine, install it globally with
-`dotnet tool install -g DemaConsulting.ReqStream` and run it as {{tool}}.
+`dotnet tool install -g DemaConsulting.ReqStream` and run it as {{tool}},
+without the `dotnet` prefix. A global {{tool}} and a local one can be
+different versions.
 This help describes {{tool}} {{version}}.

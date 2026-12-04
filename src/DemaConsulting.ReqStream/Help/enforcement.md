@@ -112,13 +112,15 @@ after the tests have written their result files:
 
 The second command writes the reports first and then enforces, so a failed
 gate still leaves the reports to publish and the matrix to read
-([[reports/matrix]]). Missing output folders are created.
+([[reports/matrix]]). Missing output folders are created. With a local
+tool, run `dotnet tool restore` first and start each command with
+`dotnet {{tool}}`.
 
 ## Exit codes
 
 - 0  The run succeeded: lint warnings and a clean enforcement are both 0.
 - 1  Any error: a lint error, a failed enforcement, a bad option, an
-     unreadable result file, or a missing file.
+     unreadable result file, or a missing include file.
 
 A report that cannot be written prints `Error: ...` and exits 1. An
 `Unexpected error` message ends with the runtime's own non-zero crash code
@@ -128,11 +130,14 @@ topic. For --validate see [[command-line/self-validation]].
 
 ## Where the unsatisfied ids go
 
-A failed gate prints
-`Error: Only N of M requirements are satisfied with tests.` and one
-`  - <id>` line per unsatisfied requirement, in file order. They go to the
-error stream, to --log, and not to the console with --silent. The matrix
-file does not list them ([[reports/matrix]]).
+A test-coverage failure prints
+`Error: Only N of M requirements are satisfied with tests.`, then
+`Unsatisfied requirements:` and one `  - <id>` line per unsatisfied
+requirement, in file order. An orphan failure prints
+`Error: N of M requirements orphaned` and its own id lines instead
+([[orphans]]); when both fail, both are printed. These lines go to the error
+stream and to --log; --silent hides them on the console. The matrix file
+does not list the ids ([[reports/matrix]]).
 
 With the sample file (full file:
 [[#requirements]]),

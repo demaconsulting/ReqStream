@@ -106,7 +106,8 @@ files that are not results, and one such file stops the run with
 - --matrix needs a matching file; with none it reports an error
   ([[troubleshooting/test-errors]]).
 - --enforce checks coverage against the matching files and, when root tags
-  are set, also checks orphans without any --tests ([[enforcement]]). It
-  fails only when it has neither files nor root tags.
+  are set, also checks orphans without any --tests ([[enforcement]]). With
+  neither matching files nor root tags it fails, because it has nothing to
+  check.
 
 The trace matrix is described in [[reports/matrix]].

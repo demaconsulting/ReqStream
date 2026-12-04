@@ -76,7 +76,8 @@ a filter is active. The filter applies to all three reports (--report,
 --justifications, --matrix) and to the coverage count of --enforce. A
 section whose requirements are all filtered out is left out of the report. A
 filter that matches nothing is not an error: the reports are empty and
-nothing is enforced.
+coverage has nothing to check. When root tags are set, the orphan check
+still covers every requirement, so --enforce can still fail on an orphan.
 
 ## What the filter does not change
 

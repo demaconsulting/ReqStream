@@ -58,9 +58,10 @@ problem and exits 1 (full file: [[#broken]]):
 ```
 
 Unlike a normal run, lint does not print the version banner, so silence
-means success, and it reports all problems in one pass. Each problem is one
-line, `path(line,column): error: message`, which editors and CI systems can
-parse. The exit code is 1 when any error is reported and 0 otherwise.
+means success, and it reports all problems in one pass. Each file problem is
+one line, such as `path(line,column): error: message`, which editors and CI
+systems can parse; orphans have their own message ([[orphans]]). The exit
+code is 1 when any error is reported and 0 otherwise.
 
 ## What it checks
 

@@ -81,8 +81,9 @@ depth must be a positive integer.
 
 --filter TAGS limits all three reports to the requirements that carry one of
 the tags ([[reports/filter]]).
---silent hides console output, and --log FILE copies it to a file; the exit
-code still reports failures.
+--silent hides console output except argument errors and a report that
+cannot be written ([[command-line]]), and --log FILE copies the output to a
+file; the exit code still reports failures.
 
 ## Format
 

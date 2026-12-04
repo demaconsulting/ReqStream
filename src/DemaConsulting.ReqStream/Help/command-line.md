@@ -23,8 +23,8 @@ examples:
     description: Print the short usage text. The topics are listed by the help command.
     content: '{{tool}} --help'
 ---
-Every ReqStream operation is an option. The only subcommand is
-`{{tool}} help`, which takes topic names. Most runs are one of these:
+Every operation is an option. The only subcommand is `{{tool}} help`,
+which takes topic names. Common runs:
 
 ```shell
 {{tool}} --requirements requirements.yaml --lint --enforce
@@ -51,7 +51,7 @@ Every ReqStream operation is an option. The only subcommand is
 - --log FILE             Also write the output to a file. A missing folder
                          is created.
 - --validate             Run the self-test.
-- --results FILE         With --validate, write the results as TRX or JUnit.
+- --results FILE         With --validate, save results as TRX or JUnit.
 - -v, --version          Print the version.
 - -?, -h, --help         Print the usage text.
 
@@ -70,13 +70,14 @@ counts as missing, so --log --silent is an error. These errors, and a log
 file that cannot be opened, come before --silent and --log take effect, so
 they are always printed and never logged. Later errors, such as lint errors
 or a failed gate, follow --silent and --log; a report that cannot be
-written is printed like an argument error. Every error exits 1.
+written is printed like an argument error. All of these exit 1.
 
 ## Globs
 
 Put every pattern in double quotes so the tool expands it: `**` crosses
 folders, `*` matches within a name. Relative patterns start at the current
-folder. A pattern that matches no file is silent: a run with no requirements
-prints `No requirements files specified.` and exits 0.
+folder. A --requirements pattern that matches no file is not an error: the
+run prints `No requirements files specified.` and exits 0. A --tests pattern
+that matches no file is skipped, but --matrix then fails.
 `Reading N requirements file(s)` and `Processing N test result file(s)`
 count matched files, not included requirements files.

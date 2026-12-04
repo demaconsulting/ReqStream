@@ -16,7 +16,7 @@ examples:
   - name: no-files
     kind: command
     language: shell
-    description: A pattern that matches nothing is not an error. The run prints one line and exits 0.
+    description: A --requirements pattern that matches nothing is not an error. The run prints one line and exits 0.
     content: '{{tool}} --requirements "nothing/*.yaml" --report report.md'
     expect: 'No requirements files specified.'
   - name: unknown-option
@@ -54,9 +54,13 @@ Find the message you see, then apply the fix below it.
 
 ## Other symptoms
 
-A run does nothing visible: --lint is silent when it succeeds, and --silent
-hides all output; read the exit code. Exit code 0 means success and 1 means
-any error. A pattern that matches nothing is not an error either.
+A run does nothing visible: --lint is silent when the files are clean, and
+--silent hides almost all output; read the exit code. Exit code 0 means
+success and 1 means
+any error. A --requirements pattern that matches nothing is not an error
+either. A --tests pattern that matches nothing is skipped, except with
+--matrix, which then fails with
+`No test result files were provided or matched` and exits 1.
 
 A report is empty: a --filter that matches no tag, or requirements without
 tags, give an empty report ([[reports/filter]]).

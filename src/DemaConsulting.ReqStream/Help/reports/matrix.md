@@ -94,11 +94,13 @@ even if its own row looks fine. A parent proven only through children shows
 `0 | 0 | 0 | 0`, the same as an untested requirement. In the sample,
 Shop-System-Checkout is such a parent: its child Shop-Payment-Charge failed.
 
-The unsatisfied ids are not in the matrix file, and not in a run without
---enforce, which prints only the count and exits 0. With --enforce the run
-prints `Error: Only N of M requirements are satisfied with tests.` and one
-`  - <id>` line each, to the error stream and --log (hidden by --silent),
-and exits 1. The matrix is written first, so read it after the failure. Of
+The unsatisfied ids are not in the matrix file. A run without --enforce
+prints neither the ids nor the count, and exits 0; the count is only in the
+Summary of the matrix file. With --enforce, a coverage failure prints
+`Error: Only N of M requirements are satisfied with tests.`, then
+`Unsatisfied requirements:` and one `  - <id>` line each, to the error
+stream and --log (hidden by --silent), and exits 1. The matrix is written
+first, so read it after the failure. Of
 the listed ids, the rows with Failed or Not Executed above 0 are the failing
 requirements; a listed row with all zeros is an ancestor, or a leaf with no
 test. Follow its `children` down to the failing rows.
