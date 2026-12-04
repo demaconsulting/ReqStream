@@ -233,6 +233,130 @@ public sealed class IntegrationTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test verifying that requirements linking tests by method, class and namespace in mixed
+    /// forms (including the <c>::</c> separator and a source filter) are enforced as satisfied by native
+    /// C++ TRX results and managed JUnit results.
+    /// </summary>
+    [Fact]
+    public void ReqStream_TestNameMatching_QualifiedLinks_EnforcementPasses()
+    {
+        // Arrange: create requirements linking the same tests at different specificities
+        File.WriteAllText(_testDirectory.GetFilePath("requirements.yaml"), """
+            sections:
+              - title: Name Matching Requirements
+                requirements:
+                  - id: Integration-Name-CppMethod
+                    title: The system shall accept a bare C++ method name.
+                    justification: A short link must match a native C++ result.
+                    tests:
+                      - MyMethod
+                  - id: Integration-Name-CppClass
+                    title: The system shall accept a C++ class and method.
+                    justification: A class qualified link must match a native C++ result.
+                    tests:
+                      - MyClass::MyMethod
+                  - id: Integration-Name-CppNamespace
+                    title: The system shall accept a fully qualified C++ name from a named source.
+                    justification: The reported C++ name must still match, with a source filter.
+                    tests:
+                      - cpp@MyNs::MyClass::MyMethod
+                  - id: Integration-Name-ManagedNamespace
+                    title: The system shall accept a mixed-separator managed name.
+                    justification: Either separator must match a managed result.
+                    tests:
+                      - Demo::Shop.CartTests.Cart_Total_SumsItems
+            """);
+
+        // Arrange: create a TRX file with a native C++ result and a JUnit file with a managed result
+        var cppResults = new DemaConsulting.TestResults.TestResults { Name = "CppRun" };
+        cppResults.Results.Add(new DemaConsulting.TestResults.TestResult
+        {
+            Name = "MyNs::MyClass::MyMethod",
+            ClassName = "MyNs.MyClass",
+            CodeBase = "CppTests.dll",
+            Outcome = DemaConsulting.TestResults.TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        File.WriteAllText(
+            _testDirectory.GetFilePath("cpp.trx"),
+            DemaConsulting.TestResults.IO.TrxSerializer.Serialize(cppResults));
+
+        var managedResults = new DemaConsulting.TestResults.TestResults { Name = "ManagedRun" };
+        managedResults.Results.Add(new DemaConsulting.TestResults.TestResult
+        {
+            Name = "Cart_Total_SumsItems",
+            ClassName = "Demo.Shop.CartTests",
+            CodeBase = "Tests.dll",
+            Outcome = DemaConsulting.TestResults.TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        File.WriteAllText(
+            _testDirectory.GetFilePath("managed.xml"),
+            DemaConsulting.TestResults.IO.JUnitSerializer.Serialize(managedResults));
+
+        // Act: run enforcement as an external process
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--requirements", "requirements.yaml",
+            "--tests", "cpp.trx",
+            "--tests", "managed.xml",
+            "--enforce");
+
+        // Assert: every requirement is satisfied, so enforcement passes
+        Assert.True(exitCode == 0, output);
+    }
+
+    /// <summary>
+    /// Integration test verifying that enforcement fails when a link names the right method under a
+    /// namespace that does not match the executed test.
+    /// </summary>
+    [Fact]
+    public void ReqStream_TestNameMatching_WrongNamespace_EnforcementFails()
+    {
+        // Arrange: create a requirement that names the method under the wrong namespace
+        File.WriteAllText(_testDirectory.GetFilePath("requirements.yaml"), """
+            sections:
+              - title: Name Matching Requirements
+                requirements:
+                  - id: Integration-Name-WrongNamespace
+                    title: The system shall not match a different namespace.
+                    justification: A qualified link must not match a test in another namespace.
+                    tests:
+                      - Other::MyClass::MyMethod
+            """);
+
+        // Arrange: create a TRX file with a passing native C++ result in a different namespace
+        var cppResults = new DemaConsulting.TestResults.TestResults { Name = "CppRun" };
+        cppResults.Results.Add(new DemaConsulting.TestResults.TestResult
+        {
+            Name = "MyNs::MyClass::MyMethod",
+            ClassName = "MyNs.MyClass",
+            CodeBase = "CppTests.dll",
+            Outcome = DemaConsulting.TestResults.TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        File.WriteAllText(
+            _testDirectory.GetFilePath("cpp.trx"),
+            DemaConsulting.TestResults.IO.TrxSerializer.Serialize(cppResults));
+
+        // Act: run enforcement as an external process
+        var exitCode = Runner.RunInDirectory(
+            out _,
+            _testDirectory.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--requirements", "requirements.yaml",
+            "--tests", "cpp.trx",
+            "--enforce");
+
+        // Assert: enforcement failed with a non-zero exit code
+        Assert.NotEqual(0, exitCode);
+    }
+
+    /// <summary>
     /// Integration test verifying that the --lint flag exits silently with code 0 when a valid
     /// requirements file is provided, confirming the no-output-on-success design.
     /// </summary>

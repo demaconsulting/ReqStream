@@ -30,6 +30,8 @@ ReqStream offers the following capabilities:
 - **Test Mapping** — link requirements to test cases for traceability and verification
 - **Source-Specific Test Matching** — restrict coverage evidence to named result files using `filepart@testname`
   syntax
+- **Flexible Test Names** — link a test by its method name, or with its class and namespace in front, using `.` or
+  `::`
 - **Justifications** — document the rationale behind each requirement
 - **File Includes** — modularize requirements across multiple YAML files for better maintainability
 - **Circular Include Detection** — automatically detects and reports circular include references
@@ -288,7 +290,8 @@ from different sources. This is particularly useful for matrix testing scenarios
 **Pattern**: `[filepart@]testname`
 
 - `filepart` (optional): A substring matching the base filename (without extension) of the test result file
-- `testname`: The exact test name from the test result file
+- `testname`: The test name, optionally qualified with its class and namespace (see
+  [Test Name Matching](#test-name-matching))
 
 **Example - Platform-specific testing:**
 
@@ -327,6 +330,56 @@ files.
 - Case-insensitive matching: `windows@Test` matches `test-results-WINDOWS-latest.trx`
 - Partial matching: `ubuntu@Test` matches `test-results-ubuntu-22.04-latest.trx`
 - Plain test names: Tests without `filepart@` prefix aggregate results from all test result files
+
+## Test Name Matching
+
+A test name in a requirement does not have to be the full name that your test framework records. Name the test at
+whatever specificity you need; the name matches the **end** of each result's qualified name (its class name followed
+by its test name). `.` and `::` mean the same separator and can be mixed, and every form works with a `filepart@`
+prefix.
+
+| Form | C# example | C++ example |
+| :--- | :--- | :--- |
+| `Method` | `Cart_Total_SumsItems` | `MyMethod` |
+| `Class.Method` | `CartTests.Cart_Total_SumsItems` | `MyClass::MyMethod` |
+| `Namespace.Class.Method` | `Shop.Tests.CartTests.Cart_Total_SumsItems` | `MyNs::MyClass::MyMethod` |
+
+`::` may replace any `.` in a form.
+
+Native C++ (CppUnitTest) TRX files record the full `MyNs::MyClass::MyMethod` as the test name, so a short link such
+as `MyMethod` works as well as the full name. Managed frameworks record the method name and put the namespace and
+class in `className`.
+
+```yaml
+requirements:
+  - id: Cart-Total
+    title: The cart shall total the prices of its items.
+    tests:
+      - Cart_Total_SumsItems                                # Method only
+      - CartTests.Cart_Total_SumsItems                      # Class and method
+      - windows@Shop.Tests.CartTests.Cart_Total_SumsItems   # Namespace, class, method, one source
+
+  - id: Cpp-Total
+    title: The native cart shall total the prices of its items.
+    tests:
+      - MyNs::MyClass::MyMethod                             # Native C++, as recorded
+      - MyClass::MyMethod                                   # Shorter, still matches
+```
+
+**Rules:**
+
+- Only whole parts match, and matching is case-sensitive: `CartTests.Method` does not match `MyCartTests.Method`, and
+  `Tests.Method` does not match a result whose class sits between `Tests` and `Method`.
+- A name that matches tests in several classes or files aggregates all of them, and every executed match must pass. A
+  failing `Shared_Method` in one class therefore fails a link to `Shared_Method`; link `OrderTests.Shared_Method` to
+  select one class.
+- Arguments of a parameterized test (`Name(1,"a.b")`, or the pytest form `name[a.b]`) are part of the last name part
+  and are never split at dots. Link them as the result file records them. xUnit TRX files record the bare method name
+  for every row, so the bare name covers all rows; NUnit, MSTest and the .NET JUnit logger record the arguments, so
+  link `Name(1)` to select a row. The bare name of such a theory does not match its rows.
+- This only widens what a name can match. Every name that matched before still matches, but a short name can now also
+  match a more qualified result (for example `MyMethod` now matches `MyNs::MyClass::MyMethod`). If such a link starts
+  to include a failing test of another class, qualify it.
 
 ## Tag Filtering
 
@@ -1291,7 +1344,8 @@ reqstream --requirements "**/*.yaml" --root-tags product --enforce
 
 If all or most requirements are showing as unsatisfied, check:
 
-1. Test names in requirements YAML match test names in test result files exactly (case-sensitive)
+1. Test names in requirements YAML match the tests in the result files: the method name, or its class and namespace
+   in front (case-sensitive, whole parts)
 2. Test result files are in TRX or JUnit format
 3. Tests are actually being executed (check test result file contents)
 4. Tests are passing (failing tests count as unsatisfied)
@@ -1300,7 +1354,8 @@ If all or most requirements are showing as unsatisfied, check:
 
 If specific tests aren't being recognized:
 
-1. Verify exact test name match (including namespaces if present)
+1. Verify the test name: the method name, `Class.Method`, or `Namespace.Class.Method` (`::` also works), spelled with
+   the same case as in the result file; for native C++, copy `Ns::Class::Method` from the result file
 2. Check for typos in requirements YAML
 3. If using source-specific tests (`filepart@testname`), verify the file part matches the test result filename
 4. Run without `--enforce` first and review the trace matrix to see which tests are found
@@ -1400,7 +1455,10 @@ A: ReqStream supports TRX (Visual Studio Test Results) and JUnit XML formats.
 
 **Q: Do test names need to match exactly?**
 
-A: Yes, test names in requirements YAML must match the test names in your test result files exactly (case-sensitive).
+A: Names are case-sensitive and match whole parts, but they do not need to be fully qualified. A requirement may use
+the method name (`Cart_Total_SumsItems`), the class and method (`CartTests.Cart_Total_SumsItems`), or the namespace,
+class and method (`Shop.Tests.CartTests.Cart_Total_SumsItems`), with `.` or `::` as the separator. See
+[Test Name Matching](#test-name-matching).
 
 **Q: Can a test verify multiple requirements?**
 
@@ -1414,7 +1472,7 @@ trace matrix.
 
 **Q: Can I use wildcards in test names?**
 
-A: No, test names must be specified exactly. However, you can use patterns when specifying test result files
+A: No, test names cannot contain wildcards. However, you can use patterns when specifying test result files
 (`--tests "**/*.trx"`).
 
 **Q: How can I link tests to specific test result files?**

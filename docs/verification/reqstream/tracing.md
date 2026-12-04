@@ -41,6 +41,14 @@ which verifies a missing file produces `FileNotFoundException`, and
 `Tracing_FileLoading_MalformedFile_ThrowsInvalidOperationException`, which verifies a malformed
 file produces `InvalidOperationException`.
 
+**Test Name Matching**: Tests verify that a requirement can link a native C++ test (TRX, reported as
+`Ns::Class::Method`) and a managed test (JUnit, a class and a bare method) at every specificity with
+either separator, and that a link naming another namespace, another class, or part of a class name
+leaves the requirement unsatisfied. This scenario is tested by
+`Tracing_TestNameMatching_QualifiedLinks_SatisfyRequirements`, which verifies eight links of mixed
+forms are all satisfied, and `Tracing_TestNameMatching_UnmatchedQualification_LeavesRequirementUnsatisfied`,
+which verifies three near-miss links are all unsatisfied.
+
 **Reporting**: Tests verify that a Markdown trace matrix report is generated. This scenario is
 tested by `Tracing_Reporting_SimpleMatrix_CreatesMarkdownFile`, which verifies a Markdown report
 is generated.

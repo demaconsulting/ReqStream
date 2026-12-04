@@ -6,7 +6,11 @@ package ReqStream_TraceMatrix {
 
         metadata info : SoftwareInfo {
             sourceFiles = ("src/DemaConsulting.ReqStream/Tracing/TraceMatrix.cs");
-            testFiles = ("test/DemaConsulting.ReqStream.Tests/Tracing/TraceMatrixTests.cs");
+            testFiles = ("test/DemaConsulting.ReqStream.Tests/Tracing/TraceMatrixTests.cs",
+                "test/DemaConsulting.ReqStream.Tests/Tracing/TraceMatrixReadTests.cs",
+                "test/DemaConsulting.ReqStream.Tests/Tracing/TraceMatrixExportTests.cs",
+                "test/DemaConsulting.ReqStream.Tests/Tracing/TraceMatrixNameMatchingFixtures.cs",
+                "test/DemaConsulting.ReqStream.Tests/Tracing/TraceMatrixNameMatchingTests.cs");
             designFiles = ("docs/design/reqstream/tracing/trace-matrix.md");
             verificationFiles = ("docs/verification/reqstream/tracing/trace-matrix.md");
             requirementFiles = ("docs/reqstream/reqstream/tracing/trace-matrix.yaml");

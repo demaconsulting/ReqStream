@@ -321,4 +321,127 @@ public sealed class TracingTests : IDisposable
         Assert.Contains("# Requirements", content);
         Assert.Contains("# Testing", content);
     }
+
+    /// <summary>
+    /// Test that the Tracing subsystem satisfies requirements whose test links name a native C++ test
+    /// (TRX) and a managed test (JUnit) at every specificity, with either separator.
+    /// </summary>
+    [Fact]
+    public void Tracing_TestNameMatching_QualifiedLinks_SatisfyRequirements()
+    {
+        // Arrange: create one requirement per link form; the C++ test is reported as Ns::Class::Method
+        // under class Ns.Class, the managed test as a bare method under a dotted class name
+        var links = new[]
+        {
+            "MyMethod",
+            "MyClass::MyMethod",
+            "MyNs::MyClass::MyMethod",
+            "MyNs.MyClass.MyMethod",
+            "Cart_Total_SumsItems",
+            "CartTests.Cart_Total_SumsItems",
+            "Demo.Shop.CartTests.Cart_Total_SumsItems",
+            "Demo::Shop.CartTests::Cart_Total_SumsItems"
+        };
+        var requirementLines = links.Select((link, index) => $"""
+                  - id: Tracing-Name-Req{index}
+                    title: The system shall be verified by {link}.
+                    justification: Name matching test justification.
+                    tests:
+                      - "{link}"
+            """);
+        var reqFile = _testDirectory.GetFilePath("requirements.yaml");
+        File.WriteAllText(reqFile,
+            "sections:\n  - title: Name Matching Requirements\n    requirements:\n" +
+            string.Join("\n", requirementLines));
+        var loadResult = Requirements.Load(reqFile);
+        Assert.NotNull(loadResult.Requirements);
+
+        // Arrange: create a TRX file for the C++ result and a JUnit file for the managed result
+        var cppResults = new TestResults.TestResults { Name = "CppRun" };
+        cppResults.Results.Add(new TestResult
+        {
+            Name = "MyNs::MyClass::MyMethod",
+            ClassName = "MyNs.MyClass",
+            CodeBase = "CppTests.dll",
+            Outcome = TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        var cppFile = _testDirectory.GetFilePath("cpp.trx");
+        File.WriteAllText(cppFile, TrxSerializer.Serialize(cppResults));
+
+        var managedResults = new TestResults.TestResults { Name = "ManagedRun" };
+        managedResults.Results.Add(new TestResult
+        {
+            Name = "Cart_Total_SumsItems",
+            ClassName = "Demo.Shop.CartTests",
+            CodeBase = "Tests.dll",
+            Outcome = TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        var managedFile = _testDirectory.GetFilePath("managed.xml");
+        File.WriteAllText(managedFile, JUnitSerializer.Serialize(managedResults));
+
+        // Act: build the trace matrix over both files
+        var matrix = new TraceMatrix(loadResult.Requirements, cppFile, managedFile);
+        var (satisfied, total) = matrix.CalculateSatisfiedRequirements();
+
+        // Assert: every requirement is satisfied
+        Assert.Equal(links.Length, total);
+        Assert.Equal(links.Length, satisfied);
+        Assert.Empty(matrix.GetUnsatisfiedRequirements());
+    }
+
+    /// <summary>
+    /// Test that the Tracing subsystem leaves a requirement unsatisfied when its link names a namespace
+    /// or class that does not match the executed test, so that a qualified link cannot match by accident.
+    /// </summary>
+    [Fact]
+    public void Tracing_TestNameMatching_UnmatchedQualification_LeavesRequirementUnsatisfied()
+    {
+        // Arrange: create requirements naming the right method under a wrong namespace, a wrong class
+        // and a partial class name
+        var reqFile = _testDirectory.GetFilePath("requirements.yaml");
+        File.WriteAllText(reqFile, """
+            sections:
+              - title: Name Matching Requirements
+                requirements:
+                  - id: Tracing-Name-WrongNamespace
+                    title: The system shall not match another namespace.
+                    justification: Name matching test justification.
+                    tests:
+                      - Other.MyClass.MyMethod
+                  - id: Tracing-Name-WrongClass
+                    title: The system shall not match another class.
+                    justification: Name matching test justification.
+                    tests:
+                      - MyNs::OtherClass::MyMethod
+                  - id: Tracing-Name-PartialClass
+                    title: The system shall not match part of a class name.
+                    justification: Name matching test justification.
+                    tests:
+                      - Class.MyMethod
+            """);
+        var loadResult = Requirements.Load(reqFile);
+        Assert.NotNull(loadResult.Requirements);
+
+        // Arrange: create a TRX file with one passing C++ result
+        var cppResults = new TestResults.TestResults { Name = "CppRun" };
+        cppResults.Results.Add(new TestResult
+        {
+            Name = "MyNs::MyClass::MyMethod",
+            ClassName = "MyNs.MyClass",
+            CodeBase = "CppTests.dll",
+            Outcome = TestOutcome.Passed,
+            Duration = TimeSpan.FromSeconds(1)
+        });
+        var cppFile = _testDirectory.GetFilePath("cpp.trx");
+        File.WriteAllText(cppFile, TrxSerializer.Serialize(cppResults));
+
+        // Act: build the trace matrix
+        var matrix = new TraceMatrix(loadResult.Requirements, cppFile);
+
+        // Assert: no requirement is satisfied
+        Assert.Equal((0, 3), matrix.CalculateSatisfiedRequirements());
+        Assert.Equal(3, matrix.GetUnsatisfiedRequirements().Count);
+    }
 }

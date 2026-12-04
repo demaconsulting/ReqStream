@@ -18,15 +18,18 @@ reports and enforce coverage.
 - `Executed` (`int`) — computed: `Passes + Fails`.
 - `AllPassed` (`bool`) — computed: `Fails == 0 && Executed > 0`.
 
-**`TestExecution`**: Immutable record holding results for one test name from one result file.
+**`TestExecution`**: Immutable record holding results for one qualified test name from one result file.
 
 - `FileBaseName` (`string`) — base name (no extension) of the result file; used for
   source-specific matching.
-- `Name` (`string`) — test name as it appears in the result file.
+- `Name` (`string`) — the test name as recorded in the result (the public contract is unchanged;
+  the qualified name used for matching is held separately, see `_testExecutions` below).
 - `Metrics` (`TestMetrics`) — aggregated pass/fail counts for this test in this file.
 
-**`_testExecutions`**: `Dictionary<string, List<TestExecution>>` — maps test names to lists of
-`TestExecution` entries.
+**`_testExecutions`**: `Dictionary<string, List<QualifiedExecution>>` — maps the last segment of
+each qualified test name to the executions ending with it. `QualifiedExecution` is a private
+record pairing the qualified name's segments (`string[]`, built from the result's class name and
+test name) with its `TestExecution`; the segments are never stored on the public `TestExecution`.
 
 **`_requirements`**: `Requirements` — the validated requirement tree; held for iteration in
 analysis methods.
@@ -55,13 +58,65 @@ by requirements in the `Requirements` tree that have been executed at least once
 
 **GetTestResult(testName)**: Returns aggregated `TestMetrics` for a named test.
 
-- *Parameters*: `string testName` — plain name or `filepart@testname` format.
-- *Returns*: `TestMetrics` — aggregated metrics (returns `TestMetrics(0, 0)` if not found).
+- *Parameters*: `string testName` — a test name at any specificity (see *Test name matching*
+  below), optionally prefixed by `filepart@`.
+- *Returns*: `TestMetrics` — metrics aggregated over every matching execution in every class and
+  file (returns `TestMetrics(0, 0)` if nothing matches).
 - *Preconditions*: None.
 - *Postconditions*: None (read-only).
 
-When `testName` contains `'@'` (not at position 0 or end), the part before `'@'` is matched
-case-insensitively against each `TestExecution.FileBaseName` for source-specific filtering.
+When `testName` contains `'@'` (not at position 0 or end), the part before the **first** `'@'` is
+matched case-insensitively against each `TestExecution.FileBaseName` for source-specific
+filtering, and the rest is the test name. The split is at the first `'@'` even when a later one sits
+inside an argument list: `Method("a@b")` is read as source `Method("a` and name `b")`. A leading
+`'@'` is not a separator, so `@Method("a@b")` is read as a plain name that matches nothing. No form
+selects all sources for a name containing `'@'`; such a link needs a `source@` prefix whose text is
+contained in every result file name. The source filter is applied
+after, and independently of, the name match.
+
+**Test name matching** (used by `GetTestResult`): A requirement may name a test at any
+specificity: `Method`, `Class.Method`, `Class::Method`,
+`Namespace.Class.Method`, `Namespace::Class::Method`, or any depth with mixed separators. The
+rules are:
+
+1. **Segments.** A class or test name is split into segments on `.` and `::`, which are one
+   separator. Only the part before the first `(` or `[` is split; the rest (a parameter list such
+   as `Name(1,"a.b")`, or a label such as pytest `name[a.b]`) is appended unchanged to the final
+   segment, so dots inside arguments never create segments. Empty segments are kept, so a name
+   splits identically as a link and as a result name.
+2. **Qualified name.** The qualified name of a result is its `ClassName` segments followed by its
+   `Name` segments, where the leading `Name` segments that repeat the trailing `ClassName` segments
+   are counted once. `Name` keeps at least one segment of its own, so a `Name` equal to the class
+   path overlaps nothing. This covers native C++ (class `MyNs.MyClass`, name
+   `MyNs::MyClass::MyMethod`), JUnit producers that write a fully qualified name, and producers that
+   write only part of the class path (class `Ns.Class`, name `Class.Method`, giving `Ns.Class.Method`,
+   so the fully qualified link matches; a link that repeats the segments, `Ns.Class.Class.Method`,
+   does not). An empty class name (TRX without `className`, JUnit `DefaultSuite`) gives just the
+   name. Class names with other characters (for example GoogleTest `Inst/CartTest`) are one segment.
+3. **Suffix rule.** A link matches a result when its segments equal the *last* segments of the
+   qualified name: contiguous, whole segments, compared with an ordinal (case-sensitive) comparison. `Class.Method`
+   does not match `MyClass.Method`, and `Namespace.Method` does not match a test whose class sits
+   between them.
+4. **Aggregation.** Passing and failing executions are counted per qualified name and file
+   (non-executed outcomes are skipped, as before). A link that matches several qualified names, in
+   several classes or files, aggregates all of them; every executed match must pass for the link
+   to pass. No ambiguity warning is raised.
+5. **Parameterized results.** The result's own `Name` is the only source of arguments. xUnit TRX
+   files report the bare method name for every theory row, so the bare name aggregates all rows.
+   NUnit and MSTest TRX files and the .NET JUnit logger put the arguments into the name, so only a
+   link that spells the arguments (for example `Cart_Param_Works(1)`) matches, and the bare name
+   does not; prefix matching of arguments is not supported. A class and namespace may be added in
+   front in all cases.
+6. **Recorded names.** Because the qualified name always ends with the segments of the result's
+   `Name`, a link identical to the `Name` matches that result. A link can additionally match
+   more-qualified results (a bare `MyMethod` also matches `MyNs::MyClass::MyMethod`), so it
+   aggregates every execution it matches, and a failing execution among them fails the link.
+7. **Lookup.** At load, executions are indexed by the last segment of the qualified name; a lookup
+   splits the link, reads the candidates for its last segment and keeps those whose segments end
+   with the link's segments.
+
+`GetAllTestResults`, `Export` and the satisfaction logic keep using the link text as written in the
+requirement.
 
 **CalculateSatisfiedRequirements(filterTags)**: Iterates every requirement and returns a
 `(satisfied, total)` tuple.

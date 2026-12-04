@@ -109,6 +109,23 @@ sections:
             children:
               - ReqStream-Tracing-Coverage
 
+          - id: ReqStream-System-TestNameMatching
+            title: >-
+              The system shall let a requirement link a test by its method name or by any trailing
+              qualification of its class and namespace, for TRX and JUnit results.
+            justification: |
+              Test frameworks report the same test with different amounts of qualification: native C++
+              reports Ns::Class::Method, managed frameworks a class and a bare method, other languages
+              dotted module paths. Letting a requirement name a test at the specificity its authors
+              want, with either separator, makes tests traceable without editing requirements to suit the
+              producer.
+            tags: [system]
+            tests:
+              - ReqStream_TestNameMatching_QualifiedLinks_EnforcementPasses
+              - ReqStream_TestNameMatching_WrongNamespace_EnforcementFails
+            children:
+              - ReqStream-Tracing-TestNameMatching
+
           - id: ReqStream-System-EnforceMode
             title: >-
               The system shall exit with a non-zero code when enforcement mode is active and any

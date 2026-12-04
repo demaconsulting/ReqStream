@@ -39,6 +39,31 @@ sections:
               - ReqStream-Test-PartialFilenames
               - ReqStream-Test-MultipleRequirements
 
+          - id: ReqStream-Tracing-TestNameMatching
+            title: >-
+              The Tracing subsystem shall match a test link against the qualified name of each test
+              result.
+            justification: |
+              A link that names the method, the class and method, or the namespace, class and method,
+              with either separator, must find the same result whatever the test framework reports, and
+              must not find a result in another class or namespace, so that traceability evidence is
+              neither lost nor attributed to the wrong test.
+            tags: [testing]
+            tests:
+              - Tracing_TestNameMatching_QualifiedLinks_SatisfyRequirements
+              - Tracing_TestNameMatching_UnmatchedQualification_LeavesRequirementUnsatisfied
+            children:
+              - ReqStream-Test-QualifiedNames
+              - ReqStream-Test-EquivalentSeparators
+              - ReqStream-Test-OverlappingClassPath
+              - ReqStream-Test-RecordedNameMatching
+              - ReqStream-Test-LinkTextResultKeys
+              - ReqStream-Test-QualifiedSourceFilter
+              - ReqStream-Test-WholeSegmentMatching
+              - ReqStream-Test-QualifiedNameAggregation
+              - ReqStream-Test-AggregatedFailure
+              - ReqStream-Test-ParameterizedNames
+
           - id: ReqStream-Tracing-Coverage
             title: The Tracing subsystem shall determine whether each requirement is covered by passing tests.
             justification: |
