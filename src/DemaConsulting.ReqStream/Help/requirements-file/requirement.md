@@ -46,19 +46,19 @@ A requirement has two required fields, one recommended field, and three
 optional ones (full file with every field:
 [[#full]]):
 
-- id             Required. Unique across every loaded file and used as
-                 written in all reports.
-- title          Required. One sentence, usually "The X shall Y." Neither
-                 id nor title may be blank.
-- justification  Recommended. Why the requirement exists. Give every
-                 requirement one: it feeds the --justifications report that
-                 reviewers read ([[reports/justifications]]). Lint does not
-                 require it. Write several lines as a YAML literal block.
-- tags           Free-form words for --filter ([[reports/filter]]) and for
-                 root tags ([[orphans]]).
-- children       Ids of the lower-level requirements that decompose this
-                 one. They must exist and must not loop.
-- tests          Names of the tests that prove it ([[test-linking]]).
+- id: Required. Unique across every loaded file and used as
+  written in all reports.
+- title: Required. One sentence, usually "The X shall Y." Neither
+  id nor title may be blank.
+- justification: Recommended. Why the requirement exists. Give every
+  requirement one: it feeds the --justifications report that
+  reviewers read ([[reports/justifications]]). Lint does not
+  require it. Write several lines as a YAML literal block.
+- tags: Free-form words for --filter ([[reports/filter]]) and for
+  root tags ([[orphans]]).
+- children: Ids of the lower-level requirements that decompose this
+  one. They must exist and must not loop.
+- tests: Names of the tests that prove it ([[test-linking]]).
 
 ## Rules that trip people up
 

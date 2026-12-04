@@ -60,12 +60,12 @@ Three reports can be written in one run, each to a file you name:
 {{tool}} --requirements requirements.yaml --report requirements-report.md
 ```
 
-- --report FILE          A heading per section and a table of requirement
-                         ids and titles.
-- --justifications FILE  The reason for each requirement
-                         ([[reports/justifications]]).
-- --matrix FILE          Which tests cover each requirement. Needs --tests
-                         ([[reports/matrix]]).
+- --report FILE: A heading per section and a table of requirement
+  ids and titles.
+- --justifications FILE: The reason for each requirement
+  ([[reports/justifications]]).
+- --matrix FILE: Which tests cover each requirement. Needs --tests
+  ([[reports/matrix]]).
 
 Files are overwritten, and a missing folder is created. Reports are written
 before --enforce checks coverage, so a failing enforcement run still leaves

@@ -63,39 +63,32 @@ id:
 
 The columns count a row's own tests only ([[reports/matrix]]).
 
-- Tests Linked is 0
-  The requirement names no test of its own. A leaf with no children needs
+- Tests Linked is 0: The requirement names no test of its own. A leaf with no children needs
   `tests:` ([[test-linking]]). A parent with zeros can still be unsatisfied
   through a descendant: follow its `children`.
-- Not Executed above 0
-  No result matches the name. Names are case-sensitive and match whole
+- Not Executed above 0: No result matches the name. Names are case-sensitive and match whole
   parts. The sample lists `Cart_total_SumsItems` (full file:
   [[#requirements]]),
   so the command above does not match the recorded `Cart_Total_SumsItems`.
   Link the method name, Class.Method, or Namespace.Class.Method (`::` works
   too); for native C++, copy `Ns::Class::Method` from the result file. A
   skipped test also counts here.
-- Failed above 0
-  A test of this row failed. Fix the test, not the requirement.
-- A `windows@` style entry is not executed
-  No result file name contains the filter
+- Failed above 0: A test of this row failed. Fix the test, not the requirement.
+- A `windows@` style entry is not executed: No result file name contains the filter
   ([[test-linking/source-filters]]). Name the result files after the job.
 
 ## Other failures
 
 These print no coverage list:
 
-- `Error: N of M requirements orphaned`
-  With --enforce, a requirement that no root reaches is an error, listed
+- `Error: N of M requirements orphaned`: With --enforce, a requirement that no root reaches is an error, listed
   below the message ([[orphans]]).
-- `No test result files were provided or matched.`
-  --matrix found no file for --tests. Run the tests first, and check the
-  glob, its quotes, and the current folder.
-- `Failed to parse test result file: path`
-  The file is not valid TRX or JUnit XML, often because it is empty or
+- `No test result files were provided or matched.`: --matrix found no file for --tests. Run the tests first, and check
+  the glob, its quotes, and the current folder.
+- `Failed to parse test result file: path`: The file is not valid TRX or JUnit XML, often because it is empty or
   truncated. Rerun the tests.
-- `Cannot enforce requirements without test results or root tags`
-  Make --tests match a result file, or set root tags ([[enforcement]]).
+- `Cannot enforce requirements without test results or root tags`: Make --tests match a result file, or set root tags
+  ([[enforcement]]).
 
 ## Several files and parents
 

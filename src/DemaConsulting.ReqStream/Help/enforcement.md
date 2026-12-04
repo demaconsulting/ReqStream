@@ -118,9 +118,9 @@ tool, run `dotnet tool restore` first and start each command with
 
 ## Exit codes
 
-- 0  The run succeeded: lint warnings and a clean enforcement are both 0.
-- 1  Any error: a lint error, a failed enforcement, a bad option, an
-     unreadable result file, or a missing include file.
+- 0: The run succeeded. Lint warnings and a clean enforcement both exit 0.
+- 1: Any error, such as a lint error, a failed enforcement, a bad option, an unreadable result file, or a missing
+  include file.
 
 A report that cannot be written prints `Error: ...` and exits 1. An
 `Unexpected error` message ends with the runtime's own non-zero crash code
