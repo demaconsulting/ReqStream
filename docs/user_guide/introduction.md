@@ -330,6 +330,7 @@ files.
 - Case-insensitive matching: `windows@Test` matches `test-results-WINDOWS-latest.trx`
 - Partial matching: `ubuntu@Test` matches `test-results-ubuntu-22.04-latest.trx`
 - Plain test names: Tests without `filepart@` prefix aggregate results from all test result files
+- Mixed names: plain and source-specific test names can be used together in the same requirement
 
 ## Test Name Matching
 
@@ -408,6 +409,8 @@ sections:
           - compliance
 ```
 
+Tags are optional, a tag can be any string, and a requirement can have several tags. Tag matching is case-sensitive.
+
 **Filtering by tags:**
 
 Use the `--filter` option with comma-separated tags to export only requirements that match at least one of the
@@ -430,7 +433,9 @@ reqstream --requirements "docs/**/*.yaml" \
 - Requirements match if they have **any** of the filter tags (OR logic)
 - Requirements without tags are excluded when filtering is active
 - When no filter is specified, all requirements are exported (default behavior)
+- An empty filter (`--filter ""`) is treated as no filter, so all requirements are included
 - Filtering applies to all exports: requirements reports, justifications, and trace matrices
+- Filtering also applies to `--enforce`: only the requirements with matching tags are checked for test coverage
 - Summary counts (satisfied/total requirements) reflect only the filtered requirements
 
 **Example use cases:**
@@ -1159,6 +1164,45 @@ Exit code: **1** (failure)
 
 The error message clearly indicates how many requirements are satisfied, making it easy to track progress toward
 full coverage.
+
+## Orphan Detection
+
+ReqStream can detect requirements that are structurally disconnected from any real product or quality need:
+"orphaned" requirements that trace to nothing a root requirement decomposes into. This catches scope creep, such as
+low-level requirements, designs, or tests added without a genuine connection to product functionality.
+
+Use `--root-tags <tags>` to declare which requirement tags mark a "root" (for example a top-level product or quality
+requirement). Any requirement that is not reachable, directly or transitively through `children` links, from a
+requirement carrying one of these tags is reported as orphaned:
+
+```bash
+reqstream --requirements "**/*.yaml" --root-tags product,quality
+```
+
+```text
+Warning: 2 of 47 requirements orphaned (not reachable from any requirement tagged: product, quality).
+  - Example-Unit-UnusedHelper
+  - Example-Unit-UnreferencedValidator
+```
+
+A `root-tags:` key can also be declared in a requirements YAML file (at the document root, beside `includes:`). It
+combines (unions) with any `--root-tags` given on the command line:
+
+```yaml
+root-tags: [product, quality]
+includes:
+  - requirements/product.yaml
+```
+
+**Behavior:**
+
+- Supplying `--root-tags` or a `root-tags:` key is enough to enable the check; no separate option is needed
+- `--lint` also performs orphan detection when root tags are configured, so one `--lint` run reports both structural
+  lint issues and orphaned requirements
+- Without `--enforce`, orphans are printed as a warning and do not affect the exit code
+- With `--enforce` (with `--lint` or with full requirements processing), orphans are a build-breaking error, whether
+  or not `--tests` was supplied
+- If no root tags are configured (from either source), orphan checking is skipped entirely
 
 ## CI/CD Integration
 
