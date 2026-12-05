@@ -72,11 +72,16 @@ invocation and exits silently when no issues are found. This scenario is tested 
 **Help Topics**: Verifies that the tool answers `help` from its built-in cards when run as a separate
 process: the bare verb lists the topics without a banner, a card path prints the card with its
 examples, one example prints alone, `--search` finds the cards that match, and `--json` writes a
-versioned JSON document. An unknown topic exits with code 2. This scenario is tested by
+versioned JSON document. The help option of the verb (`--help` or `-h`) prints the usage, search
+words given as separate arguments form one query, and search matches the body text of a card,
+ranking the expected card first. An unknown topic exits with code 2. This scenario is tested by
 `ReqStream_System_HelpTopics_HelpCommand_ListsTopics`,
 `ReqStream_System_HelpTopics_HelpCard_PrintsCardWithExamples`,
-`ReqStream_System_HelpTopics_HelpSearch_FindsCards`, and
-`ReqStream_System_HelpTopics_HelpJson_WritesJsonDocument`.
+`ReqStream_System_HelpTopics_HelpSearch_FindsCards`,
+`ReqStream_System_HelpTopics_HelpJson_WritesJsonDocument`,
+`ReqStream_System_HelpTopics_HelpHelpOption_PrintsUsage`,
+`ReqStream_System_HelpTopics_HelpSearchMultiWord_RanksMatchingCardFirst`, and
+`ReqStream_System_HelpTopics_HelpSearchBody_RanksTroubleshootingCardFirst`.
 
 **Help Examples**: Verifies that every command example of every help card works and gives the result the card
 states. The help library's example runner saves the card's source examples to a fresh scratch folder; the
@@ -202,7 +207,10 @@ Each entry gives the requirement and the test methods that verify it.
 - `ReqStream-System-HelpDisplay`: `ReqStream_System_CliInterface_HelpFlag_PrintsHelp`
 - `ReqStream-System-HelpTopics`: `ReqStream_System_HelpTopics_HelpCommand_ListsTopics`,
   `ReqStream_System_HelpTopics_HelpCard_PrintsCardWithExamples`,
-  `ReqStream_System_HelpTopics_HelpSearch_FindsCards`, `ReqStream_System_HelpTopics_HelpJson_WritesJsonDocument`
+  `ReqStream_System_HelpTopics_HelpSearch_FindsCards`, `ReqStream_System_HelpTopics_HelpJson_WritesJsonDocument`,
+  `ReqStream_System_HelpTopics_HelpHelpOption_PrintsUsage`,
+  `ReqStream_System_HelpTopics_HelpSearchMultiWord_RanksMatchingCardFirst`,
+  `ReqStream_System_HelpTopics_HelpSearchBody_RanksTroubleshootingCardFirst`
 - `ReqStream-System-HelpExamples`: `ReqStream_System_HelpExamples_AllCommandExamples_RunAgainstScratchSet`
 - `ReqStream-System-FullPipeline`: `ReqStream_FullPipeline_WithCoveredRequirements_GeneratesAllReportsAndEnforces`
 - `ReqStream-System-SourceFilter`: `ReqStream_SourceFilter_NamedSourceInRequirement_MatchesTestsBySourceFile`
