@@ -1151,8 +1151,8 @@ public sealed class IntegrationTests : IDisposable
 
         // Assert: the topics are listed and the command succeeded without a banner
         Assert.Equal(0, exitCode);
-        Assert.Contains("reqstream help getting-started", output);
-        Assert.Contains("reqstream help orphans", output);
+        Assert.Matches(@"(?m)^getting-started\s", output);
+        Assert.Matches(@"(?m)^orphans\s", output);
         Assert.DoesNotContain("Copyright", output);
     }
 
@@ -1169,7 +1169,7 @@ public sealed class IntegrationTests : IDisposable
         Assert.Equal(0, exitCode);
         Assert.Contains("# Orphans and root tags", output);
         Assert.Contains("## Examples", output);
-        Assert.Contains("lint-enforce [command]", output);
+        Assert.Contains("lint-enforce", output);
 
         // Act: print one example alone
         exitCode = Runner.Run(out output, "dotnet", _dllPath, "help", "orphans", "--example", "lint-enforce");

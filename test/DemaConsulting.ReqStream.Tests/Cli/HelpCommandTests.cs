@@ -74,12 +74,12 @@ public sealed class HelpCommandTests
         // Act: run the help verb
         Run(["help"], out var answered, out var exitCode, out var output, out _, out _);
 
-        // Assert: the command answered, succeeded, and listed every root topic with its command
+        // Assert: the command answered, succeeded, and listed every root topic at the start of a line
         Assert.True(answered);
         Assert.Equal(0, exitCode);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"reqstream help {topic}", output);
+            Assert.Matches($@"(?m)^{topic}\s", output);
         }
     }
 
