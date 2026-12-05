@@ -54,6 +54,9 @@ sections:
               - ReqStream_System_HelpTopics_HelpCommand_ListsTopics
               - ReqStream_System_HelpTopics_HelpCard_PrintsCardWithExamples
               - ReqStream_System_HelpTopics_HelpSearch_FindsCards
+              - ReqStream_System_HelpTopics_HelpHelpOption_PrintsUsage
+              - ReqStream_System_HelpTopics_HelpSearchMultiWord_RanksMatchingCardFirst
+              - ReqStream_System_HelpTopics_HelpSearchBody_RanksTroubleshootingCardFirst
               - ReqStream_System_HelpTopics_HelpJson_WritesJsonDocument
             children:
               - ReqStream-Cli-HelpTopics

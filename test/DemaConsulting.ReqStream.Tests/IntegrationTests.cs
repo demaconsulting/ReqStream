@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using System.Globalization;
+using System.Text.Json;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Testing;
 using DemaConsulting.ReqStream.Cli;
@@ -1151,8 +1152,8 @@ public sealed class IntegrationTests : IDisposable
 
         // Assert: the topics are listed and the command succeeded without a banner
         Assert.Equal(0, exitCode);
-        Assert.Contains("reqstream help getting-started", output);
-        Assert.Contains("reqstream help orphans", output);
+        Assert.Matches(@"(?m)^getting-started\s", output);
+        Assert.Matches(@"(?m)^orphans\s", output);
         Assert.DoesNotContain("Copyright", output);
     }
 
@@ -1169,7 +1170,7 @@ public sealed class IntegrationTests : IDisposable
         Assert.Equal(0, exitCode);
         Assert.Contains("# Orphans and root tags", output);
         Assert.Contains("## Examples", output);
-        Assert.Contains("lint-enforce [command]", output);
+        Assert.Contains("lint-enforce", output);
 
         // Act: print one example alone
         exitCode = Runner.Run(out output, "dotnet", _dllPath, "help", "orphans", "--example", "lint-enforce");
@@ -1191,6 +1192,67 @@ public sealed class IntegrationTests : IDisposable
         // Assert: the source-filter card is among the results
         Assert.Equal(0, exitCode);
         Assert.Contains("reqstream help test-linking source-filters", output);
+    }
+
+    /// <summary>
+    /// Integration test verifying that the help option of the help verb, in its long and short
+    /// forms, prints the help usage and exits with code 0 instead of rejecting the option.
+    /// </summary>
+    [Fact]
+    public void ReqStream_System_HelpTopics_HelpHelpOption_PrintsUsage()
+    {
+        foreach (var option in new[] { "--help", "-h" })
+        {
+            // Act: ask the help verb for its own help
+            var exitCode = Runner.Run(out var output, "dotnet", _dllPath, "help", option);
+
+            // Assert: the configured usage lines are printed and the command succeeded
+            Assert.Equal(0, exitCode);
+            Assert.Contains("reqstream help [topic]", output);
+            Assert.Contains("reqstream help --search <words>", output);
+        }
+    }
+
+    /// <summary>
+    /// Integration test verifying that help search joins several unquoted words into one query and
+    /// ranks the card about those words first.
+    /// </summary>
+    [Fact]
+    public void ReqStream_System_HelpTopics_HelpSearchMultiWord_RanksMatchingCardFirst()
+    {
+        // Act: search with the words as separate arguments, as typed without quotes
+        var exitCode = Runner.Run(
+            out var output, "dotnet", _dllPath, "help", "--search", "orphaned", "requirements", "--json");
+
+        // Assert: one query of both words, with the orphans card ranked first
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(output.Trim());
+        var root = document.RootElement;
+        Assert.Equal("orphaned requirements", root.GetProperty("query").GetString());
+        var first = root.GetProperty("results")[0];
+        Assert.Equal("orphans", first.GetProperty("id").GetString());
+        Assert.False(first.GetProperty("weak").GetBoolean());
+    }
+
+    /// <summary>
+    /// Integration test verifying that help search matches the body text of a card, so that an
+    /// error message an agent saw finds the troubleshooting card that explains it.
+    /// </summary>
+    [Fact]
+    public void ReqStream_System_HelpTopics_HelpSearchBody_RanksTroubleshootingCardFirst()
+    {
+        // Act: search for the words of a requirements error message
+        var exitCode = Runner.Run(
+            out var output, "dotnet", _dllPath, "help", "--search", "child requirement not found", "--json");
+
+        // Assert: the requirements-errors card is ranked first through its body text
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(output.Trim());
+        var first = document.RootElement.GetProperty("results")[0];
+        Assert.Equal("troubleshooting/requirements-errors", first.GetProperty("id").GetString());
+        Assert.Contains(
+            "body",
+            first.GetProperty("matchedOn").EnumerateArray().Select(match => match.GetString()));
     }
 
     /// <summary>
