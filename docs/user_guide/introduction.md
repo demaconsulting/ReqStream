@@ -409,7 +409,8 @@ sections:
           - compliance
 ```
 
-Tags are optional, a tag can be any string, and a requirement can have several tags. Tag matching is case-sensitive.
+Tags are optional. A tag can be any non-blank string, and a requirement can have several tags. Tag matching is
+case-sensitive.
 
 **Filtering by tags:**
 

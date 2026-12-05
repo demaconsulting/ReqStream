@@ -35,15 +35,15 @@ ReqStream provides:
 - 🚦 **Enforcement Mode**: `--enforce` fails the build when any requirement lacks passing tests
 - 🧩 **Orphan Detection**: `--root-tags` finds requirements not reachable from a root requirement
 - 🔍 **Linting**: `--lint` reports every structural issue and broken reference in one pass
-- 🏷️ **Tag Filtering**: `--filter` scopes reports and enforcement to tagged requirements
+- 🏷️ **Tag Filtering**: `--filter` scopes reports and test-coverage enforcement to tagged requirements
 - 💡 **Built-in Help**: `reqstream help` teaches the tool with worked examples, search, and JSON
-- ✅ **Self-Validation**: `--validate` shows the installed tool works and saves TRX or JUnit results
-- 🖥️ **Multi-Platform Support**: Runs on Windows, Linux, and macOS with .NET 10 and 11
+- ✅ **Self-Validation**: `--validate` proves the installed tool works; `--results` saves TRX or JUnit
+- 🖥️ **Multi-Platform Support**: Runs on Windows, Linux, and macOS
 - 🛡️ **Continuous Compliance**: CI generates evidence using [Continuous Compliance][link-continuous-compliance]
 
 ## Installation
 
-Install the tool globally using the .NET CLI (requires the [.NET SDK][dotnet-sdk] 10.0 or 11.0):
+Install the tool globally using the .NET CLI. Requires the [.NET SDK][dotnet-sdk] 10 or later:
 
 ```bash
 dotnet tool install -g DemaConsulting.ReqStream
