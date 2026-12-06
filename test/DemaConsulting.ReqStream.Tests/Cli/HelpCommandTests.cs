@@ -111,12 +111,12 @@ public sealed class HelpCommandTests
         // Arrange: nothing to arrange - the search words are the input
 
         // Act: search for a word that names a topic
-        Run(["help", "--search", "orphan"], out var answered, out var exitCode, out var output, out _, out _);
+        Run(["help", "--search", "orphan", "--json"], out var answered, out var exitCode, out var output, out _, out _);
 
-        // Assert: the orphans card is found
+        // Assert: the orphans card is found with the command that shows it
         Assert.True(answered);
         Assert.Equal(0, exitCode);
-        Assert.Contains("reqstream help orphans", output);
+        Assert.Contains("\"command\":\"reqstream help orphans\"", output);
     }
 
     /// <summary>
