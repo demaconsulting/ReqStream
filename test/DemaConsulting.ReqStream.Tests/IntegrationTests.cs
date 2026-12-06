@@ -1187,11 +1187,11 @@ public sealed class IntegrationTests : IDisposable
     public void ReqStream_System_HelpTopics_HelpSearch_FindsCards()
     {
         // Act: search for the source-filter syntax
-        var exitCode = Runner.Run(out var output, "dotnet", _dllPath, "help", "--search", "windows");
+        var exitCode = Runner.Run(out var output, "dotnet", _dllPath, "help", "--search", "windows", "--json");
 
-        // Assert: the source-filter card is among the results
+        // Assert: the source-filter card is among the results with the command that shows it
         Assert.Equal(0, exitCode);
-        Assert.Contains("reqstream help test-linking source-filters", output);
+        Assert.Contains("\"command\":\"reqstream help test-linking source-filters\"", output);
     }
 
     /// <summary>
