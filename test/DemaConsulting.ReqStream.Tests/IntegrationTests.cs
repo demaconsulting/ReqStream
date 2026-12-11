@@ -1152,8 +1152,12 @@ public sealed class IntegrationTests : IDisposable
 
         // Assert: the topics are listed and the command succeeded without a banner
         Assert.Equal(0, exitCode);
-        Assert.Matches(@"(?m)^getting-started\s", output);
-        Assert.Matches(@"(?m)^orphans\s", output);
+        Assert.Equal(
+            [
+                "getting-started", "requirements-file", "includes", "test-linking", "test-results", "reports",
+                "lint", "orphans", "enforcement", "command-line", "troubleshooting"
+            ],
+            Cli.HelpCommandTests.ParseTopicRows(output).Select(row => row.Topic));
         Assert.DoesNotContain("Copyright", output);
     }
 

@@ -74,13 +74,51 @@ public sealed class HelpCommandTests
         // Act: run the help verb
         Run(["help"], out var answered, out var exitCode, out var output, out _, out _);
 
-        // Assert: the command answered, succeeded, and listed every root topic at the start of a line
+        // Assert: the command answered, succeeded, and the rows of the topic table are exactly the root
+        // topics in order, each with a summary (a topic mentioned only in the preamble does not count)
         Assert.True(answered);
         Assert.Equal(0, exitCode);
-        foreach (var topic in HelpCommand.RootCardIds)
+        var rows = ParseTopicRows(output);
+        Assert.Equal(HelpCommand.RootCardIds, rows.Select(row => row.Topic));
+        Assert.All(rows, row => Assert.False(string.IsNullOrWhiteSpace(row.Summary), $"Topic '{row.Topic}' has no summary."));
+    }
+
+    /// <summary>
+    /// Parses the rows of the topic table that follows the "Help topics" heading of the help index.
+    /// A row is an unindented topic id followed by at least two spaces and its summary; indented lines
+    /// continue the summary of the previous row, and the table ends at the first blank line.
+    /// </summary>
+    /// <param name="output">The text written by the bare help verb.</param>
+    /// <returns>The topic id and the whitespace-normalized summary of each row, in listed order.</returns>
+    internal static IReadOnlyList<(string Topic, string Summary)> ParseTopicRows(string output)
+    {
+        var rows = new List<(string Topic, string Summary)>();
+        var inTable = false;
+        foreach (var line in output.Split('\n').Select(l => l.TrimEnd('\r')))
         {
-            Assert.Matches($@"(?m)^{topic}\s", output);
+            if (!inTable)
+            {
+                inTable = line.StartsWith("Help topics", StringComparison.Ordinal);
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                break;
+            }
+
+            if (char.IsWhiteSpace(line[0]) && rows.Count > 0)
+            {
+                rows[^1] = (rows[^1].Topic, $"{rows[^1].Summary} {line.Trim()}");
+                continue;
+            }
+
+            var match = System.Text.RegularExpressions.Regex.Match(line, @"^(\S+)\s{2,}(\S.*)$");
+            Assert.True(match.Success, $"Unexpected line in the help topic table: '{line}'");
+            rows.Add((match.Groups[1].Value, match.Groups[2].Value.Trim()));
         }
+
+        return rows;
     }
 
     /// <summary>
