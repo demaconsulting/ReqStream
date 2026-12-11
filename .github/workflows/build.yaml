@@ -320,7 +320,8 @@ jobs:
         with:
           category: "/language:csharp"
           output: artifacts
-          upload: false
+          # Dependabot runs have a read-only token, so skip the upload for them
+          upload: ${{ github.actor == 'dependabot[bot]' && 'never' || 'always' }}
 
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
