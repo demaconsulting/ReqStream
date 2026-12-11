@@ -497,7 +497,7 @@ public sealed class ContextTests : IDisposable
     {
         // Arrange: redirect Console.Error to a StringWriter so the output can be inspected
         var originalError = Console.Error;
-        var errorWriter = new StringWriter();
+        using var errorWriter = new StringWriter();
         Console.SetError(errorWriter);
         try
         {
