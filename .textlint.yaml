@@ -52,6 +52,7 @@ words:
   - Dema
   - DEMA
   - demaconsulting
+  - cyclonedx
   - distinguishability
   - lintmark
   - ncipollo
@@ -62,6 +63,8 @@ words:
   - SARIF
   - sarif
   - Sarif
+  - sbommark
+  - sboms
   - Sensmetry
   - shopt
   - slnx

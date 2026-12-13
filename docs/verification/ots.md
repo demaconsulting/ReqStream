@@ -41,6 +41,7 @@ The following table lists all OTS items and their primary evidence type.
 | Pandoc | Tool | CI pipeline step evidence combined with FileAssert document validation |
 | ReviewMark | Tool | Self-validation report |
 | SarifMark | Tool | CI pipeline step evidence |
+| SbomMark | Tool | Self-validation report, CI verify and check gate, and FileAssert check of the package SBOMs |
 | SonarMark | Tool | CI pipeline step evidence |
 | SonarScanner | Tool | FileAssert check of the submitted analysis task |
 | SysML2Tools | Tool | Self-validation report and CI pipeline step evidence |

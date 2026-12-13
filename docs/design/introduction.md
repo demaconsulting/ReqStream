@@ -33,12 +33,13 @@ The following topics are out of scope:
   DemaConsulting.TestResults, DemaConsulting.HelpCards)
 - Build pipeline configuration and the integration design of the OTS tools that build, test, and
   document ReqStream (for example Pandoc, WeasyPrint, BuildMark, VersionMark, ReviewMark,
-  SarifMark, SonarMark, SonarScanner, xUnit, FileAssert, YamlLint, TextLint, LintMark, and
+  SarifMark, SbomMark, SonarMark, SonarScanner, xUnit, FileAssert, YamlLint, TextLint, LintMark, and
   CanvasNet). These tools never ship: they are parts of the `Toolchain` in
   `docs/sysml2/model/tools.sysml` rather than of the system, are summarized in the *OTS Tools*
   section with the `ToolchainView` diagram, and each has its own requirements and verification
   companion artifacts under `docs/reqstream/ots/tools/` and `docs/verification/ots/tools/` and its
-  own ReviewMark OTS review-set. SysML2Tools also has a design document in `docs/design/ots/tools/`.
+  own ReviewMark OTS review-set. SysML2Tools and SbomMark also have design documents in
+  `docs/design/ots/tools/`.
 - Deployment and packaging
 - Test projects, test classes, and test infrastructure
 

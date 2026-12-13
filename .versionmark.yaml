@@ -19,6 +19,11 @@ tools:
     command: dotnet tool list
     regex: '(?i)dotnet-sonarscanner\s+(?<version>\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
 
+  # SbomMark (DemaConsulting.SbomMark.Tool from dotnet tool list)
+  sbommark:
+    command: dotnet tool list
+    regex: '(?i)demaconsulting\.sbommark\.tool\s+(?<version>\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
+
   # Pandoc (DemaConsulting.PandocTool from dotnet tool list)
   pandoc:
     command: dotnet tool list
