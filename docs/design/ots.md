@@ -22,9 +22,10 @@ utility class within the system, ensuring minimal coupling and straightforward r
 
 OTS tools are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`. They are not accessed
 through source code APIs; their integration is through the CI configuration and the project
-scripts, so they have no integration design documents. SysML2Tools is the exception: it validates
-and renders the SysML2 architecture model that this document describes, so its integration pattern
-is in *SysML2Tools OTS Design* under `ots/tools/`.
+scripts, so they have no integration design documents. SysML2Tools and SbomMark are the exceptions:
+SysML2Tools validates and renders the SysML2 architecture model that this document describes, and
+SbomMark embeds the SBOMs in the package that ships, so their integration patterns are in
+*SysML2Tools OTS Design* and *SbomMark OTS Design* under `ots/tools/`.
 
 ![OTS Tools](ToolchainView.svg)
 
@@ -35,6 +36,7 @@ is in *SysML2Tools OTS Design* under `ots/tools/`.
 - Pandoc — Markdown-to-HTML conversion tool
 - ReviewMark — file review enforcement tool
 - SarifMark — SARIF report conversion tool
+- SbomMark (*sbommark.md*) — package SBOM generation and checking tool
 - SonarMark — SonarCloud quality report tool
 - SonarScanner — SonarCloud static analysis submission tool
 - SysML2Tools (*sysml2tools.md*) — architecture model validation and diagram rendering tool

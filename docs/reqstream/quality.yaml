@@ -47,6 +47,23 @@ sections:
         children:
           - ReqStream-OTS-VersionMark
 
+      - id: ReqStream-Quality-SupplyChainTransparency
+        title: >-
+          Every released package shall embed accurate, verifiable CycloneDX and
+          SPDX software bills of materials that meet the NTIA minimum elements.
+        justification: |
+          Consumers of the ReqStream package need to inventory the components it
+          ships and match them against vulnerability data. A software bill of
+          materials is only useful if it is embedded in the package itself, lists
+          every shipped file and dependency accurately, and is checked on every
+          build against an accepted minimum standard, so that a stale or incomplete
+          inventory fails the build instead of reaching consumers.
+          This requirement is satisfied by its children: it is a non-requirement grouping
+          node, and verification evidence is carried by the atomic child requirement's tests.
+        tags: [quality]
+        children:
+          - ReqStream-OTS-SbomMark
+
       - id: ReqStream-Quality-StaticAnalysis
         title: >-
           Code shall be automatically scanned for defects, vulnerabilities, and

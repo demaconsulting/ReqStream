@@ -45,6 +45,7 @@ The following OTS items are also verified:
 - **Pandoc** — Markdown to HTML converter
 - **ReviewMark** — file review tracking tool
 - **SarifMark** — SARIF report processor
+- **SbomMark** — package SBOM generation and checking tool
 - **SonarMark** — SonarCloud quality reporter
 - **VersionMark** — version tracking tool
 - **WeasyPrint** — HTML to PDF converter

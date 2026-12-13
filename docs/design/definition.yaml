@@ -42,6 +42,7 @@ input-files:
   - docs/design/ots/microsoft-extensions-file-system-globbing.md
   - docs/design/ots/dema-consulting-test-results.md
   - docs/design/ots/dema-consulting-help-cards.md
+  - docs/design/ots/tools/sbommark.md
   - docs/design/ots/tools/sysml2tools.md
 template: template.html
 
