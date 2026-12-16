@@ -23,7 +23,8 @@ evidence; they exercise ReqStream functionality rather than Pandoc independently
 ### Test Scenarios
 
 **Build Notes HTML**: Verifies that Pandoc converts the build-notes Markdown collection to a
-valid HTML document. This scenario is tested by `Pandoc_BuildNotesHtml`.
+valid HTML document that includes the SBOM section ("Dependency Report" and a shipped component). This scenario is
+tested by `Pandoc_BuildNotesHtml`.
 
 **Code Quality HTML**: Verifies that Pandoc converts the code quality Markdown collection to a
 valid HTML document. This scenario is tested by `Pandoc_CodeQualityHtml`.
