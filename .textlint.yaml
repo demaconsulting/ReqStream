@@ -48,6 +48,7 @@ words:
   - APFS
   - callees
   - consoleloggerparameters
+  - Cropp
   - dema
   - Dema
   - DEMA
@@ -58,6 +59,7 @@ words:
   - ncipollo
   - nestings
   - netstandard
+  - nullglob
   - RAII
   - retag
   - SARIF

@@ -23,7 +23,8 @@ evidence; they exercise ReqStream functionality rather than WeasyPrint independe
 ### Test Scenarios
 
 **Build Notes PDF**: Verifies that WeasyPrint converts the build-notes HTML document to a valid
-PDF. This scenario is tested by `WeasyPrint_BuildNotesPdf`.
+PDF that includes the SBOM section ("Dependency Report" and a shipped component). This scenario is tested by
+`WeasyPrint_BuildNotesPdf`.
 
 **Code Quality PDF**: Verifies that WeasyPrint converts the code quality HTML document to a valid
 PDF. This scenario is tested by `WeasyPrint_CodeQualityPdf`.
