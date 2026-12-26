@@ -55,11 +55,15 @@ words:
   - demaconsulting
   - cyclonedx
   - distinguishability
+  - fileshare
   - lintmark
   - ncipollo
   - nestings
+  - newpage
   - netstandard
   - nullglob
+  - pdfa
+  - printmark
   - RAII
   - retag
   - SARIF
@@ -80,6 +84,7 @@ words:
   - unloadable
   - unparseable
   - venv
+  - Visio
   - yamldotnet
   - yamlfix
 
