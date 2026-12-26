@@ -22,18 +22,18 @@ utility class within the system, ensuring minimal coupling and straightforward r
 
 OTS tools are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`. They are not accessed
 through source code APIs; their integration is through the CI configuration and the project
-scripts, so they have no integration design documents. SysML2Tools and SbomMark are the exceptions:
-SysML2Tools validates and renders the SysML2 architecture model that this document describes, and
-SbomMark embeds the SBOMs in the package that ships, so their integration patterns are in
-*SysML2Tools OTS Design* and *SbomMark OTS Design* under `ots/tools/`.
+scripts, so they have no integration design documents. SysML2Tools, SbomMark, and PrintMark are the exceptions:
+SysML2Tools validates and renders the SysML2 architecture model that this document describes, SbomMark embeds the
+SBOMs in the package that ships, and PrintMark compiles this document, so their integration patterns are in
+*SysML2Tools OTS Design*, *SbomMark OTS Design*, and *PrintMark OTS Design* under `ots/tools/`.
 
 ![OTS Tools](ToolchainView.svg)
 
 - BuildMark — build-notes documentation tool
-- CanvasNet — diagram rendering tool used by the Pandoc filter
+- CanvasNet — diagram rendering tool that draws the README banner
 - FileAssert — document assertion tool
 - LintMark — Markdown lint and auto-fix tool
-- Pandoc — Markdown-to-HTML conversion tool
+- PrintMark (*printmark.md*) — Markdown-to-PDF document compilation tool
 - ReviewMark — file review enforcement tool
 - SarifMark — SARIF report conversion tool
 - SbomMark (*sbommark.md*) — package SBOM generation and checking tool
@@ -42,7 +42,6 @@ SbomMark embeds the SBOMs in the package that ships, so their integration patter
 - SysML2Tools (*sysml2tools.md*) — architecture model validation and diagram rendering tool
 - TextLint — spell-checking tool
 - VersionMark — tool-version documentation tool
-- WeasyPrint — HTML-to-PDF conversion tool
 - xUnit — unit-testing framework
 - YamlLint — YAML lint and auto-fix tool
 
