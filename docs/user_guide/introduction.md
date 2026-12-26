@@ -1604,7 +1604,7 @@ individual reports, but other formatting is not customizable.
 **Q: Can I export to formats other than markdown?**
 
 A: Currently, only markdown export is supported. Markdown is widely supported and can be converted to other formats
-using tools like Pandoc.
+using tools like Pandoc or PrintMark.
 
 **Q: How are sections displayed in the requirements report?**
 

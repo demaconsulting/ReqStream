@@ -3,9 +3,9 @@
 ### Required Functionality
 
 FileAssert (`ReqStream-OTS-FileAssert`) shall validate generated documents against
-acceptance criteria. It validates HTML and PDF documents produced during the build, asserting
+acceptance criteria. It validates PDF documents produced during the build, asserting
 that each document exists, has a non-trivial size, is structurally valid, and contains
-expected content. It also provides verification evidence for Pandoc and WeasyPrint.
+expected content. It also provides verification evidence for PrintMark.
 
 ### Verification Approach
 
@@ -16,7 +16,7 @@ FileAssert is verified by CI pipeline step evidence using two complementary evid
    itself is operational on the target platform.
 
 2. **Document validation acceptance test**: FileAssert is invoked by the CI pipeline to
-   validate the generated design HTML document (`Pandoc_DesignHtml`). A passing result
+   validate the generated design PDF document (`PrintMark_DesignPdf`). A passing result
    confirms that FileAssert's document-validation logic — file existence, structural
    validity, and content assertion — operates correctly end-to-end.
 
@@ -28,9 +28,9 @@ self-validation. This scenario is tested by `FileAssert_VersionDisplay`.
 **Help Display**: Validates that FileAssert responds correctly to `--help` as part of
 self-validation. This scenario is tested by `FileAssert_HelpDisplay`.
 
-**Document Validation Acceptance**: Validates that FileAssert successfully validates a real HTML
+**Document Validation Acceptance**: Validates that FileAssert successfully validates a real PDF
 document, confirming file existence, structural validity, and content assertions operate correctly
-end-to-end. This scenario is tested by `Pandoc_DesignHtml`.
+end-to-end. This scenario is tested by `PrintMark_DesignPdf`.
 
 ### Requirements Coverage
 
@@ -38,4 +38,4 @@ end-to-end. This scenario is tested by `Pandoc_DesignHtml`.
 | --- | --- | --- |
 | ReqStream-OTS-FileAssert | Version Display | `FileAssert_VersionDisplay` |
 | ReqStream-OTS-FileAssert | Help Display | `FileAssert_HelpDisplay` |
-| ReqStream-OTS-FileAssert | Document Validation Acceptance | `Pandoc_DesignHtml` |
+| ReqStream-OTS-FileAssert | Document Validation Acceptance | `PrintMark_DesignPdf` |

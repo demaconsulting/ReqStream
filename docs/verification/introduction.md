@@ -42,20 +42,19 @@ The following OTS items are also verified:
 - **DemaConsulting.HelpCards** — built-in help cards and help command
 - **FileAssert** — document assertion tool
 - **xUnit** — unit testing framework
-- **Pandoc** — Markdown to HTML converter
+- **PrintMark** — Markdown to PDF document compiler
 - **ReviewMark** — file review tracking tool
 - **SarifMark** — SARIF report processor
 - **SbomMark** — package SBOM generation and checking tool
 - **SonarMark** — SonarCloud quality reporter
 - **VersionMark** — version tracking tool
-- **WeasyPrint** — HTML to PDF converter
 - **YamlDotNet** — YAML parsing library
 - **Microsoft.Extensions.FileSystemGlobbing** — glob pattern matching library
 - **SysML2Tools** — architecture model validation and diagram rendering tool
 - **YamlLint** — YAML lint and auto-fix tool
 - **TextLint** — spell-checking tool
 - **LintMark** — Markdown lint and auto-fix tool
-- **CanvasNet** — diagram rendering tool used by the Pandoc filter
+- **CanvasNet** — diagram rendering tool that draws the README banner
 - **SonarScanner** — SonarCloud static analysis submission tool
 
 The following topics are out of scope:

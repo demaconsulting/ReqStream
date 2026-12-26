@@ -1,0 +1,44 @@
+---
+# ReqStream Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - reqstream.md
+      - reqstream/program.md
+      - reqstream/cli.md
+      - reqstream/cli/context.md
+      - reqstream/cli/help-command.md
+      - reqstream/utilities.md
+      - reqstream/utilities/glob-matcher.md
+      - reqstream/utilities/path-helpers.md
+      - reqstream/utilities/temporary-directory.md
+      - reqstream/modeling.md
+      - reqstream/modeling/lint-issue.md
+      - reqstream/modeling/load-result.md
+      - reqstream/modeling/requirement.md
+      - reqstream/modeling/requirements.md
+      - reqstream/modeling/requirements-loader.md
+      - reqstream/modeling/section.md
+      - reqstream/tracing.md
+      - reqstream/tracing/trace-matrix.md
+      - reqstream/self-test.md
+      - reqstream/self-test/validation.md
+      - ots.md
+      - ots/yamldotnet.md
+      - ots/microsoft-extensions-file-system-globbing.md
+      - ots/dema-consulting-test-results.md
+      - ots/dema-consulting-help-cards.md
+      - ots/tools/printmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sysml2tools.md

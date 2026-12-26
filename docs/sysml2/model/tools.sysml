@@ -10,7 +10,7 @@ package OtsTools {
         part canvasNet : CanvasNet;
         part fileAssert : FileAssert;
         part lintMark : LintMark;
-        part pandoc : Pandoc;
+        part printMark : PrintMark;
         part reviewMark : ReviewMark;
         part sarifMark : SarifMark;
         part sbomMark : SbomMark;
@@ -19,7 +19,6 @@ package OtsTools {
         part sysml2Tools : SysML2Tools;
         part textLint : TextLint;
         part versionMark : VersionMark;
-        part weasyPrint : WeasyPrint;
         part xunit : xUnit;
         part yamlLint : YamlLint;
     }
@@ -34,7 +33,7 @@ package OtsTools {
     }
 
     part def CanvasNet {
-        doc /* OTS tool: DemaConsulting.CanvasNet.Tool, diagram rendering tool used by the Pandoc filter. */
+        doc /* OTS tool: DemaConsulting.CanvasNet.Tool, diagram and image tool that draws the README hero banner. */
 
         metadata info : SoftwareInfo {
             verificationFiles = ("docs/verification/ots/tools/canvasnet.md");
@@ -60,12 +59,13 @@ package OtsTools {
         }
     }
 
-    part def Pandoc {
-        doc /* OTS tool: DemaConsulting.PandocTool, Markdown-to-HTML conversion tool. */
+    part def PrintMark {
+        doc /* OTS tool: DemaConsulting.PrintMark.Tool, Markdown-to-PDF document compilation tool. */
 
         metadata info : SoftwareInfo {
-            verificationFiles = ("docs/verification/ots/tools/pandoc.md");
-            requirementFiles = ("docs/reqstream/ots/tools/pandoc.yaml");
+            designFiles = ("docs/design/ots/tools/printmark.md");
+            verificationFiles = ("docs/verification/ots/tools/printmark.md");
+            requirementFiles = ("docs/reqstream/ots/tools/printmark.yaml");
         }
     }
 
@@ -140,15 +140,6 @@ package OtsTools {
         metadata info : SoftwareInfo {
             verificationFiles = ("docs/verification/ots/tools/versionmark.md");
             requirementFiles = ("docs/reqstream/ots/tools/versionmark.yaml");
-        }
-    }
-
-    part def WeasyPrint {
-        doc /* OTS tool: DemaConsulting.WeasyPrintTool, HTML-to-PDF conversion tool. */
-
-        metadata info : SoftwareInfo {
-            verificationFiles = ("docs/verification/ots/tools/weasyprint.md");
-            requirementFiles = ("docs/reqstream/ots/tools/weasyprint.yaml");
         }
     }
 

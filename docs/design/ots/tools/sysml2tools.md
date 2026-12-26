@@ -48,10 +48,10 @@ It is used in three places in the pipeline:
   `artifacts/sysml2tools-self-validation.trx`, satisfying the OTS self-validation requirement.
 - **Render** (`build.yaml` `build-docs` job, "Render Software Structure diagrams with SysML2Tools"
   step): `dotnet sysml2tools render` renders each declared view to an SVG file in
-  `docs/design/generated/`, immediately before Pandoc compiles the Design document. The rendered
-  SVGs sit alongside the compiled `design.html`, so the design Markdown sources embed bare
-  filenames (for example `![Software Structure](SoftwareStructureView.svg)`) that Pandoc and the
-  browser resolve relative to that directory.
+  `docs/design/generated/`, immediately before PrintMark compiles the Design document. PrintMark draws the rendered
+  SVGs itself: the `design` project lists `generated` as a resource path, so the design Markdown sources embed bare
+  filenames (for example `![Software Structure](SoftwareStructureView.svg)`) that PrintMark resolves relative to that
+  directory, and a view that failed to render would be a missing picture, which `--strict` turns into an error.
 
 SysML2Tools reads only the local SysML2 model files and writes only local SVG output files; it
 requires no external service or network access, and it has no transitive NuGet dependencies that

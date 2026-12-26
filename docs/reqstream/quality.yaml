@@ -107,20 +107,19 @@ sections:
           distributable formats and validated before release.
         justification: |
           Design, verification, review, and user-guide documentation authored in
-          Markdown must be converted into distributable formats (HTML for review,
-          PDF for archival and distribution) as part of the release pipeline, and
-          each generated document must be validated to confirm it exists, is
-          well-formed, and contains the expected content, so that a broken
-          conversion step cannot silently ship incomplete or corrupt compliance
-          documentation.
+          Markdown must be converted into a distributable format (PDF for archival
+          and distribution) as part of the release pipeline, and each generated
+          document must be validated to confirm it exists, is well-formed, and
+          contains the expected content, so that a broken conversion step cannot
+          silently ship incomplete or corrupt compliance documentation. The README
+          banner drawn from its SVG source must stay current with that source.
           This requirement is satisfied by its children: it is a non-requirement grouping
           node, and verification evidence is carried by each atomic child requirement's tests.
         tags: [quality]
         children:
-          - ReqStream-OTS-Pandoc
-          - ReqStream-OTS-WeasyPrint
+          - ReqStream-OTS-PrintMark
           - ReqStream-OTS-FileAssert
-          - ReqStream-OTS-CanvasNet-PandocFilter
+          - ReqStream-OTS-CanvasNet-Render
 
       - id: ReqStream-Quality-TestInfrastructure
         title: >-

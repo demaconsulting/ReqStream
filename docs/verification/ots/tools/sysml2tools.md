@@ -24,10 +24,11 @@ evidence:
   the actual ReqStream model and fails the build on any syntax or reference error. The build-docs job runs
   `dotnet sysml2tools render` to produce one SVG file per declared view under `docs/design/generated/`, and FileAssert
   asserts that every declared view's SVG exists and is a well-formed SVG document (`SysML2Tools_DesignDiagramsSvg`).
-  Pandoc then compiles `docs/design/*.md`, which embed those SVG files by filename; if a declared view failed to render,
-  the missing image reference would cause a broken image in the compiled Design HTML and PDF. WeasyPrint renders the
-  result to PDF and FileAssert asserts its content (`WeasyPrint_DesignPdf`). A CI build failure at either step is
-  evidence that SysML2Tools did not produce the required model validation or diagrams against the real model.
+  PrintMark then compiles `docs/design/*.md`, which embed those SVG files by filename; if a declared view failed to
+  render, the missing picture is an error under `--strict`, and FileAssert additionally asserts that the compiled
+  Design PDF contains no placeholder for a diagram that could not be read (`PrintMark_DesignPdf`). A CI build failure at
+  either step is evidence that SysML2Tools did not produce the required model validation or diagrams against the real
+  model.
 
 ### Test Scenarios
 

@@ -35,10 +35,10 @@ The following table lists all OTS items and their primary evidence type.
 | DemaConsulting.TestResults | Runtime | Integration test evidence |
 | DemaConsulting.HelpCards | Runtime | Integration test evidence |
 | BuildMark | Tool | Self-validation report and CI integration evidence |
-| CanvasNet | Tool | Self-validation report |
+| CanvasNet | Tool | Self-validation report and CI banner check |
 | FileAssert | Tool | Self-validation and CI acceptance test |
 | LintMark | Tool | Self-validation report and CI lint gate |
-| Pandoc | Tool | CI pipeline step evidence combined with FileAssert document validation |
+| PrintMark | Tool | CI pipeline step evidence combined with FileAssert document validation |
 | ReviewMark | Tool | Self-validation report |
 | SarifMark | Tool | CI pipeline step evidence |
 | SbomMark | Tool | Self-validation report, CI verify and check gate, and FileAssert check of the package SBOMs |
@@ -47,7 +47,6 @@ The following table lists all OTS items and their primary evidence type.
 | SysML2Tools | Tool | Self-validation report and CI pipeline step evidence |
 | TextLint | Tool | Self-validation report and CI lint gate |
 | VersionMark | Tool | Self-validation report and CI integration evidence |
-| WeasyPrint | Tool | CI pipeline step evidence combined with FileAssert document validation |
 | xUnit | Tool | Integration test evidence |
 | YamlLint | Tool | Self-validation report and CI lint gate |
 
