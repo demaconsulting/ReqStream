@@ -1061,4 +1061,333 @@ sections:
         Assert.Contains("error", errors);
         Assert.Contains("Circular include", errors);
     }
+
+    /// <summary>
+    /// Test that a malformed document reports its position counting lines and columns from one.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithMalformedYaml_ReportsOneBasedPosition()
+    {
+        // Arrange: a flow sequence that is never closed, so the stream ends on line 2, column 1
+        var reqFile = _testDirectory.GetFilePath("unclosed.yaml");
+        File.WriteAllText(reqFile, "sections: [\n");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the issue carries the one-based position and the reason of the parser
+        Assert.Equal(1, exitCode);
+        Assert.StartsWith($"{reqFile}(2,1): error: Malformed YAML: ", errors, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Test that a key repeated in one mapping is reported at the position of the repeated key.
+    /// </summary>
+    [Theory]
+    [InlineData("sections: []\nsections: []\n", 2, 1, "sections")]
+    [InlineData("sections: []\n\"sections\": []\n", 2, 1, "sections")]
+    [InlineData("sections:\n  - title: Top\n    requirements:\n      - id: A-1\n        id: A-2\n        title: First\n", 5, 9, "id")]
+    [InlineData("sections: []\n---\nincludes: []\nincludes: []\n", 4, 1, "includes")]
+    public void RequirementsLoader_Load_WithDuplicateKey_ReportsErrorAtRepeatedKey(
+        string yaml, int line, int column, string key)
+    {
+        // Arrange: a file that repeats a key in one mapping
+        var reqFile = _testDirectory.GetFilePath("duplicate-key.yaml");
+        File.WriteAllText(reqFile, yaml);
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the repeated key is a malformed document at its position
+        Assert.Equal(1, exitCode);
+        Assert.Equal($"{reqFile}({line},{column}): error: Malformed YAML: Duplicate key {key}", errors);
+    }
+
+    /// <summary>
+    /// Test that a key written as an alias still counts as a repeated key; the position is that of the anchor.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithAliasAsRepeatedKey_ReportsDuplicateKey()
+    {
+        // Arrange: the anchored scalar 'sections' (line 1, column 4) used twice as a key through its alias
+        var reqFile = _testDirectory.GetFilePath("alias-key.yaml");
+        File.WriteAllText(reqFile, "x: &k sections\n*k : []\n*k : []\n");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the second use of the alias is a repeated key, reported at the position of the anchored node
+        Assert.Equal(1, exitCode);
+        Assert.Equal($"{reqFile}(1,4): error: Malformed YAML: Duplicate key sections", errors);
+    }
+
+    /// <summary>
+    /// Test that a repeated key that is a sequence is reported with its content.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithRepeatedSequenceKey_ReportsDuplicateKey()
+    {
+        // Arrange: the same sequence used twice as a complex key
+        var reqFile = _testDirectory.GetFilePath("sequence-key.yaml");
+        File.WriteAllText(reqFile, "? [a]\n: 1\n? [a]\n: 2\n");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the second key is a repeated key at its position
+        Assert.Equal(1, exitCode);
+        Assert.Equal($"{reqFile}(3,3): error: Malformed YAML: Duplicate key [ a ]", errors);
+    }
+
+    /// <summary>
+    /// Test that a key with an explicit tag is not the same key as the untagged spelling.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithTaggedAndPlainKey_IsNotARepeatedKey()
+    {
+        // Arrange: 'sections' written plainly and with a tag
+        var reqFile = _testDirectory.GetFilePath("tagged-key.yaml");
+        File.WriteAllText(reqFile, "sections: []\n!!str sections: []\n");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: no issue is reported
+        Assert.Equal(0, exitCode);
+        Assert.Equal(string.Empty, errors);
+    }
+
+    /// <summary>
+    /// Test that an alias stands for its anchored node, so a requirement used twice through an alias is a
+    /// duplicate requirement at the position of the anchored node.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithAliasedRequirement_ReportsDuplicateIdAtAnchor()
+    {
+        // Arrange: an anchored requirement mapping that is used again through its alias
+        var reqFile = _testDirectory.GetFilePath("alias-requirement.yaml");
+        File.WriteAllText(reqFile, @"sections:
+  - title: Top
+    requirements:
+      - &r
+        id: A-1
+        title: First
+      - *r
+");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the second use is a duplicate of the first, which sits at the anchored id
+        Assert.Equal(1, exitCode);
+        Assert.Equal(
+            $"{reqFile}(5,13): error: Duplicate requirement ID 'A-1' (first seen at {reqFile}(5,13))",
+            errors);
+    }
+
+    /// <summary>
+    /// Test that an anchored scalar can be reused through an alias.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithAliasedScalar_LoadsWithoutIssues()
+    {
+        // Arrange: a title written once and reused through an alias
+        var reqFile = _testDirectory.GetFilePath("alias-scalar.yaml");
+        File.WriteAllText(reqFile, @"sections:
+  - title: &t Top
+    requirements:
+      - id: A-1
+        title: *t
+");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: no issue is reported
+        Assert.Equal(0, exitCode);
+        Assert.Equal(string.Empty, errors);
+    }
+
+    /// <summary>
+    /// Test that a merge key is an ordinary key, so the loader reports it as an unknown field.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithMergeKey_ReportsUnknownField()
+    {
+        // Arrange: a requirement whose fields come from a merge key
+        var reqFile = _testDirectory.GetFilePath("merge-key.yaml");
+        File.WriteAllText(reqFile, @"sections:
+  - title: Top
+    requirements:
+      - <<: {id: A-1, title: First}
+");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the merge key is an unknown field at its position
+        Assert.Equal(1, exitCode);
+        Assert.Contains($"{reqFile}(4,9): error: Unknown field '<<' in requirement", errors);
+    }
+
+    /// <summary>
+    /// Test that an alias without an anchor before it is a malformed document.
+    /// </summary>
+    [Theory]
+    [InlineData("sections: *nope\n", "nope")]
+    [InlineData("a: &x 1\n---\nb: *x\n", "x")]
+    public void RequirementsLoader_Load_WithAliasWithoutAnchor_ReportsMalformedYaml(string yaml, string anchor)
+    {
+        // Arrange: an alias whose anchor is not defined earlier in its document
+        var reqFile = _testDirectory.GetFilePath("unknown-alias.yaml");
+        File.WriteAllText(reqFile, yaml);
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the document is malformed and the issue names the anchor
+        Assert.Equal(1, exitCode);
+        Assert.Equal($"{reqFile}(1,1): error: Malformed YAML: The anchor '{anchor}' does not exists", errors);
+    }
+
+    /// <summary>
+    /// Test that a document nested to the limit loads and a deeper one is a malformed document with a position.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithNestingBeyondLimit_ReportsMalformedYamlWithPosition()
+    {
+        // Arrange: one document nested to the limit of 64 levels (the mapping and 63 sequences) and one level deeper
+        var atLimit = _testDirectory.GetFilePath("at-limit.yaml");
+        var tooDeep = _testDirectory.GetFilePath("too-deep.yaml");
+        File.WriteAllText(atLimit, "includes: " + new string('[', 63) + new string(']', 63) + "\n");
+        File.WriteAllText(tooDeep, "includes: " + new string('[', 64) + new string(']', 64) + "\n");
+
+        // Act: load both files
+        var (_, limitErrors) = RunLint(atLimit);
+        var (exitCode, deepErrors) = RunLint(tooDeep);
+
+        // Assert: the first is read (its entries are not scalars), and the second is malformed at the level that
+        // exceeds the limit
+        Assert.DoesNotContain("Malformed YAML", limitErrors);
+        Assert.Equal(1, exitCode);
+        Assert.Equal(
+            $"{tooDeep}(1,74): error: Malformed YAML: The maximum nesting depth of 64 has been exceeded.",
+            deepErrors);
+    }
+
+    /// <summary>
+    /// Test that aliases that expand to more than 100,000 nodes are a malformed document with a position, while a
+    /// modest expansion loads.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithAliasExpansionBeyondLimit_ReportsMalformedYaml()
+    {
+        // Arrange: nine levels of ten aliases each (far above 100,000 nodes) and a small expansion
+        var bomb = _testDirectory.GetFilePath("alias-bomb.yaml");
+        var small = _testDirectory.GetFilePath("alias-small.yaml");
+        var lines = new List<string> { "a: &a [x, x, x, x, x, x, x, x, x, x]" };
+        for (var level = 1; level < 9; level++)
+        {
+            var previous = (char)('a' + level - 1);
+            var name = (char)('a' + level);
+            lines.Add($"{name}: &{name} [{string.Join(", ", Enumerable.Repeat($"*{previous}", 10))}]");
+        }
+
+        File.WriteAllLines(bomb, lines);
+        File.WriteAllText(small, "a: &a [x, x, x]\nb: &b [*a, *a, *a]\nc: [*b, *b]\n");
+
+        // Act: load both files
+        var (bombExit, bombErrors) = RunLint(bomb);
+        var (_, smallErrors) = RunLint(small);
+
+        // Assert: the large expansion is malformed at an alias, the small one is read
+        Assert.Equal(1, bombExit);
+        Assert.Contains("Malformed YAML: Aliases expand to more than 100000 nodes", bombErrors);
+        Assert.DoesNotContain("Malformed YAML", smallErrors);
+    }
+
+    /// <summary>
+    /// Test that only the first document of a stream is loaded, while a defect in a later document is reported.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithSeveralDocuments_LoadsFirstAndChecksLater()
+    {
+        // Arrange: a later document with an unknown field, and one with a syntax error
+        var laterUnknown = _testDirectory.GetFilePath("later-unknown.yaml");
+        var laterMalformed = _testDirectory.GetFilePath("later-malformed.yaml");
+        File.WriteAllText(laterUnknown, "sections: []\n---\nunknown: 1\n");
+        File.WriteAllText(laterMalformed, "sections: []\n---\nsections: [\n");
+
+        // Act: load both files
+        var (unknownExit, unknownErrors) = RunLint(laterUnknown);
+        var (malformedExit, malformedErrors) = RunLint(laterMalformed);
+
+        // Assert: the later unknown field is not loaded, the later syntax error is reported at its position
+        Assert.Equal(0, unknownExit);
+        Assert.Equal(string.Empty, unknownErrors);
+        Assert.Equal(1, malformedExit);
+        Assert.StartsWith($"{laterMalformed}(4,1): error: Malformed YAML: ", malformedErrors, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Test that a control character outside the YAML character set is a malformed document with a position.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithControlCharacter_ReportsMalformedYaml()
+    {
+        // Arrange: a scalar that holds U+0001
+        var reqFile = _testDirectory.GetFilePath("control.yaml");
+        File.WriteAllText(reqFile, "sections: []\ntitle: a\u0001b\n");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the character is refused at its position
+        Assert.Equal(1, exitCode);
+        Assert.Equal(
+            $"{reqFile}(2,9): error: Malformed YAML: The input contains a character outside the YAML character set.",
+            errors);
+    }
+
+    /// <summary>
+    /// Test that a document that holds only a document-start marker is empty and loads without issues.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithOnlyDocumentMarker_ReportsNoIssues()
+    {
+        // Arrange: a file with a document-start marker and no content
+        var reqFile = _testDirectory.GetFilePath("marker.yaml");
+        File.WriteAllText(reqFile, "---\n");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: no issue is reported
+        Assert.Equal(0, exitCode);
+        Assert.Equal(string.Empty, errors);
+    }
+
+    /// <summary>
+    /// Test that scalars keep their raw text whatever their spelling, so a null spelling in a list is a value.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithNullSpellingInList_KeepsRawText()
+    {
+        // Arrange: a child reference written as a null spelling
+        var reqFile = _testDirectory.GetFilePath("null-spelling.yaml");
+        File.WriteAllText(reqFile, @"sections:
+  - title: Top
+    requirements:
+      - id: A-1
+        title: First
+        children: [~]
+");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the raw text is the child reference
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Requirement 'A-1' references unknown child '~'", errors);
+    }
 }

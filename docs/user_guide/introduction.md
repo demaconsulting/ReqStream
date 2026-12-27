@@ -190,6 +190,22 @@ sections:
         title: My first requirement
 ```
 
+## YAML Version and Limits
+
+ReqStream reads requirements files as YAML 1.2 with the [SharpYaml](https://github.com/xoofx/SharpYaml) library. Every
+scalar is read as text, so `yes`, `010`, and `~` keep their spelling. These rules apply to every requirements file,
+including included files:
+
+- A key that is repeated in one mapping is reported as `Malformed YAML: Duplicate key ...` at the repeated key.
+- Anchors and aliases are supported. An alias must come after its anchor in the same document, and as a mapping key it
+  is written with a space before the colon (`*name : value`).
+- A merge key (`<<`) is not expanded: it is an ordinary key, so it is reported as an unknown field.
+- Only the first document of a file is loaded; a syntax error in a later document is still reported.
+- A document nested deeper than 64 levels, and aliases that expand to more than 100,000 nodes, are reported as
+  malformed YAML with the line and column where the limit is exceeded.
+- A control character outside the YAML character set (for example U+0001) is reported as malformed YAML.
+- Lines and columns in messages count from one.
+
 ## Sections and Subsections
 
 Sections provide hierarchical organization. Sections can contain requirements and/or nested subsections:
@@ -774,7 +790,7 @@ only actionable issue lines appear in the output.
 
 | Issue | Description |
 | ----- | ----------- |
-| Malformed YAML | File cannot be parsed as valid YAML |
+| Malformed YAML | File cannot be parsed, repeats a key, uses an alias with no anchor, or exceeds the YAML limits |
 | Unknown document field | Top-level key other than `sections`, `mappings`, or `includes` |
 | Unknown section field | Section key other than `title`, `requirements`, or `sections` |
 | Unknown requirement field | Requirement key other than `id`, `title`, `justification`, `tests`, `children`, `tags` |

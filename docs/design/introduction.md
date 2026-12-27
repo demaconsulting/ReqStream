@@ -22,14 +22,14 @@ Local items:
 
 OTS items:
 
-- **YamlDotNet**: integration and usage design.
+- **SharpYaml**: integration and usage design.
 - **Microsoft.Extensions.FileSystemGlobbing**: integration and usage design.
 - **DemaConsulting.TestResults**: integration and usage design.
 - **DemaConsulting.HelpCards**: integration and usage design.
 
 The following topics are out of scope:
 
-- Internal design of OTS items (YamlDotNet, Microsoft.Extensions.FileSystemGlobbing,
+- Internal design of OTS items (SharpYaml, Microsoft.Extensions.FileSystemGlobbing,
   DemaConsulting.TestResults, DemaConsulting.HelpCards)
 - Build pipeline configuration and the integration design of the OTS tools that build, test, and
   document ReqStream (for example PrintMark, BuildMark, VersionMark, ReviewMark,

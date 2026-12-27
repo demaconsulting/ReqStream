@@ -37,7 +37,7 @@ in Key Methods.
 - *Contract*: Accepts a non-null `Exception`; returns `true` for `ArgumentException`,
   `InvalidOperationException`, `IOException` (and its subclasses, such as
   `DirectoryNotFoundException`), `UnauthorizedAccessException`, `FormatException`,
-  `InvalidDataException`, `YamlException` (YamlDotNet parser), and `XmlException` (test result
+  `InvalidDataException`, `YamlException` (SharpYaml parser), and `XmlException` (test result
   files); `false` otherwise. These failures are caused by what the user supplied (arguments,
   files, or data), so they are reported as a plain error rather than as a defect. ReqStream has
   no network code, so no HTTP exception is listed.
@@ -137,7 +137,7 @@ which reports them as expected failures or as unexpected errors according to `Is
   path.
 - `Tracing.TraceMatrix` — constructed directly in `ProcessRequirements` when test files are
   present.
-- **YamlDotNet** (OTS) — `IsExpectedError` classifies its `YamlException` as an expected error.
+- **SharpYaml** (OTS) — `IsExpectedError` classifies its `YamlException` as an expected error.
 
 **Callers** (who calls this unit):
 

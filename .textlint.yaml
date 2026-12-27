@@ -72,6 +72,7 @@ words:
   - sbommark
   - sboms
   - Sensmetry
+  - sharpyaml
   - shopt
   - slnx
   - snupkg
@@ -85,7 +86,6 @@ words:
   - unparseable
   - venv
   - Visio
-  - yamldotnet
   - yamlfix
 
 ignorePaths:

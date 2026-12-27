@@ -34,7 +34,7 @@ parts:
       - reqstream/self-test.md
       - reqstream/self-test/validation.md
       - ots.md
-      - ots/yamldotnet.md
+      - ots/sharpyaml.md
       - ots/microsoft-extensions-file-system-globbing.md
       - ots/dema-consulting-test-results.md
       - ots/dema-consulting-help-cards.md

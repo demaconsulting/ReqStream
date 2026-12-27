@@ -14,5 +14,5 @@ package ReqStream_Program {
     }
 
     // Classifies YAML parser failures as expected errors
-    dependency Program to OtsDependencies::YamlDotNet;
+    dependency Program to OtsDependencies::SharpYaml;
 }

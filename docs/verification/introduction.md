@@ -48,7 +48,7 @@ The following OTS items are also verified:
 - **SbomMark** — package SBOM generation and checking tool
 - **SonarMark** — SonarCloud quality reporter
 - **VersionMark** — version tracking tool
-- **YamlDotNet** — YAML parsing library
+- **SharpYaml** — YAML parsing library
 - **Microsoft.Extensions.FileSystemGlobbing** — glob pattern matching library
 - **SysML2Tools** — architecture model validation and diagram rendering tool
 - **YamlLint** — YAML lint and auto-fix tool

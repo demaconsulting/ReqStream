@@ -1,5 +1,5 @@
 ---
-# cspell:ignore yamldotnet testresults helpcards
+# cspell:ignore sharpyaml testresults helpcards
 root-tags:
   - system
   - quality
@@ -9,7 +9,7 @@ includes:
   # Repository/process-level quality requirements
   - docs/reqstream/quality.yaml
   # Runtime OTS requirements
-  - docs/reqstream/ots/yamldotnet.yaml
+  - docs/reqstream/ots/sharpyaml.yaml
   - docs/reqstream/ots/microsoft-extensions-file-system-globbing.yaml
   - docs/reqstream/ots/dema-consulting-test-results.yaml
   - docs/reqstream/ots/dema-consulting-help-cards.yaml

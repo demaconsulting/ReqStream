@@ -13,6 +13,6 @@ package ReqStream_RequirementsLoader {
         }
     }
 
-    // Parses requirements YAML through the YamlDotNet representation model
-    dependency RequirementsLoader to OtsDependencies::YamlDotNet;
+    // Parses requirements YAML through the SharpYaml event parser
+    dependency RequirementsLoader to OtsDependencies::SharpYaml;
 }
