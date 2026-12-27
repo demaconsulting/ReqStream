@@ -25,11 +25,12 @@ namespace DemaConsulting.ReqStream.Modeling;
 /// </summary>
 /// <remarks>
 ///     <para>
-///         <b>YamlDotNet deserialization — two mechanisms:</b>
-///         <see cref="Title"/> has a public setter and is populated directly by YamlDotNet
-///         during DOM traversal. <see cref="Requirements"/> and <see cref="Sections"/> have
-///         no setter; YamlDotNet populates them by calling <c>.Add()</c> on the
-///         pre-initialized empty lists, so no setter is required for collection properties.
+///         <b>Population — two mechanisms:</b>
+///         <see cref="Title"/> has a public setter and is populated directly by
+///         <see cref="RequirementsLoader"/> while it walks the parsed YAML tree.
+///         <see cref="Requirements"/> and <see cref="Sections"/> have no setter; the loader
+///         populates them by calling <c>.Add()</c> on the pre-initialized empty lists, so no
+///         setter is required for collection properties.
 ///     </para>
 ///     <para>
 ///         <b>Why merging logic is excluded:</b> Section is a pure data container. All merging
@@ -56,8 +57,9 @@ public class Section
     ///     Gets the list of requirements in this section.
     /// </summary>
     /// <remarks>
-    ///     Pre-initialized to an empty list. YamlDotNet populates this collection during
-    ///     deserialization by calling <c>.Add()</c> on the list; no setter is required.
+    ///     Pre-initialized to an empty list. <see cref="RequirementsLoader"/> populates this
+    ///     collection while walking the parsed YAML by calling <c>.Add()</c> on the list; no
+    ///     setter is required.
     /// </remarks>
     public List<Requirement> Requirements { get; } = [];
 
@@ -65,8 +67,9 @@ public class Section
     ///     Gets the list of child sections.
     /// </summary>
     /// <remarks>
-    ///     Pre-initialized to an empty list. YamlDotNet populates this collection during
-    ///     deserialization by calling <c>.Add()</c> on the list; no setter is required.
+    ///     Pre-initialized to an empty list. <see cref="RequirementsLoader"/> populates this
+    ///     collection while walking the parsed YAML by calling <c>.Add()</c> on the list; no
+    ///     setter is required.
     /// </remarks>
     public List<Section> Sections { get; } = [];
 }

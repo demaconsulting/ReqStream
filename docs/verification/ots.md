@@ -30,7 +30,7 @@ The following table lists all OTS items and their primary evidence type.
 
 | OTS Item | Category | Primary Evidence Type |
 | --- | --- | --- |
-| YamlDotNet | Runtime | Integration test evidence |
+| SharpYaml | Runtime | Integration test evidence and pin tests |
 | Microsoft.Extensions.FileSystemGlobbing | Runtime | Integration test evidence |
 | DemaConsulting.TestResults | Runtime | Integration test evidence |
 | DemaConsulting.HelpCards | Runtime | Integration test evidence |

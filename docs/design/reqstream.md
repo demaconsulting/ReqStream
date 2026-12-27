@@ -173,8 +173,8 @@ before option parsing.
 
 ## Dependencies
 
-- **YamlDotNet** — used for YAML parsing via the RepresentationModel DOM API in
-  `RequirementsLoader`; see *YamlDotNet Integration Design*
+- **SharpYaml** — used for YAML parsing via its event parser in
+  `RequirementsLoader`; see *SharpYaml Integration Design*
 - **Microsoft.Extensions.FileSystemGlobbing** — used for glob pattern matching in
   `GlobMatcher.FindMatchingFiles`; see *Microsoft.Extensions.FileSystemGlobbing Integration Design*
 - **DemaConsulting.TestResults** — used for test result deserialization (TRX, JUnit) in

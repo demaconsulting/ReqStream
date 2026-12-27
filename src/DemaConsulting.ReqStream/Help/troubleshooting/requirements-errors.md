@@ -85,7 +85,9 @@ The sample file has four problems at once (full file:
 - `Invalid 'includes' path`: The path leaves the folder of the including file, for example ../x.yaml.
 - `Mapping references unknown requirement id 'x'`: A `mappings` entry names an id that is not loaded.
 - `Malformed YAML: ...`: A YAML syntax error at the given line and column. Check indentation, and
-  quote text that contains a colon and a space.
+  quote text that contains a colon and a space. The same message reports a key repeated in one mapping, an alias
+  with no anchor before it, a control character, a document nested deeper than 64 levels, and aliases that expand to
+  more than 100,000 nodes.
 - `Document root must be a mapping`: The file is a list or a single value. Start with `sections:`.
 - `Field 'x' must be a sequence`: The value is not a list. Write each entry on its own line with a dash.
 

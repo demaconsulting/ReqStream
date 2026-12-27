@@ -144,7 +144,7 @@ By contributing to this project, you agree that your contributions will be licen
 ReqStream is built with the help of these open-source projects:
 
 - [.NET][dotnet] - Cross-platform framework by Microsoft
-- [YamlDotNet][yamldotnet] - YAML parser for .NET
+- [SharpYaml][sharpyaml] - YAML parser for .NET
 - [xUnit.net][xunit] - Testing framework
 - [GitHub Actions][github-actions] - CI/CD automation
 - [SonarCloud][sonarcloud] - Code quality and security analysis
@@ -177,7 +177,7 @@ For information about reporting security vulnerabilities, please see our [Securi
 [issues]: https://github.com/demaconsulting/ReqStream/issues
 [discussions]: https://github.com/demaconsulting/ReqStream/discussions
 [dotnet]: https://dotnet.microsoft.com/
-[yamldotnet]: https://github.com/aaubry/YamlDotNet
+[sharpyaml]: https://github.com/xoofx/SharpYaml
 [xunit]: https://xunit.net/
 [github-actions]: https://github.com/features/actions
 [sonarcloud]: https://sonarcloud.io

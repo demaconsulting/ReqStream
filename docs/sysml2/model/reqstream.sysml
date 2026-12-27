@@ -31,7 +31,7 @@ package ReqStream {
         part selfTest : SelfTestSubsystem;
         part utilities : UtilitiesSubsystem;
 
-        part yamlDotNet : YamlDotNet;
+        part sharpYaml : SharpYaml;
         part fileSystemGlobbing : FileSystemGlobbing;
         part testResults : TestResults;
         part helpCards : HelpCards;

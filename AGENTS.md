@@ -6,7 +6,7 @@
 - **description**: A .NET command-line tool for managing software requirements in YAML format,
   providing validation, linting, traceability, and test-mapping capabilities
 - **languages**: C#
-- **technologies**: .NET 10/11, YamlDotNet, MSBuild, NuGet
+- **technologies**: .NET 10/11, SharpYaml, MSBuild, NuGet
 - **packages**: `DemaConsulting.ReqStream` → `reqstream` (.NET tool)
 - **dotnet**: `net10.0;net11.0`, .NET 10 or later
 - **tests**: `xUnit v3`, `Microsoft.Testing.Platform`, `test/DemaConsulting.ReqStream.Tests` (e.g.

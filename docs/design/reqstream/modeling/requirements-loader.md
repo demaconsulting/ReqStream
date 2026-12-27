@@ -22,6 +22,21 @@ names.
 
 **`KnownMappingFields`**: `HashSet<string>` — static set of known mapping-level field names.
 
+**`MaxNestingDepth`**: `int` — the fixed limit of 64 levels of mappings and sequences in one file.
+
+**`MaxAliasExpansion`**: `long` — the fixed limit of 100,000 nodes that the aliases of one document may stand for.
+
+Private types (the tree of YAML nodes, built from the `SharpYaml` events):
+
+**`YamlNode`** (`YamlScalarNode`, `YamlSequenceNode`, `YamlMappingNode`): the nodes of a document. Each has a
+one-based `Start` position; a scalar has its raw `Value` text and its `Tag`; a mapping keeps its entries in document
+order and looks them up by key.
+
+**`YamlNodeComparer`**: compares nodes as mapping keys (scalars by tag and text, sequences by tag and children,
+mappings by identity), so a repeated key is found while the tree is built.
+
+**`YamlTreeBuilder`**: reads the events of every document and builds the nodes (see *Error Handling*).
+
 Shared state allocated per `Load` call:
 
 **`requirements`**: `Requirements` — root of the section tree being built.
@@ -59,8 +74,8 @@ include detection.
   recursively.
 
 Four design points govern its behavior: deduplication (via `visitedFiles`), circular include
-detection (via `activeFiles`), YAML parsing (via `YamlDotNet` DOM API), and validation/merging
-(title-based section merge strategy). A `YamlScalarNode` at the document root with null/empty
+detection (via `activeFiles`), YAML parsing (via the `SharpYaml` event parser), and validation/merging
+(title-based section merge strategy). A `YamlScalarNode` at the document root with an empty
 value is silently accepted as an empty file.
 
 **ValidateCycles()**: Performs a depth-first search over all requirements to detect circular
@@ -84,6 +99,19 @@ continues processing to collect as many issues as possible in a single run.
 
 Both `IOException` and `YamlException` are caught within `LoadFile`, converted to `LintIssue`
 objects, and processing continues. No exception escapes from `Load` for domain-level problems.
+A `YamlException` is reported as `Malformed YAML: {reason}` at the one-based line and column of its start
+(SharpYaml counts from zero, so the loader adds one).
+
+`YamlTreeBuilder` reads the whole stream, so a defect in a later document is reported as one in the first, and builds
+the tree of each document from the events. It raises a `YamlException` for these defects that the parser accepts:
+
+- a key repeated in one mapping (`Duplicate key {key}`, at the position of the repeated key, or of its anchor when the
+  key is an alias; an alias is not a `NodeEvent`, so it is handled explicitly, as a key too);
+- an alias whose anchor is not defined earlier in its document, and a document that is only an alias (both at line 1,
+  column 1);
+- aliases that stand for more than 100,000 nodes (at the alias that exceeds the limit).
+
+The nesting limit of 64 levels is the parser's own (`Parser.CreateParser(reader, 64)`).
 
 Lint check categories: file access, YAML syntax, document structure, field types, section rules,
 requirement rules, list entry rules, mapping rules, and graph rules.
@@ -98,7 +126,7 @@ requirement rules, list entry rules, mapping rules, and graph rules.
 - **LoadResult** — assembled by `Load` from the populated tree and the collected issues list.
 - **PathHelpers** — called to combine include-file directory paths with relative `includes`
   entries safely.
-- **YamlDotNet** — provides the `RepresentationModel` DOM API used to parse YAML text.
+- **SharpYaml** — provides the event parser from which the loader builds its tree of YAML nodes.
 
 ##### Callers
 

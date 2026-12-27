@@ -24,7 +24,7 @@ using DemaConsulting.ReqStream.Cli;
 using DemaConsulting.ReqStream.Modeling;
 using DemaConsulting.ReqStream.SelfTest;
 using DemaConsulting.ReqStream.Tracing;
-using YamlDotNet.Core;
+using SharpYaml;
 
 namespace DemaConsulting.ReqStream;
 

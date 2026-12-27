@@ -77,6 +77,29 @@ scenario is tested by `RequirementsLoader_Load_WithUnknownMappingField_ReportsEr
 `RequirementsLoader_Load_WithNonScalarMappingTestEntry_ReportsError`, and
 `RequirementsLoader_Load_WithNonScalarIncludeEntry_ReportsError`.
 
+**YAML Reading**: Tests verify the behavior that the loader builds on the SharpYaml event parser: a malformed
+document is reported at its one-based position; a key repeated in one mapping (also when written quoted, as an
+alias, or as a sequence, and in a later document) is reported at the repeated key, while a key with an explicit tag is
+not the same key; an alias stands for its anchored node; a merge key is an unknown field; an alias with no anchor
+before it is malformed; a document nested beyond 64 levels, aliases that expand to more than 100,000 nodes, and a
+control character are malformed with a position; only the first document is loaded, but every later document is
+read; a document that holds only a marker is empty; and a null spelling in a list keeps its text. This scenario is
+tested by `RequirementsLoader_Load_WithMalformedYaml_ReportsOneBasedPosition`,
+`RequirementsLoader_Load_WithDuplicateKey_ReportsErrorAtRepeatedKey`,
+`RequirementsLoader_Load_WithAliasAsRepeatedKey_ReportsDuplicateKey`,
+`RequirementsLoader_Load_WithRepeatedSequenceKey_ReportsDuplicateKey`,
+`RequirementsLoader_Load_WithTaggedAndPlainKey_IsNotARepeatedKey`,
+`RequirementsLoader_Load_WithAliasedRequirement_ReportsDuplicateIdAtAnchor`,
+`RequirementsLoader_Load_WithAliasedScalar_LoadsWithoutIssues`,
+`RequirementsLoader_Load_WithMergeKey_ReportsUnknownField`,
+`RequirementsLoader_Load_WithAliasWithoutAnchor_ReportsMalformedYaml`,
+`RequirementsLoader_Load_WithNestingBeyondLimit_ReportsMalformedYamlWithPosition`,
+`RequirementsLoader_Load_WithAliasExpansionBeyondLimit_ReportsMalformedYaml`,
+`RequirementsLoader_Load_WithSeveralDocuments_LoadsFirstAndChecksLater`,
+`RequirementsLoader_Load_WithControlCharacter_ReportsMalformedYaml`,
+`RequirementsLoader_Load_WithOnlyDocumentMarker_ReportsNoIssues`, and
+`RequirementsLoader_Load_WithNullSpellingInList_KeepsRawText`.
+
 #### Requirements Coverage
 
 Each entry gives the requirement, its scenario in parentheses, and the test methods that verify it.

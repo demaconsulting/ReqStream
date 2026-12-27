@@ -1699,7 +1699,7 @@ sections:
             new UnauthorizedAccessException("access"),
             new FormatException("format"),
             new InvalidDataException("data"),
-            new YamlDotNet.Core.YamlException("yaml"),
+            new SharpYaml.YamlException("yaml"),
             new System.Xml.XmlException("xml")
         ];
 

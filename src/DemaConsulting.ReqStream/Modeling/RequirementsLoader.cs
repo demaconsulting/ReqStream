@@ -19,8 +19,8 @@
 // SOFTWARE.
 
 using DemaConsulting.ReqStream.Utilities;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using SharpYaml;
+using SharpYaml.Events;
 
 namespace DemaConsulting.ReqStream.Modeling;
 
@@ -37,6 +37,19 @@ namespace DemaConsulting.ReqStream.Modeling;
 /// </remarks>
 internal static class RequirementsLoader
 {
+    /// <summary>
+    ///     The fixed limit on the nesting of mappings and sequences in a requirements file.
+    /// </summary>
+    /// <remarks>
+    ///     A deeper document fails with its position instead of overflowing the stack of the process.
+    /// </remarks>
+    private const int MaxNestingDepth = 64;
+
+    /// <summary>
+    ///     The fixed limit on the number of nodes that the aliases of a requirements file may expand to.
+    /// </summary>
+    private const long MaxAliasExpansion = 100_000;
+
     /// <summary>
     ///     Known fields at the document root level.
     /// </summary>
@@ -221,10 +234,12 @@ internal static class RequirementsLoader
         }
         catch (Exception ex)
         {
+            // SharpYaml counts lines and columns from zero; the diagnostics count from one
             var location = ex is YamlException yamlEx
-                ? $"{path}({yamlEx.Start.Line},{yamlEx.Start.Column})"
+                ? $"{path}({yamlEx.Start.Line + 1},{yamlEx.Start.Column + 1})"
                 : path;
-            issues.Add(new LintIssue(location, LintSeverity.Error, $"Malformed YAML: {ex.Message}"));
+            var reason = ex is YamlException { Reason.Length: > 0 } reasoned ? reasoned.Reason : ex.Message;
+            issues.Add(new LintIssue(location, LintSeverity.Error, $"Malformed YAML: {reason}"));
             return;
         }
 
@@ -234,9 +249,9 @@ internal static class RequirementsLoader
             return;
         }
 
-        // A document-start marker (---) with no content produces a null-value scalar at root
+        // A document-start marker (---) with no content produces an empty scalar at root
         // rather than a null node; treat this as an empty document too.
-        if (rawRoot is YamlScalarNode { Value: null or "" })
+        if (rawRoot is YamlScalarNode { Value.Length: 0 })
         {
             return;
         }
@@ -851,17 +866,23 @@ internal static class RequirementsLoader
     }
 
     /// <summary>
-    ///     Parses a YAML string and returns the root node, or null for empty documents.
+    ///     Parses a YAML string and returns the root node of its first document, or null for empty
+    ///     documents. Every document of the stream is read, so a defect in a later document is
+    ///     reported like one in the first.
     /// </summary>
     /// <param name="yaml">The YAML text to parse.</param>
     /// <returns>The root node, or null for an empty document.</returns>
-    /// <exception cref="YamlException">Thrown when the YAML is malformed.</exception>
+    /// <exception cref="YamlException">
+    ///     Thrown when the YAML is malformed, is nested deeper than <see cref="MaxNestingDepth"/>
+    ///     levels, expands aliases beyond <see cref="MaxAliasExpansion"/> nodes, repeats a key in a
+    ///     mapping, or uses an alias with no anchor before it.
+    /// </exception>
     private static YamlNode? ParseYaml(string yaml)
     {
-        var stream = new YamlStream();
+        // The text is parsed as a string, never as a stream, so that a byte that cannot be
+        // decoded has already been replaced by the file reader and cannot make the parser throw.
         using var reader = new StringReader(yaml);
-        stream.Load(reader);
-        return stream.Documents.Count == 0 ? null : stream.Documents[0].RootNode;
+        return new YamlTreeBuilder(Parser.CreateParser(reader, MaxNestingDepth)).Read();
     }
 
     /// <summary>
@@ -956,14 +977,360 @@ internal static class RequirementsLoader
                 continue;
             }
 
-            // Use pattern matching to add only non-null values; null scalars (e.g. from '- ~'
-            // or '- null' in YAML) are silently skipped when blank reporting is not requested.
-            if (scalar.Value is { } value)
-            {
-                result.Add(value);
-            }
+            // Null scalars (e.g. from '- ~' or '- null' in YAML) keep their raw text, so they are
+            // reported or added like any other scalar value.
+            result.Add(scalar.Value);
         }
 
         return result;
+    }
+
+    /// <summary>
+    ///     A position in a YAML text, counting lines and columns from one as the diagnostics do.
+    /// </summary>
+    /// <param name="Line">The line (1-based).</param>
+    /// <param name="Column">The column (1-based).</param>
+    private readonly record struct YamlPosition(int Line, int Column);
+
+    /// <summary>
+    ///     A node of the tree that <see cref="YamlTreeBuilder"/> builds from the parsing events.
+    /// </summary>
+    /// <param name="start">The position where the node starts.</param>
+    private abstract class YamlNode(YamlPosition start)
+    {
+        /// <summary>
+        ///     Gets the position where the node starts. A node that an alias refers to keeps the
+        ///     position of its anchor.
+        /// </summary>
+        public YamlPosition Start { get; } = start;
+    }
+
+    /// <summary>
+    ///     A scalar node: the raw text of the scalar, whatever its style, and its tag.
+    /// </summary>
+    private sealed class YamlScalarNode : YamlNode
+    {
+        /// <summary>
+        ///     Initializes a new instance of the <see cref="YamlScalarNode"/> class, as a lookup key
+        ///     without an explicit tag.
+        /// </summary>
+        /// <param name="value">The text of the scalar.</param>
+        public YamlScalarNode(string value)
+            : this(value, string.Empty, default)
+        {
+        }
+
+        /// <summary>
+        ///     Initializes a new instance of the <see cref="YamlScalarNode"/> class.
+        /// </summary>
+        /// <param name="value">The text of the scalar.</param>
+        /// <param name="tag">The explicit tag of the scalar; empty when it has none.</param>
+        /// <param name="start">The position where the scalar starts.</param>
+        public YamlScalarNode(string value, string tag, YamlPosition start)
+            : base(start)
+        {
+            Value = value;
+            Tag = tag;
+        }
+
+        /// <summary>
+        ///     Gets the text of the scalar; empty for a scalar with no text.
+        /// </summary>
+        public string Value { get; }
+
+        /// <summary>
+        ///     Gets the explicit tag of the scalar; empty when it has none.
+        /// </summary>
+        public string Tag { get; }
+    }
+
+    /// <summary>
+    ///     A sequence node: its child nodes in document order and its tag.
+    /// </summary>
+    /// <param name="tag">The explicit tag of the sequence; empty when it has none.</param>
+    /// <param name="start">The position where the sequence starts.</param>
+    private sealed class YamlSequenceNode(string tag, YamlPosition start) : YamlNode(start)
+    {
+        /// <summary>
+        ///     Gets the explicit tag of the sequence; empty when it has none.
+        /// </summary>
+        public string Tag { get; } = tag;
+
+        /// <summary>
+        ///     Gets the child nodes in document order.
+        /// </summary>
+        public List<YamlNode> Children { get; } = [];
+    }
+
+    /// <summary>
+    ///     A mapping node: its entries in document order, looked up by key.
+    /// </summary>
+    /// <param name="start">The position where the mapping starts.</param>
+    private sealed class YamlMappingNode(YamlPosition start) : YamlNode(start)
+    {
+        /// <summary>
+        ///     Gets the entries in document order. Keys compare by <see cref="YamlNodeComparer"/>, so a
+        ///     key repeated in one mapping is detected while the tree is built.
+        /// </summary>
+        public Dictionary<YamlNode, YamlNode> Children { get; } = new(YamlNodeComparer.Instance);
+    }
+
+    /// <summary>
+    ///     Compares nodes as mapping keys: scalars by tag and text, sequences by tag and children,
+    ///     and mappings by identity (an alias of a mapping is the same mapping).
+    /// </summary>
+    private sealed class YamlNodeComparer : IEqualityComparer<YamlNode>
+    {
+        /// <summary>
+        ///     Gets the shared instance.
+        /// </summary>
+        public static YamlNodeComparer Instance { get; } = new();
+
+        /// <summary>
+        ///     Determines whether two nodes are the same mapping key.
+        /// </summary>
+        /// <param name="x">The first node.</param>
+        /// <param name="y">The second node.</param>
+        /// <returns><see langword="true"/> when the nodes are the same key.</returns>
+        public bool Equals(YamlNode? x, YamlNode? y)
+        {
+            if (ReferenceEquals(x, y))
+            {
+                return true;
+            }
+
+            switch (x)
+            {
+                case YamlScalarNode xs when y is YamlScalarNode ys:
+                    return string.Equals(xs.Tag, ys.Tag, StringComparison.Ordinal)
+                           && string.Equals(xs.Value, ys.Value, StringComparison.Ordinal);
+
+                case YamlSequenceNode xq when y is YamlSequenceNode yq:
+                    return string.Equals(xq.Tag, yq.Tag, StringComparison.Ordinal)
+                           && xq.Children.Count == yq.Children.Count
+                           && xq.Children.Zip(yq.Children).All(pair => Equals(pair.First, pair.Second));
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     Gets a hash code that is equal for nodes that <see cref="Equals(YamlNode?, YamlNode?)"/>
+        ///     treats as the same key.
+        /// </summary>
+        /// <param name="obj">The node.</param>
+        /// <returns>The hash code.</returns>
+        public int GetHashCode(YamlNode obj)
+        {
+            switch (obj)
+            {
+                case YamlScalarNode scalar:
+                    return HashCode.Combine(scalar.Tag, scalar.Value);
+
+                case YamlSequenceNode sequence:
+                    var hash = new HashCode();
+                    hash.Add(sequence.Tag);
+                    foreach (var child in sequence.Children)
+                    {
+                        hash.Add(GetHashCode(child));
+                    }
+
+                    return hash.ToHashCode();
+
+                default:
+                    return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Builds the tree of every document of a text from the parsing events, within fixed limits.
+    /// </summary>
+    /// <remarks>
+    ///     The parser is read forward one event at a time. An alias becomes the node of its anchor,
+    ///     so aliases are never copied; the nodes that aliases stand for are only counted, and the
+    ///     build fails once they exceed <see cref="MaxAliasExpansion"/>. An anchor is defined once
+    ///     its node is complete, so an alias can never refer to a node that contains it, and anchors
+    ///     belong to one document. The recursion is bounded by the nesting limit of the parser.
+    /// </remarks>
+    /// <param name="parser">The event parser, before its first event.</param>
+    private sealed class YamlTreeBuilder(IParser parser)
+    {
+        /// <summary>
+        ///     The completed nodes that carry an anchor in the current document, with the number of
+        ///     nodes each stands for.
+        /// </summary>
+        private readonly Dictionary<string, (YamlNode Node, long Size)> _anchors = new(StringComparer.Ordinal);
+
+        /// <summary>
+        ///     The number of nodes that the aliases of the current document stand for.
+        /// </summary>
+        private long _expanded;
+
+        /// <summary>
+        ///     Reads the whole stream and returns the root of its first document.
+        /// </summary>
+        /// <returns>The root node of the first document, or null when the text holds no document.</returns>
+        /// <exception cref="YamlException">Thrown for a defect of the text.</exception>
+        public YamlNode? Read()
+        {
+            YamlNode? first = null;
+            var hasDocument = false;
+
+            // The stream start, then each document until the end of the stream
+            parser.MoveNext();
+            while (parser.MoveNext() && parser.Current is DocumentStart)
+            {
+                _anchors.Clear();
+                _expanded = 0;
+                parser.MoveNext();
+
+                // An alias cannot be the whole document: anchors belong to one document
+                if (parser.Current is AnchorAlias)
+                {
+                    throw Fail(default, "A document cannot contain only an alias");
+                }
+
+                var root = BuildNode(out _);
+                if (!hasDocument)
+                {
+                    first = root;
+                    hasDocument = true;
+                }
+            }
+
+            return first;
+        }
+
+        /// <summary>
+        ///     Creates the failure that the loader reports at a zero-based mark.
+        /// </summary>
+        /// <param name="mark">The zero-based mark.</param>
+        /// <param name="reason">What is wrong.</param>
+        /// <returns>The exception to throw.</returns>
+        private static YamlException Fail(Mark mark, string reason) => new(mark, mark, reason);
+
+        /// <summary>
+        ///     Converts a position back to the zero-based mark of the failure that reports it.
+        /// </summary>
+        /// <param name="position">The position (1-based; the default position stands for the start of the text).</param>
+        /// <returns>The mark.</returns>
+        private static Mark ToMark(YamlPosition position) =>
+            new(0, Math.Max(position.Line - 1, 0), Math.Max(position.Column - 1, 0));
+
+        /// <summary>
+        ///     Gets the position of an event, counting lines and columns from one.
+        /// </summary>
+        /// <param name="parsingEvent">The event.</param>
+        /// <returns>The position.</returns>
+        private static YamlPosition PositionOf(ParsingEvent parsingEvent) =>
+            new(parsingEvent.Start.Line + 1, parsingEvent.Start.Column + 1);
+
+        /// <summary>
+        ///     Builds the node that starts at the current event and leaves the parser after it.
+        /// </summary>
+        /// <param name="size">The number of nodes the node stands for, aliases included.</param>
+        /// <returns>The node.</returns>
+        /// <exception cref="YamlException">Thrown for a defect of the text.</exception>
+        private YamlNode BuildNode(out long size)
+        {
+            switch (parser.Current)
+            {
+                case Scalar scalar:
+                    var scalarNode = new YamlScalarNode(scalar.Value ?? string.Empty, scalar.Tag ?? string.Empty, PositionOf(scalar));
+                    size = 1;
+                    parser.MoveNext();
+                    return Register(scalar, scalarNode, size);
+
+                case SequenceStart sequenceStart:
+                    var sequenceNode = new YamlSequenceNode(sequenceStart.Tag ?? string.Empty, PositionOf(sequenceStart));
+                    size = 1;
+                    parser.MoveNext();
+                    while (parser.Current is not SequenceEnd)
+                    {
+                        sequenceNode.Children.Add(BuildNode(out var childSize));
+                        size += childSize;
+                    }
+
+                    parser.MoveNext();
+                    return Register(sequenceStart, sequenceNode, size);
+
+                case MappingStart mappingStart:
+                    var mappingNode = new YamlMappingNode(PositionOf(mappingStart));
+                    size = 1;
+                    parser.MoveNext();
+                    while (parser.Current is not MappingEnd)
+                    {
+                        var key = BuildNode(out var keySize);
+                        var value = BuildNode(out var valueSize);
+                        if (!mappingNode.Children.TryAdd(key, value))
+                        {
+                            throw Fail(ToMark(key.Start), $"Duplicate key {Describe(key)}");
+                        }
+
+                        size += keySize + valueSize;
+                    }
+
+                    parser.MoveNext();
+                    return Register(mappingStart, mappingNode, size);
+
+                case AnchorAlias alias:
+                    // An alias is not a NodeEvent, so it is handled on its own, as a key too
+                    if (!_anchors.TryGetValue(alias.Value, out var target))
+                    {
+                        throw Fail(default, $"The anchor '{alias.Value}' does not exists");
+                    }
+
+                    _expanded += target.Size;
+                    if (_expanded > MaxAliasExpansion)
+                    {
+                        throw Fail(
+                            alias.Start,
+                            $"Aliases expand to more than {MaxAliasExpansion} nodes, the limit of requirements files.");
+                    }
+
+                    size = target.Size;
+                    parser.MoveNext();
+                    return target.Node;
+
+                default:
+                    throw new InvalidOperationException($"Unexpected YAML event {parser.Current?.GetType().Name}.");
+            }
+        }
+
+        /// <summary>
+        ///     Defines the anchor of a completed node, when the event carries one.
+        /// </summary>
+        /// <typeparam name="T">The type of the node.</typeparam>
+        /// <param name="nodeEvent">The event that started the node.</param>
+        /// <param name="node">The completed node.</param>
+        /// <param name="size">The number of nodes the node stands for.</param>
+        /// <returns>The node.</returns>
+        private T Register<T>(NodeEvent nodeEvent, T node, long size)
+            where T : YamlNode
+        {
+            if (!string.IsNullOrEmpty(nodeEvent.Anchor))
+            {
+                _anchors[nodeEvent.Anchor] = (node, size);
+            }
+
+            return node;
+        }
+
+        /// <summary>
+        ///     Describes a mapping key for the message of a repeated key.
+        /// </summary>
+        /// <param name="node">The key.</param>
+        /// <returns>The text of a scalar, <c>[ a, b ]</c> for a sequence, <c>{ { k, v } }</c> for a mapping.</returns>
+        private static string Describe(YamlNode node) =>
+            node switch
+            {
+                YamlScalarNode scalar => scalar.Value,
+                YamlSequenceNode sequence => $"[ {string.Join(", ", sequence.Children.Select(Describe))} ]",
+                YamlMappingNode mapping =>
+                    $"{{ {string.Join(", ", mapping.Children.Select(pair => $"{{ {Describe(pair.Key)}, {Describe(pair.Value)} }}"))} }}",
+                _ => string.Empty,
+            };
     }
 }

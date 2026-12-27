@@ -10,7 +10,7 @@ Runtime OTS items are parts of the system in `docs/sysml2/model/ots.sysml`, and 
 uses one declares a dependency on it. Each is accessed through a single dedicated wrapper or
 utility class within the system, ensuring minimal coupling and straightforward replacement:
 
-- YamlDotNet (*yamldotnet.md*) — YAML parsing library, used by `RequirementsLoader`
+- SharpYaml (*sharpyaml.md*) — YAML parsing library, used by `RequirementsLoader`
 - Microsoft.Extensions.FileSystemGlobbing (*microsoft-extensions-file-system-globbing.md*) — glob
   pattern matching library, used by `GlobMatcher`
 - DemaConsulting.TestResults (*dema-consulting-test-results.md*) — test result file library, used by
@@ -85,7 +85,7 @@ current through automated Dependabot pull requests. The following policies apply
 OTS items are integrated directly via their NuGet-published APIs. Each OTS item is accessed
 through a single dedicated wrapper or utility class within ReqStream:
 
-- **YamlDotNet** is accessed exclusively through `RequirementsLoader`, which isolates all YAML
+- **SharpYaml** is accessed exclusively through `RequirementsLoader`, which isolates all YAML
   parsing logic and converts library-specific exceptions to `LintIssue` objects before they
   propagate to callers.
 - **Microsoft.Extensions.FileSystemGlobbing** is accessed exclusively through `GlobMatcher`,

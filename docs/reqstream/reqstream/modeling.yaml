@@ -38,7 +38,7 @@ sections:
               - ReqStream-Requirements-BlankTagName
               - ReqStream-Requirements-Justification
               - ReqStream-Requirements-RootTags
-              - ReqStream-OTS-YamlDotNet
+              - ReqStream-OTS-SharpYaml
 
           - id: ReqStream-Modeling-Export
             title: The Modeling subsystem shall generate Markdown reports from requirements data.

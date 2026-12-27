@@ -1,0 +1,44 @@
+---
+# SharpYaml OTS requirements
+# Note: Requirement IDs in OTS files use the project-wide ReqStream-OTS-{ToolName} pattern,
+# which is an accepted deviation from the System-Component-Feature naming standard defined
+# in reqstream-usage.md. Renaming would break traceability across all test files.
+#
+# The version is an exact pin. The test SharpYaml_Assembly_IsTheReviewedVersion in Ots/SharpYamlTests.cs
+# protects that pin (it fails on every version bump so that an upgrade re-runs the pin tests on purpose); it
+# verifies no behavior of the library and is therefore not linked to a requirement. The other pin tests record
+# the behavior ReqStream depends on, so a library upgrade fails them first.
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SharpYaml
+        requirements:
+          - id: ReqStream-OTS-SharpYaml
+            title: >-
+              SharpYaml shall parse YAML 1.2 text into a stream of events that carry raw scalar text, tags,
+              anchors, aliases, and zero-based positions, refuse a document nested beyond the limit it is given,
+              and report malformed text with a reason and a position.
+            justification: |
+              SharpYaml is the YAML parsing library used to read requirements files. ReqStream builds its own
+              tree of nodes from the events, so the events must keep the raw text of every scalar (a null
+              spelling is a value, not a missing value), the tags and anchors that tell keys apart, the aliases
+              as events of their own, and the position of every node. A repeated key, an alias without an
+              anchor, and an alias expansion beyond the limit are ReqStream's own checks on those events. The
+              nesting limit protects the process from a stack overflow, which cannot be caught, and
+              malformed text must fail with a reason and a position so that the loader can report them with
+              the file location. These behaviors are treated as a single requirement because each is a
+              property of the one parsing operation that the requirements loader depends on.
+            tags: [ots]
+            tests:
+              - Requirements_Load_ValidFile_ReturnsRequirementsAndNoIssues
+              - Requirements_Load_InvalidYamlContent_ReportsErrorWithFileLocation
+              - Requirements_Load_MalformedYaml_ReturnsNullAndIssues
+              - Section_Load_SimpleRequirement_ParsesCorrectly
+              - Requirements_Load_ComplexStructure_ParsesCorrectly
+              - SharpYaml_Parser_Scalars_ExposeRawTextTagAnchorAndZeroBasedMarks
+              - SharpYaml_Parser_Alias_IsAnEventThatIsNotANodeEvent
+              - SharpYaml_Parser_Stream_ReportsEveryDocument
+              - SharpYaml_Parser_NestingLimit_RefusesDeeperDocumentWithMark
+              - SharpYaml_Parser_SyntaxError_ReportsReasonAndZeroBasedMark
+              - SharpYaml_Parser_ControlCharacter_IsRefusedWithMark
+              - SharpYaml_YamlException_CreatedWithMarkAndReason_KeepsBoth

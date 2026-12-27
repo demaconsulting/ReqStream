@@ -85,7 +85,7 @@ reviews:
       - "docs/verification/introduction.md"                       # verification introduction
       - "docs/verification/ots.md"                                # OTS verification overview
       - "docs/design/ots.md"                                      # OTS items design overview
-      - "docs/design/ots/yamldotnet.md"                           # YamlDotNet integration design
+      - "docs/design/ots/sharpyaml.md"                            # SharpYaml integration design
       - "docs/design/ots/microsoft-extensions-file-system-globbing.md"  # FileSystemGlobbing design
       - "docs/design/ots/dema-consulting-test-results.md"         # TestResults integration design
       - "docs/design/ots/dema-consulting-help-cards.md"           # HelpCards integration design
@@ -392,11 +392,12 @@ reviews:
       - "docs/design/ots/tools/printmark.md"                      # OTS design
       - "docs/verification/ots/tools/printmark.md"                # OTS verification
 
-  - id: OTS-YamlDotNet
-    title: Review that YamlDotNet Provides Required Functionality
+  - id: OTS-SharpYaml
+    title: Review that SharpYaml Provides Required Functionality
     paths:
-      - "docs/reqstream/ots/yamldotnet.yaml"                       # OTS requirements
-      - "docs/verification/ots/yamldotnet.md"                      # OTS verification
+      - "docs/reqstream/ots/sharpyaml.yaml"                        # OTS requirements
+      - "docs/verification/ots/sharpyaml.md"                       # OTS verification
+      - "test/**/Ots/SharpYamlTests.cs"                            # OTS pin tests
 
   - id: OTS-TestResults
     title: Review that DemaConsulting.TestResults Provides Required Functionality
