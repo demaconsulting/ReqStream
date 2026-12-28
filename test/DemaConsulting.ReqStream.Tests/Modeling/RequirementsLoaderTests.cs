@@ -1212,6 +1212,8 @@ sections:
     requirements:
       - id: !!int 0o17
         title: !!float 1e3
+      - id: !!float 7
+        title: !!float .5
       - id: !!bool TRUE
         title: !!null ~
 ");
