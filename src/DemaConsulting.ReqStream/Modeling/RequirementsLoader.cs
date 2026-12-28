@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Text.RegularExpressions;
 using DemaConsulting.ReqStream.Utilities;
 using SharpYaml;
 using SharpYaml.Events;
@@ -866,16 +867,17 @@ internal static class RequirementsLoader
     }
 
     /// <summary>
-    ///     Parses a YAML string and returns the root node of its first document, or null for empty
-    ///     documents. Every document of the stream is read, so a defect in a later document is
-    ///     reported like one in the first.
+    ///     Parses a YAML string and returns the root node of its only document, or null for empty
+    ///     documents. A second document is an error: a file holds one document, and files are combined
+    ///     through <c>includes</c>.
     /// </summary>
     /// <param name="yaml">The YAML text to parse.</param>
     /// <returns>The root node, or null for an empty document.</returns>
     /// <exception cref="YamlException">
     ///     Thrown when the YAML is malformed, is nested deeper than <see cref="MaxNestingDepth"/>
     ///     levels, expands aliases beyond <see cref="MaxAliasExpansion"/> nodes, repeats a key in a
-    ///     mapping, or uses an alias with no anchor before it.
+    ///     mapping, holds a second document, carries a tag outside the YAML Core schema or one that does
+    ///     not match its value, or uses an alias with no anchor before it.
     /// </exception>
     private static YamlNode? ParseYaml(string yaml)
     {
@@ -1006,17 +1008,16 @@ internal static class RequirementsLoader
     }
 
     /// <summary>
-    ///     A scalar node: the raw text of the scalar, whatever its style, and its tag.
+    ///     A scalar node: the raw text of the scalar, whatever its style.
     /// </summary>
     private sealed class YamlScalarNode : YamlNode
     {
         /// <summary>
-        ///     Initializes a new instance of the <see cref="YamlScalarNode"/> class, as a lookup key
-        ///     without an explicit tag.
+        ///     Initializes a new instance of the <see cref="YamlScalarNode"/> class, as a lookup key.
         /// </summary>
         /// <param name="value">The text of the scalar.</param>
         public YamlScalarNode(string value)
-            : this(value, string.Empty, default)
+            : this(value, default)
         {
         }
 
@@ -1024,38 +1025,25 @@ internal static class RequirementsLoader
         ///     Initializes a new instance of the <see cref="YamlScalarNode"/> class.
         /// </summary>
         /// <param name="value">The text of the scalar.</param>
-        /// <param name="tag">The explicit tag of the scalar; empty when it has none.</param>
         /// <param name="start">The position where the scalar starts.</param>
-        public YamlScalarNode(string value, string tag, YamlPosition start)
+        public YamlScalarNode(string value, YamlPosition start)
             : base(start)
         {
             Value = value;
-            Tag = tag;
         }
 
         /// <summary>
         ///     Gets the text of the scalar; empty for a scalar with no text.
         /// </summary>
         public string Value { get; }
-
-        /// <summary>
-        ///     Gets the explicit tag of the scalar; empty when it has none.
-        /// </summary>
-        public string Tag { get; }
     }
 
     /// <summary>
-    ///     A sequence node: its child nodes in document order and its tag.
+    ///     A sequence node: its child nodes in document order.
     /// </summary>
-    /// <param name="tag">The explicit tag of the sequence; empty when it has none.</param>
     /// <param name="start">The position where the sequence starts.</param>
-    private sealed class YamlSequenceNode(string tag, YamlPosition start) : YamlNode(start)
+    private sealed class YamlSequenceNode(YamlPosition start) : YamlNode(start)
     {
-        /// <summary>
-        ///     Gets the explicit tag of the sequence; empty when it has none.
-        /// </summary>
-        public string Tag { get; } = tag;
-
         /// <summary>
         ///     Gets the child nodes in document order.
         /// </summary>
@@ -1076,8 +1064,9 @@ internal static class RequirementsLoader
     }
 
     /// <summary>
-    ///     Compares nodes as mapping keys: scalars by tag and text, sequences by tag and children,
-    ///     and mappings by identity (an alias of a mapping is the same mapping).
+    ///     Compares nodes as mapping keys: scalars by text, sequences by children, and mappings by
+    ///     identity (an alias of a mapping is the same mapping). Every tag has been checked against
+    ///     its value by then, so a key is its text, whether it is tagged or not.
     /// </summary>
     private sealed class YamlNodeComparer : IEqualityComparer<YamlNode>
     {
@@ -1102,12 +1091,10 @@ internal static class RequirementsLoader
             switch (x)
             {
                 case YamlScalarNode xs when y is YamlScalarNode ys:
-                    return string.Equals(xs.Tag, ys.Tag, StringComparison.Ordinal)
-                           && string.Equals(xs.Value, ys.Value, StringComparison.Ordinal);
+                    return string.Equals(xs.Value, ys.Value, StringComparison.Ordinal);
 
                 case YamlSequenceNode xq when y is YamlSequenceNode yq:
-                    return string.Equals(xq.Tag, yq.Tag, StringComparison.Ordinal)
-                           && xq.Children.Count == yq.Children.Count
+                    return xq.Children.Count == yq.Children.Count
                            && xq.Children.Zip(yq.Children).All(pair => Equals(pair.First, pair.Second));
 
                 default:
@@ -1126,11 +1113,10 @@ internal static class RequirementsLoader
             switch (obj)
             {
                 case YamlScalarNode scalar:
-                    return HashCode.Combine(scalar.Tag, scalar.Value);
+                    return scalar.Value.GetHashCode(StringComparison.Ordinal);
 
                 case YamlSequenceNode sequence:
                     var hash = new HashCode();
-                    hash.Add(sequence.Tag);
                     foreach (var child in sequence.Children)
                     {
                         hash.Add(GetHashCode(child));
@@ -1145,7 +1131,7 @@ internal static class RequirementsLoader
     }
 
     /// <summary>
-    ///     Builds the tree of every document of a text from the parsing events, within fixed limits.
+    ///     Builds the tree of the only document of a text from the parsing events, within fixed limits.
     /// </summary>
     /// <remarks>
     ///     The parser is read forward one event at a time. An alias becomes the node of its anchor,
@@ -1157,6 +1143,47 @@ internal static class RequirementsLoader
     /// <param name="parser">The event parser, before its first event.</param>
     private sealed class YamlTreeBuilder(IParser parser)
     {
+        // The tags of the YAML Core schema (!!str and its siblings), the only tags a requirements file may carry
+
+        /// <summary>The Core tag of a null.</summary>
+        private const string NullTag = "tag:yaml.org,2002:null";
+
+        /// <summary>The Core tag of a boolean.</summary>
+        private const string BoolTag = "tag:yaml.org,2002:bool";
+
+        /// <summary>The Core tag of an integer.</summary>
+        private const string IntTag = "tag:yaml.org,2002:int";
+
+        /// <summary>The Core tag of a float.</summary>
+        private const string FloatTag = "tag:yaml.org,2002:float";
+
+        /// <summary>The Core tag of a string.</summary>
+        private const string StrTag = "tag:yaml.org,2002:str";
+
+        /// <summary>The Core tag of a sequence.</summary>
+        private const string SeqTag = "tag:yaml.org,2002:seq";
+
+        /// <summary>The Core tag of a mapping.</summary>
+        private const string MapTag = "tag:yaml.org,2002:map";
+
+        /// <summary>
+        ///     The text that the Core schema resolves to an integer: decimal, <c>0o</c> octal, or <c>0x</c> hexadecimal.
+        ///     YAML 1.1 forms (<c>010</c>, <c>0b</c>, <c>_</c>, sexagesimal) are not integers.
+        /// </summary>
+        private static readonly Regex IntPattern = new(
+            @"\A([-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)\z",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
+
+        /// <summary>
+        ///     The text that the Core schema resolves to a float: a number with a fraction or exponent, an integer,
+        ///     an infinity, or not-a-number.
+        /// </summary>
+        private static readonly Regex FloatPattern = new(
+            @"\A([-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN))\z",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
+
         /// <summary>
         ///     The completed nodes that carry an anchor in the current document, with the number of
         ///     nodes each stands for.
@@ -1169,19 +1196,28 @@ internal static class RequirementsLoader
         private long _expanded;
 
         /// <summary>
-        ///     Reads the whole stream and returns the root of its first document.
+        ///     Reads the whole stream and returns the root of its only document.
         /// </summary>
-        /// <returns>The root node of the first document, or null when the text holds no document.</returns>
-        /// <exception cref="YamlException">Thrown for a defect of the text.</exception>
+        /// <returns>The root node of the document, or null when the text holds no document.</returns>
+        /// <exception cref="YamlException">
+        ///     Thrown for a defect of the text, including a second document: a requirements file holds one
+        ///     document, and files are combined through <c>includes</c>.
+        /// </exception>
         public YamlNode? Read()
         {
-            YamlNode? first = null;
-            var hasDocument = false;
+            YamlNode? root = null;
+            var documents = 0;
 
             // The stream start, then each document until the end of the stream
             parser.MoveNext();
-            while (parser.MoveNext() && parser.Current is DocumentStart)
+            while (parser.MoveNext() && parser.Current is DocumentStart documentStart)
             {
+                // Only one document is allowed, and it is refused as soon as it starts
+                if (++documents > 1)
+                {
+                    throw new YamlException(documentStart.Start, documentStart.End, "Expected 'StreamEnd', got 'DocumentStart'");
+                }
+
                 _anchors.Clear();
                 _expanded = 0;
                 parser.MoveNext();
@@ -1192,15 +1228,10 @@ internal static class RequirementsLoader
                     throw Fail(default, "A document cannot contain only an alias");
                 }
 
-                var root = BuildNode(out _);
-                if (!hasDocument)
-                {
-                    first = root;
-                    hasDocument = true;
-                }
+                root = BuildNode(out _);
             }
 
-            return first;
+            return root;
         }
 
         /// <summary>
@@ -1238,13 +1269,15 @@ internal static class RequirementsLoader
             switch (parser.Current)
             {
                 case Scalar scalar:
-                    var scalarNode = new YamlScalarNode(scalar.Value ?? string.Empty, scalar.Tag ?? string.Empty, PositionOf(scalar));
+                    CheckScalarTag(scalar);
+                    var scalarNode = new YamlScalarNode(scalar.Value ?? string.Empty, PositionOf(scalar));
                     size = 1;
                     parser.MoveNext();
                     return Register(scalar, scalarNode, size);
 
                 case SequenceStart sequenceStart:
-                    var sequenceNode = new YamlSequenceNode(sequenceStart.Tag ?? string.Empty, PositionOf(sequenceStart));
+                    CheckCollectionTag(sequenceStart, SeqTag, "a sequence");
+                    var sequenceNode = new YamlSequenceNode(PositionOf(sequenceStart));
                     size = 1;
                     parser.MoveNext();
                     while (parser.Current is not SequenceEnd)
@@ -1257,6 +1290,7 @@ internal static class RequirementsLoader
                     return Register(sequenceStart, sequenceNode, size);
 
                 case MappingStart mappingStart:
+                    CheckCollectionTag(mappingStart, MapTag, "a mapping");
                     var mappingNode = new YamlMappingNode(PositionOf(mappingStart));
                     size = 1;
                     parser.MoveNext();
@@ -1316,6 +1350,60 @@ internal static class RequirementsLoader
             }
 
             return node;
+        }
+
+        /// <summary>
+        ///     Checks that the explicit tag of a scalar, if any, is a tag of the YAML Core schema and
+        ///     matches the text of the scalar. A tag never converts a value: <c>!!int abc</c> is refused
+        ///     rather than read as text.
+        /// </summary>
+        /// <param name="scalar">The scalar event.</param>
+        /// <exception cref="YamlException">Thrown for a tag outside the Core schema or one that does not match the text.</exception>
+        private static void CheckScalarTag(Scalar scalar)
+        {
+            var tag = scalar.Tag;
+            if (string.IsNullOrEmpty(tag))
+            {
+                return;
+            }
+
+            var text = scalar.Value ?? string.Empty;
+            var matches = tag switch
+            {
+                StrTag => true,
+                NullTag => text is "" or "~" or "null" or "Null" or "NULL",
+                BoolTag => text is "true" or "True" or "TRUE" or "false" or "False" or "FALSE",
+                IntTag => IntPattern.IsMatch(text),
+                FloatTag => FloatPattern.IsMatch(text),
+                SeqTag or MapTag => false,
+                _ => throw Fail(ToMark(PositionOf(scalar)), $"Encountered an unresolved tag '{tag}'"),
+            };
+
+            if (!matches)
+            {
+                throw Fail(ToMark(PositionOf(scalar)), $"The tag '{tag}' does not match the value '{text}'");
+            }
+        }
+
+        /// <summary>
+        ///     Checks that the explicit tag of a sequence or mapping, if any, is the Core tag of that kind.
+        /// </summary>
+        /// <param name="nodeEvent">The event that starts the collection.</param>
+        /// <param name="expectedTag">The Core tag of the kind of collection.</param>
+        /// <param name="kind">The kind of collection, for the message.</param>
+        /// <exception cref="YamlException">Thrown for a tag outside the Core schema or one of another kind.</exception>
+        private static void CheckCollectionTag(NodeEvent nodeEvent, string expectedTag, string kind)
+        {
+            var tag = nodeEvent.Tag;
+            if (string.IsNullOrEmpty(tag) || tag == expectedTag)
+            {
+                return;
+            }
+
+            var message = tag is StrTag or NullTag or BoolTag or IntTag or FloatTag or SeqTag or MapTag
+                ? $"The tag '{tag}' does not match {kind}"
+                : $"Encountered an unresolved tag '{tag}'";
+            throw Fail(ToMark(PositionOf(nodeEvent)), message);
         }
 
         /// <summary>

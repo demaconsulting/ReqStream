@@ -78,24 +78,28 @@ scenario is tested by `RequirementsLoader_Load_WithUnknownMappingField_ReportsEr
 `RequirementsLoader_Load_WithNonScalarIncludeEntry_ReportsError`.
 
 **YAML Reading**: Tests verify the behavior that the loader builds on the SharpYaml event parser: a malformed
-document is reported at its one-based position; a key repeated in one mapping (also when written quoted, as an
-alias, or as a sequence, and in a later document) is reported at the repeated key, while a key with an explicit tag is
-not the same key; an alias stands for its anchored node; a merge key is an unknown field; an alias with no anchor
-before it is malformed; a document nested beyond 64 levels, aliases that expand to more than 100,000 nodes, and a
-control character are malformed with a position; only the first document is loaded, but every later document is
-read; a document that holds only a marker is empty; and a null spelling in a list keeps its text. This scenario is
+document is reported at its one-based position; a key repeated in one mapping (also when written quoted, tagged, as an
+alias, or as a sequence) is reported at the repeated key; an alias stands for its anchored node; a merge key is an
+unknown field; an alias with no anchor before it is malformed; a document nested beyond 64 levels, aliases that expand
+to more than 100,000 nodes, and a control character are malformed with a position; a second document is refused at its
+start, whatever it holds; a tag outside the Core schema, and a Core tag that does not match its value or kind, are
+refused at their position, while a matching Core tag and tag-like text inside a block scalar load; a document that
+holds only a marker is empty; and a null spelling in a list keeps its text. This scenario is
 tested by `RequirementsLoader_Load_WithMalformedYaml_ReportsOneBasedPosition`,
 `RequirementsLoader_Load_WithDuplicateKey_ReportsErrorAtRepeatedKey`,
 `RequirementsLoader_Load_WithAliasAsRepeatedKey_ReportsDuplicateKey`,
 `RequirementsLoader_Load_WithRepeatedSequenceKey_ReportsDuplicateKey`,
-`RequirementsLoader_Load_WithTaggedAndPlainKey_IsNotARepeatedKey`,
+`RequirementsLoader_Load_WithTagOutsideCoreSchema_ReportsMalformedYaml`,
+`RequirementsLoader_Load_WithCoreTagNotMatchingValue_ReportsMalformedYaml`,
+`RequirementsLoader_Load_WithCoreTagMatchingValue_LoadsWithoutIssues`,
+`RequirementsLoader_Load_WithTagsInsideBlockScalar_LoadsWithoutIssues`,
 `RequirementsLoader_Load_WithAliasedRequirement_ReportsDuplicateIdAtAnchor`,
 `RequirementsLoader_Load_WithAliasedScalar_LoadsWithoutIssues`,
 `RequirementsLoader_Load_WithMergeKey_ReportsUnknownField`,
 `RequirementsLoader_Load_WithAliasWithoutAnchor_ReportsMalformedYaml`,
 `RequirementsLoader_Load_WithNestingBeyondLimit_ReportsMalformedYamlWithPosition`,
 `RequirementsLoader_Load_WithAliasExpansionBeyondLimit_ReportsMalformedYaml`,
-`RequirementsLoader_Load_WithSeveralDocuments_LoadsFirstAndChecksLater`,
+`RequirementsLoader_Load_WithSecondDocument_ReportsMalformedYaml`,
 `RequirementsLoader_Load_WithControlCharacter_ReportsMalformedYaml`,
 `RequirementsLoader_Load_WithOnlyDocumentMarker_ReportsNoIssues`, and
 `RequirementsLoader_Load_WithNullSpellingInList_KeepsRawText`.
@@ -109,6 +113,12 @@ Each entry gives the requirement, its scenario in parentheses, and the test meth
 - `ReqStream-Lint-IoReadFailure` (File Loading Scenario): `RequirementsLoader_Load_WithIoReadFailure_ReportsError`
 - `ReqStream-Lint-NonMappingRoot` (File Loading Scenario): `RequirementsLoader_Load_WithNonMappingRoot_ReportsError`
 - `ReqStream-Lint-MalformedYaml` (File Loading Scenario): `RequirementsLoader_Load_WithMalformedYaml_ReportsError`
+- `ReqStream-Lint-MalformedYaml` (YAML Reading Scenario):
+  `RequirementsLoader_Load_WithSecondDocument_ReportsMalformedYaml`,
+  `RequirementsLoader_Load_WithTagOutsideCoreSchema_ReportsMalformedYaml`,
+  `RequirementsLoader_Load_WithCoreTagNotMatchingValue_ReportsMalformedYaml`,
+  `RequirementsLoader_Load_WithCoreTagMatchingValue_LoadsWithoutIssues`, and
+  `RequirementsLoader_Load_WithTagsInsideBlockScalar_LoadsWithoutIssues`
 - `ReqStream-Lint-UnknownDocumentField` (Document Structure Scenario):
   `RequirementsLoader_Load_WithUnknownDocumentField_ReportsError`
 - `ReqStream-Lint-UnknownSectionField` (Document Structure Scenario):

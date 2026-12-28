@@ -26,7 +26,7 @@ linked into the tool and ships in its package, so it is classified as a runtime 
 | `DocumentStart` | Marks the start of each document; anchors belong to one document |
 | `MappingStart`/`MappingEnd`, `SequenceStart`/`SequenceEnd` | The nesting that tells a key from a value |
 | `Scalar` | The raw text, the tag, and the zero-based start of each scalar |
-| `NodeEvent.Anchor`, `NodeEvent.Tag` | The anchor that an alias can name, and the tag that tells keys apart |
+| `NodeEvent.Anchor`, `NodeEvent.Tag` | The anchor an alias names, and the tag, which is only validated |
 | `AnchorAlias` | The name of an alias, which is not a `NodeEvent`, so it is checked explicitly |
 | `YamlException` (`Reason`, `Start`) and `Mark` | Every failure; the zero-based mark becomes a message position |
 
@@ -38,9 +38,9 @@ whose loader has no limit on alias expansion) are not consumed. The integration 
 
 1. `Parser.CreateParser(reader, 64)` is called with a `StringReader` over the file content, so that the nesting limit
    is stated explicitly rather than inherited from the defaults of the library.
-2. `RequirementsLoader` reads the events of every document of the stream and builds one tree of scalar, sequence,
-   and mapping nodes for each. An alias becomes the node of its anchor, so aliases are never copied.
-3. The root node of the first document is cast to a mapping node to access document-level fields.
+2. `RequirementsLoader` reads the events of the stream and builds one tree of scalar, sequence, and mapping nodes
+   for its only document. An alias becomes the node of its anchor, so aliases are never copied.
+3. The root node of the document is cast to a mapping node to access document-level fields.
 4. Nested nodes are walked recursively by `RequirementsLoader` to populate `Section` and `Requirement` objects.
 
 The behaviors of the library that this design relies on are the following.
@@ -56,10 +56,15 @@ The behaviors of the library that this design relies on are the following.
   as a mapping key, which must still reach the repeated-key check. An alias whose anchor is not defined earlier in its
   document is an error.
 - **Repeated keys are the reader's check.** The parser reports a repeated key as ordinary events, so
-  `RequirementsLoader` refuses it with the position of the repeated key. Keys compare by tag and text, so `a` and `'a'`
-  are the same key and a key with an explicit tag is not.
-- **Every document is read.** The parser reports a `DocumentStart` for each document, so `RequirementsLoader` reads
-  the whole stream; the first document is loaded and a defect in a later document is reported.
+  `RequirementsLoader` refuses it with the position of the repeated key. Keys compare by text, so `a`, `'a'`,
+  and `!!str a` are the same key.
+- **One document.** The parser reports a `DocumentStart` for each document, so `RequirementsLoader` refuses the
+  second one at its start with `Expected 'StreamEnd', got 'DocumentStart'`: a requirements file holds one document,
+  and files are combined through `includes`.
+- **Tags are checked, never applied.** The parser resolves `!!int` and its siblings to full tag names and reports any
+  other tag as written. `RequirementsLoader` refuses a tag outside the YAML Core schema
+  (`Encountered an unresolved tag`) and a Core tag that does not match its value or kind
+  (`The tag ... does not match ...`); a tag never converts a value, so `!!int abc` and `!!bool yes` are errors.
 - **Raw scalar text.** Every scalar is text, whatever its style, so `~`, `null`, and `010` keep their spelling.
 - **Zero-based marks.** SharpYaml counts lines and columns from zero. `RequirementsLoader` converts a mark to the
   one-based position of its messages when it reads one (the start of an event, and the `Start` of a failure) and back

@@ -1086,8 +1086,8 @@ sections:
     [Theory]
     [InlineData("sections: []\nsections: []\n", 2, 1, "sections")]
     [InlineData("sections: []\n\"sections\": []\n", 2, 1, "sections")]
+    [InlineData("sections: []\n!!str sections: []\n", 2, 1, "sections")]
     [InlineData("sections:\n  - title: Top\n    requirements:\n      - id: A-1\n        id: A-2\n        title: First\n", 5, 9, "id")]
-    [InlineData("sections: []\n---\nincludes: []\nincludes: []\n", 4, 1, "includes")]
     public void RequirementsLoader_Load_WithDuplicateKey_ReportsErrorAtRepeatedKey(
         string yaml, int line, int column, string key)
     {
@@ -1140,14 +1140,83 @@ sections:
     }
 
     /// <summary>
-    /// Test that a key with an explicit tag is not the same key as the untagged spelling.
+    /// Test that a tag outside the YAML Core schema is refused at its position, wherever it is written.
+    /// </summary>
+    [Theory]
+    [InlineData("sections: []\nincludes: !foo []\n", 2, 11, "!foo")]
+    [InlineData("sections:\n  - title: !custom Top\n", 2, 12, "!custom")]
+    [InlineData("sections:\n  - title: !!timestamp 2001-12-14\n", 2, 12, "tag:yaml.org,2002:timestamp")]
+    [InlineData("!!set\nsections: []\n", 1, 1, "tag:yaml.org,2002:set")]
+    [InlineData("sections:\n  - title: Top\n    requirements:\n      - id: !!binary QQ==\n        title: First\n", 4, 13, "tag:yaml.org,2002:binary")]
+    [InlineData("sections: []\nx: !!pairs\n  a: b\n", 2, 4, "tag:yaml.org,2002:pairs")]
+    public void RequirementsLoader_Load_WithTagOutsideCoreSchema_ReportsMalformedYaml(
+        string yaml, int line, int column, string tag)
+    {
+        // Arrange: a file that carries a tag that the Core schema does not define
+        var reqFile = _testDirectory.GetFilePath("unknown-tag.yaml");
+        File.WriteAllText(reqFile, yaml);
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the tag is refused at its position
+        Assert.Equal(1, exitCode);
+        Assert.Equal($"{reqFile}({line},{column}): error: Malformed YAML: Encountered an unresolved tag '{tag}'", errors);
+    }
+
+    /// <summary>
+    /// Test that a Core tag that does not match the text or the kind of its node is refused, so that a tag never
+    /// converts a value.
+    /// </summary>
+    [Theory]
+    [InlineData("sections:\n  - title: !!int abc\n", 2, 12, "The tag 'tag:yaml.org,2002:int' does not match the value 'abc'")]
+    [InlineData("sections:\n  - title: !!int 010x\n", 2, 12, "The tag 'tag:yaml.org,2002:int' does not match the value '010x'")]
+    [InlineData("sections:\n  - title: !!int 1_000\n", 2, 12, "The tag 'tag:yaml.org,2002:int' does not match the value '1_000'")]
+    [InlineData("sections:\n  - title: !!int 0b101\n", 2, 12, "The tag 'tag:yaml.org,2002:int' does not match the value '0b101'")]
+    [InlineData("sections:\n  - title: !!bool yes\n", 2, 12, "The tag 'tag:yaml.org,2002:bool' does not match the value 'yes'")]
+    [InlineData("sections:\n  - title: !!bool on\n", 2, 12, "The tag 'tag:yaml.org,2002:bool' does not match the value 'on'")]
+    [InlineData("sections:\n  - title: !!float 1:30\n", 2, 12, "The tag 'tag:yaml.org,2002:float' does not match the value '1:30'")]
+    [InlineData("sections:\n  - title: !!float 1_0.5\n", 2, 12, "The tag 'tag:yaml.org,2002:float' does not match the value '1_0.5'")]
+    [InlineData("sections:\n  - title: !!null none\n", 2, 12, "The tag 'tag:yaml.org,2002:null' does not match the value 'none'")]
+    [InlineData("sections:\n  - title: !!seq text\n", 2, 12, "The tag 'tag:yaml.org,2002:seq' does not match the value 'text'")]
+    [InlineData("sections:\n  - title: !!map text\n", 2, 12, "The tag 'tag:yaml.org,2002:map' does not match the value 'text'")]
+    [InlineData("sections: !!map []\n", 1, 11, "The tag 'tag:yaml.org,2002:map' does not match a sequence")]
+    [InlineData("sections: !!str []\n", 1, 11, "The tag 'tag:yaml.org,2002:str' does not match a sequence")]
+    [InlineData("!!seq\nsections: []\n", 1, 1, "The tag 'tag:yaml.org,2002:seq' does not match a mapping")]
+    public void RequirementsLoader_Load_WithCoreTagNotMatchingValue_ReportsMalformedYaml(
+        string yaml, int line, int column, string reason)
+    {
+        // Arrange: a file that tags a value as a type that it does not have
+        var reqFile = _testDirectory.GetFilePath("mismatched-tag.yaml");
+        File.WriteAllText(reqFile, yaml);
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: the tag is refused at its position
+        Assert.Equal(1, exitCode);
+        Assert.Equal($"{reqFile}({line},{column}): error: Malformed YAML: {reason}", errors);
+    }
+
+    /// <summary>
+    /// Test that a Core tag that matches its value is accepted, and that the value stays text.
     /// </summary>
     [Fact]
-    public void RequirementsLoader_Load_WithTaggedAndPlainKey_IsNotARepeatedKey()
+    public void RequirementsLoader_Load_WithCoreTagMatchingValue_LoadsWithoutIssues()
     {
-        // Arrange: 'sections' written plainly and with a tag
-        var reqFile = _testDirectory.GetFilePath("tagged-key.yaml");
-        File.WriteAllText(reqFile, "sections: []\n!!str sections: []\n");
+        // Arrange: every Core tag on a value that it describes, including a tagged key
+        var reqFile = _testDirectory.GetFilePath("core-tags.yaml");
+        File.WriteAllText(reqFile, @"!!map
+!!str sections: !!seq
+  - title: !!str Top
+    requirements:
+      - id: !!int 0o17
+        title: !!float 1e3
+      - id: !!float 7
+        title: !!float .5
+      - id: !!bool TRUE
+        title: !!null ~
+");
 
         // Act: load the file
         var (exitCode, errors) = RunLint(reqFile);
@@ -1157,6 +1226,30 @@ sections:
         Assert.Equal(string.Empty, errors);
     }
 
+    /// <summary>
+    /// Test that example tags inside a block scalar are text, not tags.
+    /// </summary>
+    [Fact]
+    public void RequirementsLoader_Load_WithTagsInsideBlockScalar_LoadsWithoutIssues()
+    {
+        // Arrange: a justification whose text shows YAML tags and merge keys as examples
+        var reqFile = _testDirectory.GetFilePath("tag-text.yaml");
+        File.WriteAllText(reqFile, @"sections:
+  - title: Top
+    requirements:
+      - id: A-1
+        title: First
+        justification: |
+          Examples: !!int 5, !!bool yes, !foo bar and <<: *base are text here.
+");
+
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
+
+        // Assert: no issue is reported
+        Assert.Equal(0, exitCode);
+        Assert.Equal(string.Empty, errors);
+    }
     /// <summary>
     /// Test that an alias stands for its anchored node, so a requirement used twice through an alias is a
     /// duplicate requirement at the position of the anchored node.
@@ -1235,7 +1328,6 @@ sections:
     /// </summary>
     [Theory]
     [InlineData("sections: *nope\n", "nope")]
-    [InlineData("a: &x 1\n---\nb: *x\n", "x")]
     public void RequirementsLoader_Load_WithAliasWithoutAnchor_ReportsMalformedYaml(string yaml, string anchor)
     {
         // Arrange: an alias whose anchor is not defined earlier in its document
@@ -1307,28 +1399,31 @@ sections:
     }
 
     /// <summary>
-    /// Test that only the first document of a stream is loaded, while a defect in a later document is reported.
+    /// Test that a second document is refused as soon as it starts, whatever it holds, because a requirements file
+    /// holds one document and files are combined through includes.
     /// </summary>
-    [Fact]
-    public void RequirementsLoader_Load_WithSeveralDocuments_LoadsFirstAndChecksLater()
+    [Theory]
+    [InlineData("sections: []\n---\nunknown: 1\n", 2, 1)]
+    [InlineData("sections: []\n---\nsections: [\n", 2, 1)]
+    [InlineData("sections: []\n---\nincludes: []\nincludes: []\n", 2, 1)]
+    [InlineData("---\nsections: []\n---\n", 3, 1)]
+    [InlineData("sections: []\n...\n---\nsections: []\n", 3, 1)]
+    [InlineData("a: &x 1\n---\nb: *x\n", 2, 1)]
+    public void RequirementsLoader_Load_WithSecondDocument_ReportsMalformedYaml(string yaml, int line, int column)
     {
-        // Arrange: a later document with an unknown field, and one with a syntax error
-        var laterUnknown = _testDirectory.GetFilePath("later-unknown.yaml");
-        var laterMalformed = _testDirectory.GetFilePath("later-malformed.yaml");
-        File.WriteAllText(laterUnknown, "sections: []\n---\nunknown: 1\n");
-        File.WriteAllText(laterMalformed, "sections: []\n---\nsections: [\n");
+        // Arrange: a file with a second document
+        var reqFile = _testDirectory.GetFilePath("two-documents.yaml");
+        File.WriteAllText(reqFile, yaml);
 
-        // Act: load both files
-        var (unknownExit, unknownErrors) = RunLint(laterUnknown);
-        var (malformedExit, malformedErrors) = RunLint(laterMalformed);
+        // Act: load the file
+        var (exitCode, errors) = RunLint(reqFile);
 
-        // Assert: the later unknown field is not loaded, the later syntax error is reported at its position
-        Assert.Equal(0, unknownExit);
-        Assert.Equal(string.Empty, unknownErrors);
-        Assert.Equal(1, malformedExit);
-        Assert.StartsWith($"{laterMalformed}(4,1): error: Malformed YAML: ", malformedErrors, StringComparison.Ordinal);
+        // Assert: the second document is refused at its start
+        Assert.Equal(1, exitCode);
+        Assert.Equal(
+            $"{reqFile}({line},{column}): error: Malformed YAML: Expected 'StreamEnd', got 'DocumentStart'",
+            errors);
     }
-
     /// <summary>
     /// Test that a control character outside the YAML character set is a malformed document with a position.
     /// </summary>

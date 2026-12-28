@@ -71,6 +71,11 @@ sections:
                 tags: [lint]
                 tests:
                   - RequirementsLoader_Load_WithMalformedYaml_ReportsError
+                  - RequirementsLoader_Load_WithSecondDocument_ReportsMalformedYaml
+                  - RequirementsLoader_Load_WithTagOutsideCoreSchema_ReportsMalformedYaml
+                  - RequirementsLoader_Load_WithCoreTagNotMatchingValue_ReportsMalformedYaml
+                  - RequirementsLoader_Load_WithCoreTagMatchingValue_LoadsWithoutIssues
+                  - RequirementsLoader_Load_WithTagsInsideBlockScalar_LoadsWithoutIssues
 
               - id: ReqStream-Lint-UnknownDocumentField
                 title: >-
