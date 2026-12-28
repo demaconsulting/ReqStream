@@ -196,15 +196,34 @@ ReqStream reads requirements files as YAML 1.2 with the [SharpYaml](https://gith
 scalar is read as text, so `yes`, `010`, and `~` keep their spelling. These rules apply to every requirements file,
 including included files:
 
-- A key that is repeated in one mapping is reported as `Malformed YAML: Duplicate key ...` at the repeated key.
+- A key that is repeated in one mapping is reported as `Malformed YAML: Duplicate key ...` at the repeated key. A tag
+  does not make a key different: `!!str sections` repeats `sections`.
 - Anchors and aliases are supported. An alias must come after its anchor in the same document, and as a mapping key it
   is written with a space before the colon (`*name : value`).
 - A merge key (`<<`) is not expanded: it is an ordinary key, so it is reported as an unknown field.
-- Only the first document of a file is loaded; a syntax error in a later document is still reported.
+- A file holds one document. A second document is reported as `Malformed YAML: Expected 'StreamEnd', got
+  'DocumentStart'` at its start, whatever it holds; combine files with `includes` instead.
+- Tags never convert a value. A tag outside the YAML Core schema (`!foo`, `!!timestamp`, `!!binary`) is reported as
+  `Malformed YAML: Encountered an unresolved tag '...'`, and a Core tag that does not match its value, such as
+  `!!int abc`, `!!bool yes`, or `!!float 1_0.5`, is reported as `Malformed YAML: The tag '...' does not match the
+  value '...'` (or `does not match a sequence` or `a mapping` for a collection), at the node. Text that merely looks
+  like a tag, for example inside a block scalar (`|`), is not a tag.
 - A document nested deeper than 64 levels, and aliases that expand to more than 100,000 nodes, are reported as
   malformed YAML with the line and column where the limit is exceeded.
 - A control character outside the YAML character set (for example U+0001) is reported as malformed YAML.
 - Lines and columns in messages count from one.
+
+### Behavior changes
+
+ReqStream reads strict YAML 1.2 and accepts no relaxed input. These inputs were loaded before and are now errors:
+
+- **A second document** in a file (YAML 1.2 stream rule: a file holds the documents between `---` markers; ReqStream
+  files hold exactly one). The extra document was ignored without a message; combine files with `includes` instead.
+- **A tag outside the YAML Core schema** such as `!foo` or `!!timestamp` (YAML 1.2 Core schema: only `!!null`,
+  `!!bool`, `!!int`, `!!float`, `!!str`, `!!seq`, and `!!map` exist). The tag was ignored and the text kept.
+- **A Core tag that does not match its value** such as `!!int abc`, `!!bool yes`, or `!!int 1_000` (YAML 1.2 Core
+  schema: `!!bool` is only `true` or `false` in three letter cases, and `!!int` is only decimal, `0o` octal, or `0x`
+  hexadecimal). A tag was never able to convert a value here; now it must also be true.
 
 ## Sections and Subsections
 

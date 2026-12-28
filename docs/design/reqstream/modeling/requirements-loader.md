@@ -29,13 +29,13 @@ names.
 Private types (the tree of YAML nodes, built from the `SharpYaml` events):
 
 **`YamlNode`** (`YamlScalarNode`, `YamlSequenceNode`, `YamlMappingNode`): the nodes of a document. Each has a
-one-based `Start` position; a scalar has its raw `Value` text and its `Tag`; a mapping keeps its entries in document
+one-based `Start` position; a scalar has its raw `Value` text; a mapping keeps its entries in document
 order and looks them up by key.
 
-**`YamlNodeComparer`**: compares nodes as mapping keys (scalars by tag and text, sequences by tag and children,
-mappings by identity), so a repeated key is found while the tree is built.
+**`YamlNodeComparer`**: compares nodes as mapping keys (scalars by text, sequences by children, mappings by identity;
+tags are checked when a node is built, so they take no part), so a repeated key is found while the tree is built.
 
-**`YamlTreeBuilder`**: reads the events of every document and builds the nodes (see *Error Handling*).
+**`YamlTreeBuilder`**: reads the events of the one document and builds the nodes (see *Error Handling*).
 
 Shared state allocated per `Load` call:
 
@@ -102,9 +102,16 @@ objects, and processing continues. No exception escapes from `Load` for domain-l
 A `YamlException` is reported as `Malformed YAML: {reason}` at the one-based line and column of its start
 (SharpYaml counts from zero, so the loader adds one).
 
-`YamlTreeBuilder` reads the whole stream, so a defect in a later document is reported as one in the first, and builds
-the tree of each document from the events. It raises a `YamlException` for these defects that the parser accepts:
+`YamlTreeBuilder` builds the tree of the one document from the events. A requirements file is strict YAML 1.2 with the
+Core schema: it holds one document, and no input is relaxed. The builder raises a `YamlException` for these defects
+that the parser accepts:
 
+- a second document (`Expected 'StreamEnd', got 'DocumentStart'`, at the start of the second document, before its
+  content is read; files are combined through `includes`);
+- a tag outside the Core schema (`Encountered an unresolved tag '{tag}'`, for example `!foo` or `!!timestamp`), and a
+  Core tag that does not match its node (`The tag '{tag}' does not match the value '{text}'`, or
+  `The tag '{tag}' does not match a sequence` or `a mapping`), both at the position of the node; a tag never converts a
+  value, so `!!int abc`, `!!bool yes`, and `!!int 1_000` are errors;
 - a key repeated in one mapping (`Duplicate key {key}`, at the position of the repeated key, or of its anchor when the
   key is an alias; an alias is not a `NodeEvent`, so it is handled explicitly, as a key too);
 - an alias whose anchor is not defined earlier in its document, and a document that is only an alias (both at line 1,
