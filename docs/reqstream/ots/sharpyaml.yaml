@@ -21,7 +21,8 @@ sections:
             justification: |
               SharpYaml is the YAML parsing library used to read requirements files. ReqStream builds its own
               tree of nodes from the events, so the events must keep the raw text of every scalar (a null
-              spelling is a value, not a missing value), the tags and anchors that tell keys apart, the aliases
+              spelling is a value, not a missing value), the tags that are checked against the Core schema and
+              the value, the anchors that aliases name, the aliases
               as events of their own, and the position of every node. A repeated key, an alias without an
               anchor, and an alias expansion beyond the limit are ReqStream's own checks on those events. The
               nesting limit protects the process from a stack overflow, which cannot be caught, and

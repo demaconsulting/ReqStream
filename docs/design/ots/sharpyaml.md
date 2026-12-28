@@ -26,7 +26,7 @@ linked into the tool and ships in its package, so it is classified as a runtime 
 | `DocumentStart` | Marks the start of each document; anchors belong to one document |
 | `MappingStart`/`MappingEnd`, `SequenceStart`/`SequenceEnd` | The nesting that tells a key from a value |
 | `Scalar` | The raw text, the tag, and the zero-based start of each scalar |
-| `NodeEvent.Anchor`, `NodeEvent.Tag` | The anchor that an alias can name, and the tag that tells keys apart |
+| `NodeEvent.Anchor`, `NodeEvent.Tag` | The anchor that an alias can name, and the tag, which is checked against the Core schema and the value and never applied |
 | `AnchorAlias` | The name of an alias, which is not a `NodeEvent`, so it is checked explicitly |
 | `YamlException` (`Reason`, `Start`) and `Mark` | Every failure; the zero-based mark becomes a message position |
 
