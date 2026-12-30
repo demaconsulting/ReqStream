@@ -35,10 +35,10 @@ that `dotnet pack` evaluates the same conformance profile as the CI gate. It als
 `https://github.com/demaconsulting/ReqStream/sbom`, so that every pack gives its SBOMs a random SPDX document
 namespace and CycloneDX serial number under a namespace base that the project owns: the default identity,
 derived from the package name and version, would be shared by the different packages of the three CI operating
-systems and by every rebuild of a version. A changed declared
-license makes a review stale and gives a warning (`SBM3049`; `SBM3046` for a version outside a stated range). The project lists both codes in
-`WarningsNotAsErrors`, so that the stale review stays a visible warning instead of failing the build. The shipped
-third-party packages carry reviewed concluded licenses, stated with `SbomMarkConclude` items in the project. The
+systems and by every rebuild of a version. A package that stops declaring its reviewed license makes the review stale
+and gives a warning (`SBM3049`; `SBM3046` is the same for a conclusion that states a version range). The project lists
+both codes in `WarningsNotAsErrors`, so that the stale review stays a visible warning instead of failing the build. The
+shipped third-party packages carry reviewed concluded licenses, stated with `SbomMarkConclude` items in the project. The
 tool is multi-targeted, so the package ships one runtime folder per target framework, and every shipped binary is
 recorded under the component that brought it. The project references no sibling projects, so it needs neither
 bundled assets nor a list of published projects.
