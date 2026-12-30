@@ -397,7 +397,7 @@ reviews:
     paths:
       - "docs/reqstream/ots/sharpyaml.yaml"                        # OTS requirements
       - "docs/verification/ots/sharpyaml.md"                       # OTS verification
-      - "test/**/Ots/SharpYamlTests.cs"                            # OTS pin tests
+      - "test/**/Ots/SharpYamlTests.cs"                            # OTS behavior tests
 
   - id: OTS-TestResults
     title: Review that DemaConsulting.TestResults Provides Required Functionality

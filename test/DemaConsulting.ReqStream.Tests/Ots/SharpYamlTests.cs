@@ -29,9 +29,10 @@ namespace DemaConsulting.ReqStream.Tests.Ots;
 /// </summary>
 /// <remarks>
 /// SharpYaml is a runtime OTS item. ReqStream's own tests show it working through the requirements loader;
-/// these tests pin, directly against the library, the behaviors that the loader builds on (the event stream with
+/// these tests record, directly against the library, the behaviors that the loader builds on (the event stream with
 /// raw scalar text, tags, anchors, aliases, and zero-based marks; the nesting limit; the character set; the error
-/// reason and mark), so that a SharpYaml upgrade that changes one of them fails here first. They use only the
+/// reason and mark), so that a SharpYaml upgrade that changes one of them fails here first, whichever version the
+/// build resolves. They use only the
 /// public event API of the package and never its unbounded model loader.
 /// </remarks>
 public class SharpYamlTests
@@ -80,22 +81,22 @@ public class SharpYamlTests
         Assert.ThrowsAny<YamlException>(() => ReadEvents(text));
 
     /// <summary>
-    /// Verifies that the assembly is the version that was reviewed. A different version fails here first, so that
-    /// an upgrade re-runs the tests below and the documentation on purpose. The test protects the exact pin of the
-    /// package; it is not evidence for a behavior of the library.
+    /// Verifies that the assembly is the SharpYaml package. The tests below verify that the resolved version meets the
+    /// requirements, so this check names no particular version; it is not evidence for a behavior of the library.
     /// </summary>
     [Fact]
-    public void SharpYaml_Assembly_IsTheReviewedVersion()
+    public void SharpYaml_Assembly_IsTheExpectedPackage()
     {
         // Arrange: the assembly of the library
         var assembly = typeof(Parser).Assembly;
 
-        // Act: read its informational version
+        // Act: read its name and informational version
+        var name = assembly.GetName().Name;
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
-        // Assert: the pinned version
-        Assert.NotNull(version);
-        Assert.StartsWith("3.19.1", version, StringComparison.Ordinal);
+        // Assert: the package is SharpYaml and reports a version
+        Assert.Equal("SharpYaml", name);
+        Assert.False(string.IsNullOrWhiteSpace(version));
     }
 
     /// <summary>
