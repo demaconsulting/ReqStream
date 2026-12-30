@@ -12,10 +12,10 @@ malformed files with location information.
 
 SharpYaml is verified by two kinds of evidence. The requirements loading tests exercise SharpYaml on well-formed and
 malformed YAML inputs through the requirements loader, and confirm that the library correctly parses YAML and that
-errors carry location information. The pin tests in `Ots/SharpYamlTests.cs` drive the public event API of the
+errors carry location information. The tests in `Ots/SharpYamlTests.cs` drive the public event API of the
 package directly and record the behaviors that the loader builds on and that its own tests cannot show on their own
 (the event stream, the alias event that is not a node event, the nesting limit, the character set, and the reason and
-mark of a failure), so that a SharpYaml upgrade that changes one of them fails there first. The pin tests use only the
+mark of a failure), so that a SharpYaml upgrade that changes one of them fails there first. These tests use only the
 public event API and never the unbounded model loader of the package.
 
 ### Test Scenarios
@@ -59,9 +59,9 @@ character. This scenario is tested by `SharpYaml_Parser_ControlCharacter_IsRefus
 defects it finds itself (a repeated key, an alias without an anchor), keeps both. This scenario is tested by
 `SharpYaml_YamlException_CreatedWithMarkAndReason_KeepsBoth`.
 
-**Reviewed Version**: Verifies that the assembly is the exact version that was reviewed. This test protects the pin of
-the package and is not evidence for a behavior of the library; it is
-`SharpYaml_Assembly_IsTheReviewedVersion`.
+**Expected Package**: Verifies that the assembly is the SharpYaml package, whichever version the build resolves. This
+test ties nothing to one version and is not evidence for a behavior of the library; it is
+`SharpYaml_Assembly_IsTheExpectedPackage`.
 
 ### Requirements Coverage
 

@@ -32,9 +32,9 @@ linked into the tool and ships in its package, so it is classified as a runtime 
 
 ### Integration Pattern
 
-`SharpYaml` is an exact-pin NuGet package reference of the main `DemaConsulting.ReqStream` project. Only the
-`SharpYaml` and `SharpYaml.Events` namespaces are used; the serializer and the model namespace (`SharpYaml.Model`,
-whose loader has no limit on alias expansion) are not consumed. The integration follows these steps:
+`SharpYaml` is a NuGet package reference, at a plain (minimum) version, of the main `DemaConsulting.ReqStream` project.
+Only the `SharpYaml` and `SharpYaml.Events` namespaces are used; the serializer and the model namespace
+(`SharpYaml.Model`, whose loader has no limit on alias expansion) are not consumed. The integration follows these steps:
 
 1. `Parser.CreateParser(reader, 64)` is called with a `StringReader` over the file content, so that the nesting limit
    is stated explicitly rather than inherited from the defaults of the library.
@@ -78,8 +78,9 @@ property, and the `Reason` of the exception. No other ReqStream unit depends on 
 
 ### Version Constraints
 
-The package reference is an exact pin: `SharpYaml` 3.x changes behavior between minor releases (nesting limit, merge
-keys, flow indentation), so the version is bumped deliberately, in the same change as its OTS requirements, design,
-and verification evidence. The test `SharpYaml_Assembly_IsTheReviewedVersion` fails on any other version, so that an
-upgrade re-runs the pin tests on purpose. The version number is managed in the project file and in the SBOM per the
+The package reference is a plain (minimum) version, not a pin, although `SharpYaml` 3.x changes behavior between minor
+releases (nesting limit, merge keys, flow indentation). The tests of the OTS requirements record the behavior that the
+loader depends on, so an upgrade that changes it fails them first and is handled in the same change as the OTS
+requirements, design, and verification evidence. The test `SharpYaml_Assembly_IsTheExpectedPackage` proves only that
+the assembly is the `SharpYaml` package. The version number is managed in the project file and in the SBOM per the
 OTS Dependencies Design policy.

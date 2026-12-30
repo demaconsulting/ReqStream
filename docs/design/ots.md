@@ -77,8 +77,8 @@ current through automated Dependabot pull requests. The following policies apply
   is updated before the upgrade is merged.
 - Version numbers are not recorded in design documentation; authoritative version information is
   maintained in the project file and in published Software Bill of Materials (SBOM) artifacts.
-- Reproducible builds are ensured through lock files and pinned package versions in the project
-  file.
+- Package versions are explicit plain (minimum) versions in the project file; an exact pin or range is allowed
+  only with a comment that gives the specific reason.
 
 ## General Integration Approach
 
